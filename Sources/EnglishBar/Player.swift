@@ -107,12 +107,31 @@ final class Player: NSObject {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: uv)
         p.arguments = ["run", "-q", "--python", "3.12", "--with", "cryptography", "python", script.path]
-        let out = Pipe()
+        let out = Pipe(), err = Pipe()
         p.standardOutput = out
-        p.standardError = FileHandle.nullDevice
-        p.terminationHandler = { _ in
-            let data = out.fileHandleForReading.readDataToEndOfFile()
-            let rows = (try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]) ?? []
+        p.standardError = err
+        // Читаем вывод сразу, чтобы большой ответ не упёрся в буфер канала
+        var data = Data()
+        let readQueue = DispatchQueue(label: "chrome-cookies")
+        out.fileHandleForReading.readabilityHandler = { h in
+            let chunk = h.availableData
+            readQueue.sync { data.append(chunk) }
+        }
+        p.terminationHandler = { proc in
+            out.fileHandleForReading.readabilityHandler = nil
+            let rest = out.fileHandleForReading.readDataToEndOfFile()
+            let all: Data = readQueue.sync { data + rest }
+            let errText = String(decoding: err.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+            var rows = (try? JSONSerialization.jsonObject(with: all) as? [[String: Any]]) ?? []
+            // macOS может не пускать приложение в папку Chrome — тогда берём сессию, переданную из терминала, и удаляем файл
+            let handoff = NeuralVoice.base.appendingPathComponent("chrome-cookies.json")
+            if rows.isEmpty, let d = try? Data(contentsOf: handoff) {
+                rows = (try? JSONSerialization.jsonObject(with: d) as? [[String: Any]]) ?? []
+                try? FileManager.default.removeItem(at: handoff)
+            }
+            // Лог без значений кук — для диагностики
+            let log = "\(Date()) exit=\(proc.terminationStatus) bytes=\(all.count) rows=\(rows.count)\n\(errText.suffix(2000))\n"
+            try? log.write(to: NeuralVoice.base.appendingPathComponent("chrome-import.log"), atomically: true, encoding: .utf8)
             DispatchQueue.main.async {
                 let store = WKWebsiteDataStore.default().httpCookieStore
                 let group = DispatchGroup()

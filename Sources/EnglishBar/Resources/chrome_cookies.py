@@ -67,10 +67,13 @@ def read_profile(path, k):
 def main():
     k = key()
     best = []
-    for db in glob.glob(f"{BASE}/*/Cookies"):
+    dbs = glob.glob(f"{BASE}/*/Cookies")
+    print(f"profiles: {len(dbs)}", file=sys.stderr)
+    for db in dbs:
         try:
             cookies = read_profile(db, k)
-        except Exception:
+        except Exception as e:
+            print(f"{db}: {e!r}", file=sys.stderr)
             continue
         # Профиль с входом в YouTube — где есть сессия LOGIN_INFO
         logged = any(c["name"] == "LOGIN_INFO" and c["domain"].endswith("youtube.com") for c in cookies)
