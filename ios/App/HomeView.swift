@@ -6,12 +6,12 @@ struct HomeView: View {
     @StateObject private var sync = SyncClient()
     @State private var quiz: [Question]?
     @State private var showSettings = false
+    @Environment(\.scenePhase) private var phase
 
     var body: some View {
         ZStack(alignment: .top) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    header
                     if let item = state.current { card(item) }
                     HStack(spacing: 12) {
                         Button { state.know() } label: { Label("Уже знаю", systemImage: "checkmark") }
@@ -22,14 +22,21 @@ struct HomeView: View {
                     }
                     Button { startQuiz() } label: { Label("Пройти тест", systemImage: "play.fill") }
                         .buttonStyle(GelButtonStyle(primary: true, big: true))
-                    stats
                     videos
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 34)
+                .padding(.top, 64)
                 .padding(.bottom, 40)
             }
             Awning().frame(height: 12).ignoresSafeArea(edges: .top)
+            HStack {
+                Spacer()
+                Button { showSettings = true } label: {
+                    Image(systemName: "gearshape.fill").font(.system(size: 17, weight: .semibold)).foregroundStyle(Gel.navy.opacity(0.55))
+                        .padding(10)
+                }
+            }
+            .padding(.top, 14).padding(.trailing, 8)
         }
         // Бумага — фоном по размеру экрана, а не соседом в ZStack (иначе растягивает экран до размера картинки)
         .background { paper.ignoresSafeArea() }
@@ -41,7 +48,13 @@ struct HomeView: View {
         .onChange(of: state.pendingQuiz) { _, v in
             if v { state.pendingQuiz = false; startQuiz() }
         }
-        .onAppear { state.reload() }
+        .onChange(of: phase) { _, p in
+            if p == .active, sync.code.count == 6 { sync.sync { state.reload(); Notifier.shared.reschedule() } }
+        }
+        .onAppear {
+            state.reload()
+            if sync.code.count == 6 { sync.sync { state.reload(); Notifier.shared.reschedule() } }
+        }
         // Ссылки из виджетов: englishbar://quiz, englishbar://video?id=…
         .onOpenURL { url in
             if url.host == "quiz" { startQuiz() }
@@ -59,53 +72,11 @@ struct HomeView: View {
             .clipped()
     }
 
-    private var header: some View {
-        HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("учим английский").font(Gel.hand(22)).foregroundStyle(Gel.blue).rotationEffect(.degrees(-3))
-                Text("EnglishBar").font(Gel.manrope(34))
-            }
-            Spacer()
-            Button { sync.sync { state.reload(); Notifier.shared.reschedule() } } label: {
-                Image(systemName: sync.busy ? "arrow.triangle.2.circlepath" : "laptopcomputer.and.iphone")
-            }
-            .buttonStyle(GelButtonStyle())
-            Button { showSettings = true } label: { Image(systemName: "gearshape.fill") }
-                .buttonStyle(GelButtonStyle())
-        }
-    }
-
-    private var stats: some View {
-        HStack(spacing: 10) {
-            statBox("\(state.tutor.learned().count)", "активных")
-            statBox("\(state.tutor.mastered().count)", "выучено")
-            statBox("\(Stats.streak)", "дней подряд")
-        }
-    }
-
-    private func statBox(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value).font(Gel.manrope(24))
-            Text(label).font(Gel.manrope(11, heavy: false)).opacity(0.75)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Gel.cream))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Gel.navy, lineWidth: 2))
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Gel.navy).offset(y: 4))
-    }
-
     @ViewBuilder private var videos: some View {
         let list = Array(Videos.queue(state.store).prefix(10))
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
+            if !list.isEmpty {
                 Text("Видео").font(Gel.manrope(22))
-                Text("откроется в YouTube").font(Gel.hand(18)).foregroundStyle(Gel.blue)
-            }
-            if list.isEmpty {
-                Text("Добавьте каналы в EnglishBar на маке и нажмите синхронизацию вверху.")
-                    .font(Gel.manrope(14, heavy: false)).opacity(0.8)
-            } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 14) {
                         ForEach(list, id: \.id) { v in
@@ -145,21 +116,14 @@ struct HomeView: View {
     private func card(_ item: Item) -> some View {
         let flip = state.flipped
         return VStack(alignment: .leading, spacing: 12) {
-            Text(flip ? "перевод" : "фраза дня").font(Gel.hand(22)).foregroundStyle(Gel.blue).rotationEffect(.degrees(-3))
             Text(flip ? item.ru : item.en)
                 .font(Gel.manrope(28, heavy: !flip))
                 .fixedSize(horizontal: false, vertical: true)
             if !item.example.isEmpty {
                 Text(item.example).font(Gel.hand(21)).foregroundStyle(Gel.blue)
             }
-            HStack(spacing: 10) {
-                Button { PhoneSpeaker.shared.say(item.en) } label: { Image(systemName: "speaker.wave.2.fill") }
-                    .buttonStyle(GelButtonStyle(primary: true))
-                Button { PhoneSpeaker.shared.say(item.en, slow: true) } label: { Image(systemName: "tortoise.fill") }
-                    .buttonStyle(GelButtonStyle())
-                Spacer()
-                Text(state.store.topics[item.topic] ?? "").font(Gel.manrope(12, heavy: false)).opacity(0.7)
-            }
+            Button { PhoneSpeaker.shared.say(item.en) } label: { Image(systemName: "speaker.wave.2.fill") }
+                .buttonStyle(GelButtonStyle(primary: true))
         }
         .rotation3DEffect(.degrees(flip ? 360 : 0), axis: (x: 1, y: 0, z: 0))
         .padding(20)
