@@ -19,7 +19,7 @@ public struct LevelTest {
         let candidates = items.filter { $0.level == current && !used.contains($0.id) }
         guard let item = candidates.randomElement() ?? items.filter({ !used.contains($0.id) }).randomElement() else { return nil }
         used.insert(item.id)
-        lastLevel = current
+        lastLevel = item.level
         let builder = QuizBuilder(store: StoreStub.shared(items))
         // Чередуем слух и значение, чтобы оценить и понимание на слух
         return builder.question(asked % 2 == 0 ? .listening : .meaning, for: item)

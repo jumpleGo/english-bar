@@ -32,7 +32,12 @@ public enum Claude {
                 else { cont.resume(throwing: ClaudeError.failed(text)) }
             }
             do { try p.run() } catch { cont.resume(throwing: error); return }
-            DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { if p.isRunning { p.terminate() } }
+            DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
+                guard p.isRunning else { return }
+                p.terminate()
+                // Если не завершился мягко — убиваем
+                DispatchQueue.global().asyncAfter(deadline: .now() + 2) { if p.isRunning { kill(p.processIdentifier, SIGKILL) } }
+            }
         }
     }
 
@@ -85,7 +90,7 @@ public enum SpeechJudge {
         Judge meaning and naturalness, not exact match. Reply ONLY with JSON:
         {"score": 0-5, "better": "most natural way to say it", "note": "one short tip in Russian"}
         """
-        guard let raw = try? await Claude.ask(prompt),
+        guard let raw = try? await Claude.ask(prompt, timeout: 20),
               let data = Claude.extractJSON(raw),
               let j = try? JSONDecoder().decode(Judgement.self, from: data) else {
             return local(expected: expected, transcript: transcript)
@@ -105,10 +110,19 @@ public enum ContentGenerator {
         Prefer natural conversational phrases used by native speakers. Do not repeat: \(avoid.prefix(80).joined(separator: "; ")).
         Reply ONLY with a JSON array of {"kind":"phrase"|"word","en":"...","ru":"...","ex":"example sentence","topic":"\(topic)"}.
         """
-        guard let raw = try? await Claude.ask(prompt, timeout: 150),
-              let data = Claude.extractJSON(raw),
-              let rows = try? JSONDecoder().decode([Row].self, from: data) else { return [] }
-        return rows.map { Item(id: "g:" + $0.en.lowercased(), kind: $0.kind, en: $0.en, ru: $0.ru,
-                               example: $0.ex, topic: topic, level: level) }
+        guard let raw = try? await Claude.ask(prompt, timeout: 150) else { return [] }
+        return parse(raw, level: level, topic: topic)
+    }
+
+    // Битые строки пропускаем, остальные берём
+    public static func parse(_ raw: String, level: Level, topic: String) -> [Item] {
+        guard let data = Claude.extractJSON(raw),
+              let arr = try? JSONSerialization.jsonObject(with: data) as? [Any] else { return [] }
+        return arr.compactMap { el in
+            guard let d = try? JSONSerialization.data(withJSONObject: el),
+                  let r = try? JSONDecoder().decode(Row.self, from: d), !r.en.isEmpty else { return nil }
+            return Item(id: "g:" + r.en.lowercased(), kind: r.kind, en: r.en, ru: r.ru,
+                        example: r.ex, topic: topic, level: level)
+        }
     }
 }

@@ -34,7 +34,7 @@ public struct Tutor {
         if let d = due(now: now).first(where: { pool.contains($0) }) ?? due(now: now).first { return d }
         if let f = fresh().first { return f }
         // Всё выучено и не просрочено — ближайшее по сроку
-        return pool.min { (store.memory[$0.id]?.due ?? now) < (store.memory[$1.id]?.due ?? now) } ?? store.items[0]
+        return pool.min { (store.memory[$0.id]?.due ?? now) < (store.memory[$1.id]?.due ?? now) } ?? store.items.first ?? Item(id: "empty", kind: .phrase, en: "EnglishBar", ru: "Нет фраз — пополните базу", example: "", topic: "calls", level: .b1)
     }
 
     // Элемент показан в статус-баре: попадает в «пройденное»

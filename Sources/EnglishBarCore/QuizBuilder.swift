@@ -25,6 +25,7 @@ public enum QuizScope: Sendable, Equatable {
 public struct QuizBuilder {
     public let store: Store
     public var speakingEnabled = true
+    public var listeningEnabled = true
 
     public init(store: Store) { self.store = store }
 
@@ -50,6 +51,7 @@ public struct QuizBuilder {
             var kind = cycle[i % cycle.count]
             if kind == .build && item.en.split(separator: " ").count < 3 { kind = .meaning }
             if kind == .speaking && item.kind == .word { kind = .reverse }
+            if kind == .listening && !listeningEnabled { kind = .meaning }
             return question(kind, for: item)
         }
     }

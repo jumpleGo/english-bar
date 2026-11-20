@@ -8,6 +8,18 @@ public struct Profile: Codable, Sendable {
     public var showTranslationInBar: Bool = false
 
     public init() {}
+
+    enum CodingKeys: String, CodingKey { case level, enabledSets, rotationMinutes, silenceUntil, showTranslationInBar }
+
+    // Отсутствующие ключи берут значения по умолчанию, чтобы обновления не стирали прогресс
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        level = try c.decodeIfPresent(Level.self, forKey: .level)
+        enabledSets = try c.decodeIfPresent(Set<String>.self, forKey: .enabledSets) ?? Set(Content.topicTitles.keys)
+        rotationMinutes = try c.decodeIfPresent(Int.self, forKey: .rotationMinutes) ?? 10
+        silenceUntil = try c.decodeIfPresent(Date.self, forKey: .silenceUntil)
+        showTranslationInBar = try c.decodeIfPresent(Bool.self, forKey: .showTranslationInBar) ?? false
+    }
 }
 
 private struct Snapshot: Codable {

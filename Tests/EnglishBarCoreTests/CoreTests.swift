@@ -106,3 +106,25 @@ private func tempURL() -> URL {
     let obj = try? JSONSerialization.jsonObject(with: data!) as? [String: Int]
     #expect(obj == nil || obj?["score"] == 4)
 }
+
+@Test func oldProfileWithoutNewKeysKeepsProgress() throws {
+    let url = tempURL()
+    try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    let json = #"{"items": [], "memory": {"s:x": {"ease":2.5,"interval":1,"reps":1,"due":0,"lapses":0,"seen":1}}, "profile": {"level": "b2"}}"#
+    try Data(json.utf8).write(to: url)
+    let s = Store(url: url)
+    #expect(s.profile.level == .b2)
+    #expect(s.memory["s:x"] != nil)
+    #expect(!FileManager.default.fileExists(atPath: url.path + ".bak"))
+}
+
+@Test func barWithNoItemsDoesNotCrash() {
+    let s = Store(url: tempURL())
+    s.items = []
+    #expect(Tutor(store: s).nextForBar(now: Date()).en.isEmpty == false)
+}
+
+@Test func generatedRowsDecodeIndividually() {
+    let raw = #"[{"kind":"phrase","en":"A b c","ru":"а","ex":"e","topic":"calls"},{"kind":"idiom","en":"X","ru":"х","ex":"e","topic":"calls"}]"#
+    #expect(ContentGenerator.parse(raw, level: .b1, topic: "calls").count == 1)
+}

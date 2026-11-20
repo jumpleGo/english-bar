@@ -17,7 +17,9 @@ final class Speaker {
             ?? AVSpeechSynthesisVoice(language: "en-US")
     }()
 
-    func say(_ text: String, slow: Bool = false) {
+    // force — явное нажатие пользователя на динамик
+    func say(_ text: String, slow: Bool = false, force: Bool = false) {
+        if !force && Silence.isSilentNow() { return }
         synth.stopSpeaking(at: .immediate)
         let u = AVSpeechUtterance(string: text)
         u.voice = voice
@@ -29,6 +31,12 @@ final class Speaker {
 // Режим тишины: ручной или когда микрофон занят (созвон)
 enum Silence {
     static var recording = false
+    static var manualUntil: Date?
+
+    static func isSilentNow() -> Bool {
+        if let u = manualUntil, u > Date() { return true }
+        return isMicInUse()
+    }
 
     static func isMicInUse() -> Bool {
         if recording { return false }
@@ -64,7 +72,10 @@ final class Recorder: NSObject {
         }
     }
 
+    var isRecording: Bool { recorder != nil }
+
     func start() -> Bool {
+        guard recorder == nil else { return false }
         let settings: [String: Int] = [
             AVFormatIDKey: Int(kAudioFormatLinearPCM), AVSampleRateKey: 16000,
             AVNumberOfChannelsKey: 1, AVLinearPCMBitDepthKey: 16,
@@ -104,7 +115,8 @@ enum Whisper {
                     .trimmingCharacters(in: .whitespacesAndNewlines)
                 cont.resume(returning: text.isEmpty ? nil : text)
             }
-            do { try p.run() } catch { cont.resume(returning: nil) }
+            do { try p.run() } catch { cont.resume(returning: nil); return }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 60) { if p.isRunning { p.terminate() } }
         }
     }
 

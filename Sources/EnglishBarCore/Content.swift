@@ -19,8 +19,17 @@ public enum Content {
         let level: Level
     }
 
+    // В .app бандл ресурсов лежит в Contents/Resources, Bundle.module его там не ищет
+    static var resourceBundle: Bundle {
+        let name = "EnglishBar_EnglishBarCore.bundle"
+        for base in [Bundle.main.resourceURL, Bundle.main.bundleURL] {
+            if let b = base.flatMap({ Bundle(url: $0.appendingPathComponent(name)) }) { return b }
+        }
+        return Bundle.module
+    }
+
     public static func starter() -> [Item] {
-        guard let url = Bundle.module.url(forResource: "starter", withExtension: "json"),
+        guard let url = resourceBundle.url(forResource: "starter", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let rows = try? JSONDecoder().decode([Row].self, from: data) else { return [] }
         return rows.map {

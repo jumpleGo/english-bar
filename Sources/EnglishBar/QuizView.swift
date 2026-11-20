@@ -55,7 +55,7 @@ final class QuizModel: ObservableObject {
         guard let q = question else { return false }
         switch q.kind {
         case .build: return picked != nil
-        case .speaking: if case .done = speak { return true } else { return false }
+        case .speaking: if case .done = speak { return true } else { return picked != nil }
         default: return picked != nil
         }
     }
@@ -114,7 +114,8 @@ final class QuizModel: ObservableObject {
                     micError = "Модель распознавания ещё не скачана (меню → «Скачать модель речи»)."
                     return
                 }
-                if recorder.start() { speak = .recording }
+                guard speak == .idle else { return }
+                if recorder.start() { speak = .recording } else { micError = "Не удалось начать запись — проверьте микрофон." }
             }
         case .recording:
             recorder.stop()
@@ -133,7 +134,11 @@ final class QuizModel: ObservableObject {
     }
 
     func skip() {
-        guard let q = question else { return }
+        guard let q = question, !answered else { return }
+        if recorder.isRecording { recorder.stop() }
+        if q.kind == .speaking {
+            speak = .done(transcript: "", judgement: Judgement(score: 0, better: q.answer, note: "Послушайте и повторите вслух."))
+        }
         picked = "—"
         commit(correct: false, item: q.item)
         Speaker.shared.say(q.item.en)
@@ -149,6 +154,10 @@ final class QuizModel: ObservableObject {
             mode = .level(t)
         }
         store.save()
+    }
+
+    func stopRecording() {
+        if recorder.isRecording { recorder.stop(); speak = .idle }
     }
 
     func next() {
@@ -209,7 +218,7 @@ struct QuizView: View {
                 Text(q.prompt).font(.title2.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 if q.kind == .listening || q.kind == .meaning {
-                    Button { Speaker.shared.say(q.item.en, slow: q.kind == .listening) } label: {
+                    Button { Speaker.shared.say(q.item.en, slow: q.kind == .listening, force: true) } label: {
                         Image(systemName: "speaker.wave.2.fill")
                     }
                     .buttonStyle(.borderless).help("Прослушать ещё раз (медленно)")
@@ -341,7 +350,7 @@ struct QuizView: View {
                                 Text(item.en).fontWeight(.medium)
                                 Text("— \(item.ru)").foregroundStyle(.secondary)
                                 Spacer()
-                                Button { Speaker.shared.say(item.en) } label: { Image(systemName: "speaker.wave.2") }
+                                Button { Speaker.shared.say(item.en, force: true) } label: { Image(systemName: "speaker.wave.2") }
                                     .buttonStyle(.borderless)
                             }
                         }

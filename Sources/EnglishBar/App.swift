@@ -1,4 +1,5 @@
 import AppKit
+import AVFoundation
 import SwiftUI
 import EnglishBarCore
 
@@ -21,10 +22,19 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.menu = menu
         rotate(force: true)
         scheduleTimer()
-        if store.profile.level == nil {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.startLevelTest() }
+        Silence.manualUntil = store.profile.silenceUntil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.onboardIfNeeded() }
+        // Раз в 30 с: цвет строки после созвона и отложенный онбординг
+        Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.updateTitle(); self?.onboardIfNeeded() }
         }
         refillIfNeeded()
+    }
+
+    // Тест уровня при первом запуске — но не посреди созвона
+    func onboardIfNeeded() {
+        guard store.profile.level == nil, quizWindow?.isVisible != true, !Silence.isSilentNow() else { return }
+        startLevelTest()
     }
 
     // MARK: статус-бар
@@ -80,6 +90,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         for (key, title) in Content.topicTitles.sorted(by: { $0.value < $1.value }) {
             let it = action(title, #selector(topicQuiz(_:)))
             it.representedObject = key
+            it.isEnabled = store.items.contains { $0.topic == key }
             topicsMenu.addItem(it)
         }
         topics.submenu = topicsMenu
@@ -167,7 +178,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: действия
 
-    @objc func speakCurrent() { if let i = current { Speaker.shared.say(i.en) } }
+    @objc func speakCurrent() { if let i = current { Speaker.shared.say(i.en, force: true) } }
 
     @objc func knowCurrent() {
         if let i = current { tutor.record(itemId: i.id, correct: true); store.save() }
@@ -179,16 +190,22 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         rotate(force: true)
     }
 
-    @objc func quickQuiz() {
+    private func builder() -> QuizBuilder {
         var b = QuizBuilder(store: store)
-        b.speakingEnabled = !Silence.isMicInUse()
+        let silent = Silence.isSilentNow()
+        b.speakingEnabled = !silent && Whisper.isReady && AVCaptureDevice.authorizationStatus(for: .audio) != .denied
+        b.listeningEnabled = !silent
+        return b
+    }
+
+    @objc func quickQuiz() {
+        let b = builder()
         openQuiz(QuizModel(store: store, title: "Тест по пройденному", mode: .quiz(b.quiz(scope: .learned, count: 8))))
     }
 
     @objc func topicQuiz(_ sender: NSMenuItem) {
         guard let key = sender.representedObject as? String else { return }
-        var b = QuizBuilder(store: store)
-        b.speakingEnabled = !Silence.isMicInUse()
+        let b = builder()
         let title = "Тема: \(Content.topicTitles[key] ?? key)"
         openQuiz(QuizModel(store: store, title: title, mode: .quiz(b.quiz(scope: .topic(key), count: 8))))
     }
@@ -232,6 +249,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func setSilence(_ until: Date?) {
         store.profile.silenceUntil = until
+        Silence.manualUntil = until
         store.save()
         updateTitle()
     }
@@ -290,6 +308,9 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         window.contentView = NSHostingView(rootView: QuizView(model: model) { [weak window] in window?.close() })
         window.center()
         quizWindow = window
+        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: window, queue: .main) { _ in
+            MainActor.assumeIsolated { model.stopRecording() }
+        }
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
     }
