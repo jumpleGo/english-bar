@@ -26,6 +26,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         scheduleTimer()
         Silence.manualUntil = store.profile.silenceUntil
         NeuralVoice.voice = store.profile.voice
+        refreshSources()
         prefetchVoice()
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.onboardIfNeeded() }
         // Раз в 30 с: цвет строки после созвона и отложенный онбординг
@@ -101,7 +102,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(action("Пройти тест (пройденное: \(learnedCount))", #selector(quickQuiz), key: "t"))
         let topics = NSMenuItem(title: "Тест по теме", action: nil, keyEquivalent: "")
         let topicsMenu = NSMenu()
-        for (key, title) in Content.topicTitles.sorted(by: { $0.value < $1.value }) {
+        for (key, title) in store.topics.sorted(by: { $0.value < $1.value }) {
             let it = action(title, #selector(topicQuiz(_:)))
             it.representedObject = key
             it.isEnabled = store.items.contains { $0.topic == key }
@@ -111,9 +112,43 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(topics)
         menu.addItem(.separator())
 
+        // Видео
+        let video = NSMenuItem(title: Player.shared.current.map { "Видео: \(BarCardView.clip($0.title))" } ?? "Видео", action: nil, keyEquivalent: "")
+        let videoMenu = NSMenu()
+        let sources = store.profile.sources
+        if Player.shared.isActive {
+            videoMenu.addItem(action(Player.shared.isVisible ? "Скрыть плеер (звук остаётся)" : "Показать плеер", #selector(togglePlayer), key: "v"))
+            videoMenu.addItem(action("Следующее видео", #selector(nextVideo)))
+            videoMenu.addItem(action("Открыть на YouTube", #selector(openVideo)))
+            videoMenu.addItem(action("Выключить видео", #selector(stopVideo), key: "x"))
+            videoMenu.addItem(.separator())
+        } else if !sources.isEmpty {
+            videoMenu.addItem(action("Включить видео", #selector(nextVideo), key: "v"))
+            videoMenu.addItem(action("Включить только звуком", #selector(nextAudio)))
+            videoMenu.addItem(.separator())
+        }
+        for src in sources where src.enabled {
+            let it = NSMenuItem(title: src.title, action: nil, keyEquivalent: "")
+            let sub = NSMenu()
+            for v in src.videos.prefix(12) {
+                let vi = action(BarCardView.clip(v.title), #selector(playVideo(_:)))
+                vi.representedObject = v.id + "\t" + v.title
+                vi.state = Player.shared.current?.id == v.id ? .on : .off
+                sub.addItem(vi)
+            }
+            it.submenu = sub
+            videoMenu.addItem(it)
+        }
+        if !sources.isEmpty { videoMenu.addItem(.separator()) }
+        videoMenu.addItem(action("Мои каналы и видео…", #selector(openVideos)))
+        video.submenu = videoMenu
+        menu.addItem(video)
+        menu.addItem(action("Мои слова и материалы…", #selector(openLibrary), key: "m"))
+        menu.addItem(.separator())
+
         let sets = NSMenuItem(title: "Что показывать", action: nil, keyEquivalent: "")
         let setsMenu = NSMenu()
-        for (key, title) in Content.topicTitles.sorted(by: { $0.value < $1.value }) {
+        for (key, title) in store.topics.sorted(by: { $0.value < $1.value }) {
             let it = action(title, #selector(toggleSet(_:)))
             it.representedObject = key
             it.state = store.profile.enabledSets.contains(key) ? .on : .off
@@ -251,7 +286,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func topicQuiz(_ sender: NSMenuItem) {
         guard let key = sender.representedObject as? String else { return }
         let b = builder()
-        let title = "Тема: \(Content.topicTitles[key] ?? key)"
+        let title = "Тема: \(store.topics[key] ?? key)"
         openQuiz(QuizModel(store: store, title: title, mode: .quiz(b.quiz(scope: .topic(key), count: 8))))
     }
 
@@ -339,6 +374,73 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    // MARK: материалы и видео
+
+    var libraryWindow: NSWindow?
+    lazy var library: LibraryModel = {
+        let m = LibraryModel(store: store)
+        m.onChange = { [weak self] in self?.rotate(force: false) }
+        m.onQuiz = { [weak self] key in
+            guard let self else { return }
+            let title = "Набор: \(self.store.topics[key] ?? key)"
+            self.openQuiz(QuizModel(store: self.store, title: title, mode: .quiz(self.builder().quiz(scope: .topic(key), count: 10))))
+        }
+        m.onPlay = { [weak self] src in
+            guard let self else { return }
+            _ = Player.shared.playNext(from: [src])
+        }
+        return m
+    }()
+
+    @objc func openLibrary() { showLibrary(tab: 0) }
+    @objc func openVideos() { showLibrary(tab: 1) }
+
+    private func showLibrary(tab: Int) {
+        if libraryWindow == nil {
+            let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: 560),
+                             styleMask: [.titled, .closable], backing: .buffered, defer: false)
+            w.title = "EnglishBar"
+            w.isReleasedWhenClosed = false
+            w.contentView = NSHostingView(rootView: LibraryView(model: library, initialTab: tab))
+            w.center()
+            libraryWindow = w
+        } else {
+            libraryWindow?.contentView = NSHostingView(rootView: LibraryView(model: library, initialTab: tab))
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        libraryWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    @objc func togglePlayer() { Player.shared.toggleVisible() }
+    @objc func nextVideo() {
+        Player.shared.setAudioOnly(false)
+        if !Player.shared.playNext(from: store.profile.sources) { openVideos() }
+    }
+    @objc func nextAudio() {
+        Player.shared.setAudioOnly(true)
+        if !Player.shared.playNext(from: store.profile.sources) { openVideos() }
+    }
+    @objc func openVideo() { Player.shared.openInBrowser() }
+    @objc func stopVideo() { Player.shared.stop() }
+    @objc func playVideo(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String else { return }
+        let parts = raw.split(separator: "\t", maxSplits: 1).map(String.init)
+        Player.shared.play(YouTube.Video(id: parts[0], title: parts.count > 1 ? parts[1] : ""))
+    }
+
+    // Новые ролики закреплённых каналов — раз за запуск
+    func refreshSources() {
+        let srcs = store.profile.sources
+        Task {
+            for src in srcs {
+                guard let r = await YouTube.resolve(src.url), let i = store.profile.sources.firstIndex(where: { $0.url == src.url }) else { continue }
+                store.profile.sources[i].videos = r.videos
+                store.profile.sources[i].updated = Date()
+            }
+            store.save()
+        }
+    }
+
     @objc func quit() {
         NeuralVoice.shutdown()
         NSApp.terminate(nil)
@@ -395,6 +497,25 @@ enum Main {
         if let i = CommandLine.arguments.firstIndex(of: "--snapshot"), i + 1 < CommandLine.arguments.count {
             MainActor.assumeIsolated { snapshot(to: CommandLine.arguments[i + 1]) }
             return
+        }
+        // Отладка: проверить разбор ссылки YouTube и материала без интерфейса
+        if let i = CommandLine.arguments.firstIndex(of: "--resolve"), i + 1 < CommandLine.arguments.count {
+            let sem = DispatchSemaphore(value: 0)
+            Task.detached {
+                let r = await YouTube.resolve(CommandLine.arguments[i + 1])
+                print(r.map { "\($0.title): \($0.videos.count) — \($0.videos.first?.title ?? "")" } ?? "nil")
+                sem.signal()
+            }
+            sem.wait(); return
+        }
+        if let i = CommandLine.arguments.firstIndex(of: "--materials"), i + 1 < CommandLine.arguments.count {
+            let sem = DispatchSemaphore(value: 0)
+            Task.detached {
+                let items = await Materials.build(text: CommandLine.arguments[i + 1], level: .b1, setKey: "test")
+                for it in items { print("\(it.kind.rawValue) [\(it.level.title)] \(it.en) — \(it.ru)") }
+                sem.signal()
+            }
+            sem.wait(); return
         }
         let app = NSApplication.shared
         let controller = AppController()

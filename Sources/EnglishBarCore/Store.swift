@@ -7,10 +7,12 @@ public struct Profile: Codable, Sendable {
     public var silenceUntil: Date?
     public var showTranslationInBar: Bool = true
     public var voice: String = "af_heart"
+    public var customSets: [String: String] = [:]
+    public var sources: [VideoSource] = []
 
     public init() {}
 
-    enum CodingKeys: String, CodingKey { case level, enabledSets, rotationMinutes, silenceUntil, showTranslationInBar, voice }
+    enum CodingKeys: String, CodingKey { case level, enabledSets, rotationMinutes, silenceUntil, showTranslationInBar, voice, customSets, sources }
 
     // Отсутствующие ключи берут значения по умолчанию, чтобы обновления не стирали прогресс
     public init(from decoder: Decoder) throws {
@@ -21,6 +23,21 @@ public struct Profile: Codable, Sendable {
         silenceUntil = try c.decodeIfPresent(Date.self, forKey: .silenceUntil)
         showTranslationInBar = try c.decodeIfPresent(Bool.self, forKey: .showTranslationInBar) ?? true
         voice = try c.decodeIfPresent(String.self, forKey: .voice) ?? "af_heart"
+        customSets = try c.decodeIfPresent([String: String].self, forKey: .customSets) ?? [:]
+        sources = try c.decodeIfPresent([VideoSource].self, forKey: .sources) ?? []
+    }
+}
+
+// Закреплённый канал, плейлист или видео
+public struct VideoSource: Codable, Hashable, Sendable {
+    public var url: String
+    public var title: String
+    public var videos: [YouTube.Video]
+    public var enabled: Bool = true
+    public var updated: Date = Date()
+
+    public init(url: String, title: String, videos: [YouTube.Video]) {
+        self.url = url; self.title = title; self.videos = videos
     }
 }
 
@@ -68,6 +85,34 @@ public final class Store: @unchecked Sendable {
     public func add(_ new: [Item]) {
         let known = Set(items.map { $0.en.lowercased() })
         items += new.filter { !known.contains($0.en.lowercased()) }
+    }
+
+    // Все темы: встроенные и свои наборы
+    public var topics: [String: String] { Content.topicTitles.merging(profile.customSets) { a, _ in a } }
+
+    // Свой набор: отдельная тема, сразу включена в показ
+    @discardableResult
+    public func addSet(title: String, items new: [Item]) -> String {
+        let key = profile.customSets.first { $0.value == title }?.key ?? "mine:\(UUID().uuidString.prefix(8))"
+        profile.customSets[key] = title
+        profile.enabledSets.insert(key)
+        let known = Set(items.map { $0.en.lowercased() })
+        for var it in new {
+            it.topic = key
+            if known.contains(it.en.lowercased()) {
+                // Уже есть в базе — переносим в свой набор, прогресс сохраняется
+                if let i = items.firstIndex(where: { $0.en.lowercased() == it.en.lowercased() }) { items[i].topic = key }
+            } else {
+                items.append(it)
+            }
+        }
+        return key
+    }
+
+    public func removeSet(_ key: String) {
+        profile.customSets.removeValue(forKey: key)
+        profile.enabledSets.remove(key)
+        items.removeAll { $0.topic == key }
     }
 
     public func item(_ id: String) -> Item? { items.first { $0.id == id } }
