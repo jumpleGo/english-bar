@@ -5,11 +5,12 @@ public struct Profile: Codable, Sendable {
     public var enabledSets: Set<String> = Set(Content.topicTitles.keys)
     public var rotationMinutes: Int = 10
     public var silenceUntil: Date?
-    public var showTranslationInBar: Bool = false
+    public var showTranslationInBar: Bool = true
+    public var voice: String = "af_heart"
 
     public init() {}
 
-    enum CodingKeys: String, CodingKey { case level, enabledSets, rotationMinutes, silenceUntil, showTranslationInBar }
+    enum CodingKeys: String, CodingKey { case level, enabledSets, rotationMinutes, silenceUntil, showTranslationInBar, voice }
 
     // Отсутствующие ключи берут значения по умолчанию, чтобы обновления не стирали прогресс
     public init(from decoder: Decoder) throws {
@@ -18,7 +19,8 @@ public struct Profile: Codable, Sendable {
         enabledSets = try c.decodeIfPresent(Set<String>.self, forKey: .enabledSets) ?? Set(Content.topicTitles.keys)
         rotationMinutes = try c.decodeIfPresent(Int.self, forKey: .rotationMinutes) ?? 10
         silenceUntil = try c.decodeIfPresent(Date.self, forKey: .silenceUntil)
-        showTranslationInBar = try c.decodeIfPresent(Bool.self, forKey: .showTranslationInBar) ?? false
+        showTranslationInBar = try c.decodeIfPresent(Bool.self, forKey: .showTranslationInBar) ?? true
+        voice = try c.decodeIfPresent(String.self, forKey: .voice) ?? "af_heart"
     }
 }
 

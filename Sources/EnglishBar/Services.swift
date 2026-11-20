@@ -1,6 +1,7 @@
 import AppKit
 import AVFoundation
 import CoreAudio
+import CryptoKit
 import EnglishBarCore
 
 // Озвучка системным голосом
@@ -17,15 +18,178 @@ final class Speaker {
             ?? AVSpeechSynthesisVoice(language: "en-US")
     }()
 
+    private var player: AVAudioPlayer?
+    private var lastRequest = UUID()
+
     // force — явное нажатие пользователя на динамик
     func say(_ text: String, slow: Bool = false, force: Bool = false) {
         if !force && Silence.isSilentNow() { return }
         synth.stopSpeaking(at: .immediate)
+        player?.stop()
+        let token = UUID()
+        lastRequest = token
+        if let url = NeuralVoice.cached(text) { play(url, slow: slow); return }
+        // Нейроголос ещё не озвучил фразу — ждём его, системный голос только если Kokoro недоступен
+        if NeuralVoice.isReady {
+            NeuralVoice.request(text) { [weak self] url in
+                guard let self, self.lastRequest == token, let url else { return }
+                self.play(url, slow: slow)
+            }
+            return
+        }
         let u = AVSpeechUtterance(string: text)
         u.voice = voice
         u.rate = slow ? 0.38 : 0.48
         synth.speak(u)
     }
+
+    private func play(_ url: URL, slow: Bool) {
+        guard let p = try? AVAudioPlayer(contentsOf: url) else { return }
+        p.enableRate = true
+        p.rate = slow ? 0.8 : 1.0
+        player = p
+        p.play()
+    }
+}
+
+// Нейросетевой голос Kokoro: постоянный фоновый процесс с загруженной моделью, результат — в кеш
+enum NeuralVoice {
+    static var voice = "af_heart"
+
+    // Голоса Kokoro: американский и британский акценты
+    static let voices: [(id: String, title: String)] = [
+        ("af_heart", "Хартт — американский, женский"),
+        ("af_bella", "Белла — американский, женский"),
+        ("am_michael", "Майкл — американский, мужской"),
+        ("am_fenrir", "Фенрир — американский, мужской"),
+        ("bf_emma", "Эмма — британский, женский"),
+        ("bf_isabella", "Изабелла — британский, женский"),
+        ("bm_george", "Джордж — британский, мужской"),
+        ("bm_lewis", "Льюис — британский, мужской"),
+    ]
+    static var lang: String { voice.hasPrefix("b") ? "en-gb" : "en-us" }
+    static var base: URL { Store.defaultURL.deletingLastPathComponent() }
+    static var modelDir: URL { base.appendingPathComponent("kokoro") }
+    static var cacheDir: URL { base.appendingPathComponent("voice-cache/\(voice)") }
+    static let uv = ["/opt/homebrew/bin/uv", "\(NSHomeDirectory())/.local/bin/uv"].first { FileManager.default.isExecutableFile(atPath: $0) }
+
+    static var isReady: Bool {
+        uv != nil && FileManager.default.fileExists(atPath: modelDir.appendingPathComponent("kokoro-v1.0.onnx").path)
+    }
+
+    private struct Job { let text: String; let out: URL; let voice: String; let lang: String }
+
+    private static var server: Process?
+    private static var input: FileHandle?
+    private static var serverReady = false
+    private static var buffer = ""
+    private static var urgent: [Job] = []
+    private static var background: [Job] = []
+    private static var inFlight: Job?
+    private static var waiters: [String: [(URL?) -> Void]] = [:]
+
+    static func file(_ text: String) -> URL {
+        let digest = SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+        return cacheDir.appendingPathComponent(String(digest.prefix(24)) + ".wav")
+    }
+
+    static func cached(_ text: String) -> URL? {
+        let f = file(text)
+        return FileManager.default.fileExists(atPath: f.path) ? f : nil
+    }
+
+    static func select(_ id: String) {
+        voice = id
+        background.removeAll()
+    }
+
+    private static func job(_ text: String) -> Job { Job(text: text, out: file(text), voice: voice, lang: lang) }
+
+    // Срочно: нужна прямо сейчас (вызывать с главного потока)
+    static func request(_ text: String, done: @escaping (URL?) -> Void) {
+        let j = job(text)
+        waiters[j.out.path, default: []].append(done)
+        if inFlight?.out != j.out && !urgent.contains(where: { $0.out == j.out }) { urgent.insert(j, at: 0) }
+        pump()
+    }
+
+    // Фоном: озвучить заранее
+    static func enqueue(_ texts: [String]) {
+        guard isReady else { return }
+        let known = Set(background.map(\.out))
+        background += texts.filter { cached($0) == nil }.map(job).filter { !known.contains($0.out) }
+        pump()
+    }
+
+    private static func pump() {
+        guard isReady else { return }
+        if server == nil { startServer(); return }
+        guard serverReady, inFlight == nil else { return }
+        var next: Job?
+        while next == nil, !(urgent.isEmpty && background.isEmpty) {
+            let j = urgent.isEmpty ? background.removeFirst() : urgent.removeFirst()
+            if FileManager.default.fileExists(atPath: j.out.path) { finish(j.out.path, ok: true) } else { next = j }
+        }
+        guard let j = next else { return }
+        inFlight = j
+        try? FileManager.default.createDirectory(at: j.out.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let obj: [String: String] = ["text": j.text, "out": j.out.path, "voice": j.voice, "lang": j.lang]
+        if var data = try? JSONSerialization.data(withJSONObject: obj) {
+            data.append(0x0A)
+            input?.write(data)
+        }
+    }
+
+    private static func finish(_ path: String, ok: Bool) {
+        let url = ok ? URL(fileURLWithPath: path) : nil
+        waiters.removeValue(forKey: path)?.forEach { $0(url) }
+    }
+
+    private static func startServer() {
+        guard let uv, let script = Bundle.main.url(forResource: "kokoro_tts", withExtension: "py")
+                ?? Bundle.module.url(forResource: "kokoro_tts", withExtension: "py") else { return }
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: uv)
+        p.arguments = ["run", "-q", "--python", "3.12", "--with", "kokoro-onnx", "--with", "soundfile",
+                       "python", script.path, modelDir.path]
+        let inPipe = Pipe(), outPipe = Pipe()
+        p.standardInput = inPipe
+        p.standardOutput = outPipe
+        p.standardError = FileHandle.nullDevice
+        outPipe.fileHandleForReading.readabilityHandler = { h in
+            let chunk = String(decoding: h.availableData, as: UTF8.self)
+            DispatchQueue.main.async { handle(chunk) }
+        }
+        p.terminationHandler = { _ in
+            DispatchQueue.main.async {
+                // Сервер упал — сбрасываем ожидающих, следующий запрос поднимет его заново
+                server = nil; input = nil; serverReady = false
+                if let j = inFlight { finish(j.out.path, ok: false) }
+                inFlight = nil
+            }
+        }
+        do { try p.run() } catch { return }
+        server = p
+        input = inPipe.fileHandleForWriting
+    }
+
+    private static func handle(_ chunk: String) {
+        buffer += chunk
+        while let nl = buffer.firstIndex(of: "\n") {
+            let line = String(buffer[..<nl])
+            buffer.removeSubrange(...nl)
+            if line == "ready" {
+                serverReady = true
+            } else if line.hasPrefix("ok ") || line.hasPrefix("err") {
+                let path = line.hasPrefix("ok ") ? String(line.dropFirst(3)) : (inFlight?.out.path ?? "")
+                finish(path, ok: line.hasPrefix("ok "))
+                inFlight = nil
+            }
+        }
+        pump()
+    }
+
+    static func shutdown() { server?.terminate() }
 }
 
 // Режим тишины: ручной или когда микрофон занят (созвон)

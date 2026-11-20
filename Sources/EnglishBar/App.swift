@@ -23,6 +23,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         rotate(force: true)
         scheduleTimer()
         Silence.manualUntil = store.profile.silenceUntil
+        NeuralVoice.voice = store.profile.voice
+        prefetchVoice()
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.onboardIfNeeded() }
         // Раз в 30 с: цвет строки после созвона и отложенный онбординг
         Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
@@ -60,14 +62,10 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func updateTitle() {
         guard let item = current, let button = statusItem.button else { return }
-        var text = item.en
-        if store.profile.showTranslationInBar { text += "  ·  " + item.ru }
-        if text.count > 60 { text = String(text.prefix(57)) + "…" }
         let silent = Silence.isSilent(store.profile)
-        button.attributedTitle = NSAttributedString(string: text, attributes: [
-            .font: NSFont.systemFont(ofSize: 12.5, weight: .regular),
-            .foregroundColor: silent ? NSColor.tertiaryLabelColor : NSColor.labelColor,
-        ])
+        button.title = ""
+        button.image = BarPill.render(en: item.en, ru: store.profile.showTranslationInBar ? item.ru : nil, dimmed: silent)
+        button.imagePosition = .imageOnly
         button.toolTip = "\(item.en)\n\(item.ru)\n\n\(item.example)"
     }
 
@@ -122,6 +120,19 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         every.submenu = everyMenu
         menu.addItem(every)
+
+        if NeuralVoice.isReady {
+            let voice = NSMenuItem(title: "Голос", action: nil, keyEquivalent: "")
+            let voiceMenu = NSMenu()
+            for v in NeuralVoice.voices {
+                let it = action(v.title, #selector(selectVoice(_:)))
+                it.representedObject = v.id
+                it.state = store.profile.voice == v.id ? .on : .off
+                voiceMenu.addItem(it)
+            }
+            voice.submenu = voiceMenu
+            menu.addItem(voice)
+        }
 
         let silence = NSMenuItem(title: silenceTitle(), action: nil, keyEquivalent: "")
         let silenceMenu = NSMenu()
@@ -274,6 +285,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let new = await ContentGenerator.generate(level: level, topic: topic, avoid: avoid)
             store.add(new)
             store.save()
+            NeuralVoice.enqueue(new.map(\.en))
             generating = false
         }
     }
@@ -293,7 +305,27 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    @objc func quit() { NSApp.terminate(nil) }
+    @objc func quit() {
+        NeuralVoice.shutdown()
+        NSApp.terminate(nil)
+    }
+
+    // Озвучить заранее: сначала текущая фраза и свой уровень
+    func prefetchVoice() {
+        let idx: (Level) -> Int = { Level.allCases.firstIndex(of: $0)! }
+        let mine = idx(store.profile.level ?? .b1)
+        let sorted = store.items.sorted { abs(idx($0.level) - mine) < abs(idx($1.level) - mine) }
+        NeuralVoice.enqueue((current.map { [$0.en] } ?? []) + sorted.map(\.en))
+    }
+
+    @objc func selectVoice(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String else { return }
+        store.profile.voice = id
+        store.save()
+        NeuralVoice.select(id)
+        if let i = current { Speaker.shared.say(i.en, force: true) }
+        prefetchVoice()
+    }
 
     // MARK: окно теста
 
@@ -341,6 +373,10 @@ enum Main {
         let store = Store(url: FileManager.default.temporaryDirectory.appendingPathComponent("eb-snap/store.json"))
         let b = QuizBuilder(store: store)
         let item = store.items.first { $0.en.hasPrefix("Sorry to interrupt") }!
+        let pill = BarPill.render(en: "Let's circle back to that.", ru: "Давайте вернёмся к этому позже.", dimmed: false)
+        if let t = pill.tiffRepresentation, let png = NSBitmapImageRep(data: t)?.representation(using: .png, properties: [:]) {
+            try? png.write(to: URL(fileURLWithPath: "\(dir)/pill.png"))
+        }
         for kind in [QuestionKind.listening, .build, .speaking, .meaning] {
             let m = QuizModel(store: store, title: "Тест по пройденному", mode: .quiz([b.question(kind, for: item)]))
             m.total = 8
@@ -352,5 +388,38 @@ enum Main {
                 try? png.write(to: URL(fileURLWithPath: "\(dir)/\(kind.rawValue).png"))
             }
         }
+    }
+}
+
+// Плашка в статус-баре: тёмная подложка, фраза и перевод в две строки
+enum BarPill {
+    static func clip(_ s: String, _ n: Int) -> String { s.count > n ? String(s.prefix(n - 1)) + "…" : s }
+
+    static func render(en: String, ru: String?, dimmed: Bool) -> NSImage {
+        let alpha: CGFloat = dimmed ? 0.45 : 1
+        let enStr = NSAttributedString(string: clip(en, 48), attributes: [
+            .font: NSFont.systemFont(ofSize: ru == nil ? 12.5 : 11, weight: .semibold),
+            .foregroundColor: NSColor.white.withAlphaComponent(alpha),
+        ])
+        let ruStr = ru.map { NSAttributedString(string: clip($0, 52), attributes: [
+            .font: NSFont.systemFont(ofSize: 9.5, weight: .regular),
+            .foregroundColor: NSColor.white.withAlphaComponent(0.78 * alpha),
+        ]) }
+        let height: CGFloat = 22
+        let width = ceil(max(enStr.size().width, ruStr?.size().width ?? 0)) + 16
+        let img = NSImage(size: NSSize(width: width, height: height), flipped: false) { rect in
+            let bg = NSBezierPath(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), xRadius: 6, yRadius: 6)
+            NSColor.black.withAlphaComponent(0.55).setFill()
+            bg.fill()
+            if let ruStr {
+                enStr.draw(at: NSPoint(x: 8, y: 9.5))
+                ruStr.draw(at: NSPoint(x: 8, y: 0.5))
+            } else {
+                enStr.draw(at: NSPoint(x: 8, y: (height - enStr.size().height) / 2))
+            }
+            return true
+        }
+        img.isTemplate = false
+        return img
     }
 }
