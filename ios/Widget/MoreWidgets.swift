@@ -287,10 +287,10 @@ struct SituationWidgetView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 10).padding(.vertical, large ? 10 : 5)
                             .foregroundStyle(text(opt))
-                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(t.isGelato ? Gel.navy : .clear).offset(y: 3))
                             .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(fill(opt)))
                             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
                                 .stroke(t.isGelato ? Gel.navy : .white.opacity(0.25), lineWidth: t.isGelato ? 1.5 : 0.5))
+                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(t.isGelato ? Gel.navy : .clear).offset(y: 3))
                     }
                     .buttonStyle(.plain)
                 }

@@ -131,9 +131,10 @@ struct Chip: View {
                 .font(Gel.manrope(12))
                 .foregroundStyle(Gel.navy)
                 .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Gel.navy).offset(y: 3))
+                // Порядок важен: заливка и обводка сверху, «тень-подставка» под ними
                 .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(primary ? Gel.yellow : Gel.cream))
                 .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(Gel.navy, lineWidth: 1.5))
+                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Gel.navy).offset(y: 3))
         } else {
             label
                 .font(.system(size: 12, weight: .semibold, design: .rounded))
@@ -334,10 +335,10 @@ struct QuizWidgetView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 10).padding(.vertical, family == .systemLarge ? 10 : 5)
                             .foregroundStyle(textColor(opt))
-                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(entry.theme.isGelato ? Gel.navy : .clear).offset(y: 3))
                             .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(color(opt)))
                             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
                                 .stroke(entry.theme.isGelato ? Gel.navy : .white.opacity(0.25), lineWidth: entry.theme.isGelato ? 1.5 : 0.5))
+                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(entry.theme.isGelato ? Gel.navy : .clear).offset(y: 3))
                     }
                     .buttonStyle(.plain)
                 }
