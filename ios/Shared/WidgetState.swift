@@ -153,7 +153,7 @@ enum Stats {
         if correct { d.set(d.integer(forKey: "correctToday") + 1, forKey: "correctToday") }
         var days = Set(d.stringArray(forKey: "activeDays") ?? [])
         days.insert(today)
-        d.set(Array(days).sorted().suffix(400), forKey: "activeDays")
+        d.set(Array(Array(days).sorted().suffix(400)), forKey: "activeDays")
     }
 
     static var answersToday: Int { d.string(forKey: "statsDay") == key(Date()) ? d.integer(forKey: "answersToday") : 0 }

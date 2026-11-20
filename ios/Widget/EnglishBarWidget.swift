@@ -38,7 +38,14 @@ extension WidgetTheme {
         return LinearGradient(colors: c, startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 
-    func imageName(wide: Bool) -> String { "bg_\(rawValue)_\(wide ? "wide" : "square")" }
+    // Отдельная картинка под каждый размер: больше виджета в пикселях iOS не рисует
+    static func suffix(_ family: WidgetFamily) -> String {
+        switch family {
+        case .systemMedium: return "wide"
+        case .systemLarge, .systemExtraLarge: return "large"
+        default: return "small"
+        }
+    }
 }
 
 // Полосатая маркиза Gelato с фестонами снизу
@@ -83,13 +90,13 @@ struct Scallops: Shape {
 
 struct ThemedBackground: View {
     let theme: WidgetTheme
-    let wide: Bool
+    let family: WidgetFamily
 
     var body: some View {
         if theme.isGelato {
             ZStack(alignment: .top) {
                 Gel.cream
-                if let paper = UIImage(named: "paper") {
+                if let paper = UIImage(named: "bg_paper_\(WidgetTheme.suffix(family))") {
                     Image(uiImage: paper).resizable().scaledToFill().opacity(0.9)
                 }
                 Awning()
@@ -97,7 +104,7 @@ struct ThemedBackground: View {
         } else {
             ZStack {
                 theme.gradient
-                if let img = UIImage(named: theme.imageName(wide: wide)) {
+                if let img = UIImage(named: "bg_\(theme.rawValue)_\(WidgetTheme.suffix(family))") {
                     Image(uiImage: img).resizable().scaledToFill()
                 }
                 // Мягкое затемнение снизу-слева — под текст
@@ -201,7 +208,7 @@ struct CardWidgetView: View {
         default:
             content(item)
                 .padding(family == .systemSmall ? 13 : 16)
-                .containerBackground(for: .widget) { ThemedBackground(theme: entry.theme, wide: family == .systemMedium) }
+                .containerBackground(for: .widget) { ThemedBackground(theme: entry.theme, family: family) }
         }
     }
 
@@ -344,7 +351,7 @@ struct QuizWidgetView: View {
         .foregroundStyle(entry.theme.ink)
         .padding(14)
         .padding(.top, entry.theme.isGelato ? 6 : 0)
-        .containerBackground(for: .widget) { ThemedBackground(theme: entry.theme, wide: family == .systemMedium) }
+        .containerBackground(for: .widget) { ThemedBackground(theme: entry.theme, family: family) }
     }
 
     private func color(_ opt: String) -> Color {

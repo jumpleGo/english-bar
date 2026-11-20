@@ -96,7 +96,7 @@ struct ProgressWidgetView: View {
             .foregroundStyle(t.ink)
             .padding(14)
             .widgetURL(URL(string: "englishbar://quiz"))
-            .containerBackground(for: .widget) { ThemedBackground(theme: t, wide: false) }
+            .containerBackground(for: .widget) { ThemedBackground(theme: t, family: family) }
         default:
             HStack(spacing: 16) {
                 ZStack {
@@ -121,7 +121,7 @@ struct ProgressWidgetView: View {
             .foregroundStyle(t.ink)
             .padding(16)
             .padding(.top, t.isGelato ? 6 : 0)
-            .containerBackground(for: .widget) { ThemedBackground(theme: t, wide: true) }
+            .containerBackground(for: .widget) { ThemedBackground(theme: t, family: family) }
         }
     }
 
@@ -209,7 +209,7 @@ struct ListWidgetView: View {
         .foregroundStyle(t.ink)
         .padding(16)
         .padding(.top, t.isGelato ? 6 : 0)
-        .containerBackground(for: .widget) { ThemedBackground(theme: t, wide: family == .systemMedium) }
+        .containerBackground(for: .widget) { ThemedBackground(theme: t, family: family) }
     }
 }
 
@@ -300,7 +300,7 @@ struct SituationWidgetView: View {
         .foregroundStyle(t.ink)
         .padding(14)
         .padding(.top, t.isGelato ? 6 : 0)
-        .containerBackground(for: .widget) { ThemedBackground(theme: t, wide: family == .systemMedium) }
+        .containerBackground(for: .widget) { ThemedBackground(theme: t, family: family) }
     }
 
     private func fill(_ opt: String) -> Color {

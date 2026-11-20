@@ -19,11 +19,17 @@ def save(name, img):
               open(os.path.join(d, "Contents.json"), "w"))
 
 
-# Широкий: по центру по высоте, вся ширина
-wide_h = int(w / 2.15)
-y0 = (h - wide_h) // 2
-save(f"bg_{theme}_wide", im.crop((0, y0, w, y0 + wide_h)).resize((1100, int(1100 / 2.15)), Image.LANCZOS))
-# Квадрат: правее центра, чтобы попали украшения, а слева осталось место под текст
-x0 = max(0, int(w * 0.62 - h / 2))
-save(f"bg_{theme}_square", im.crop((x0, 0, x0 + h, h)).resize((800, 800), Image.LANCZOS))
+# Размеры не больше самого виджета в пикселях (iPhone ×3), иначе iOS показывает заглушку
+def crop_ratio(img, ratio, cx):
+    w, h = img.size
+    if w / h > ratio:
+        nw = int(h * ratio); x0 = min(max(0, int(w * cx - nw / 2)), w - nw)
+        return img.crop((x0, 0, x0 + nw, h))
+    nh = int(w / ratio); y0 = (h - nh) // 2
+    return img.crop((0, y0, w, y0 + nh))
+
+
+save(f"bg_{theme}_wide", crop_ratio(im, 1000 / 465, 0.5).resize((1000, 465), Image.LANCZOS))
+save(f"bg_{theme}_large", crop_ratio(im, 1.0, 0.62).resize((1000, 1000), Image.LANCZOS))
+save(f"bg_{theme}_small", crop_ratio(im, 1.0, 0.62).resize((450, 450), Image.LANCZOS))
 print("ok", theme)
