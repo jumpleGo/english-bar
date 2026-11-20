@@ -1206,5 +1206,349 @@
   "ex": "Dejamos las mochilas en la consigna de la estación.",
   "topic": "travel",
   "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Me pasas la sal?",
+  "ru": "Передашь мне соль?",
+  "ex": "Oye, ¿me pasas la sal, porfa?",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Nos traes la cuenta?",
+  "ru": "Принесёшь нам счёт?",
+  "ex": "Cuando puedas, ¿nos traes la cuenta?",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ponme una tapa de tortilla.",
+  "ru": "Дай мне порцию тортильи.",
+  "ex": "Ponme una tapa de tortilla y una caña.",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Está riquísimo, de verdad.",
+  "ru": "Очень вкусно, правда.",
+  "ex": "La paella está riquísima, de verdad.",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Lo mismo de antes, por favor.",
+  "ru": "То же самое, пожалуйста.",
+  "ex": "Otra ronda: lo mismo de antes, por favor.",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Me guardas el sitio?",
+  "ru": "Посторожишь моё место?",
+  "ex": "Voy al baño, ¿me guardas el sitio?",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Se me ha hecho tardísimo.",
+  "ru": "Я ужасно задержался.",
+  "ex": "Perdona, se me ha hecho tardísimo en el trabajo.",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "No me da la vida.",
+  "ru": "Я ничего не успеваю.",
+  "ex": "Entre el curro y los niños, no me da la vida.",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Me da igual, elige tú.",
+  "ru": "Мне всё равно, выбирай ты.",
+  "ex": "¿Peli o serie? Me da igual, elige tú.",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ni idea, la verdad.",
+  "ru": "Понятия не имею, честно.",
+  "ex": "¿Dónde está la farmacia? Ni idea, la verdad.",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ya me contarás.",
+  "ru": "Потом расскажешь.",
+  "ex": "¿Tienes la entrevista mañana? Ya me contarás.",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Vaya tela.",
+  "ru": "Ну и ну.",
+  "ex": "¿Te han subido el alquiler otra vez? Vaya tela.",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Me pilla de camino.",
+  "ru": "Мне по пути.",
+  "ex": "Te llevo yo, me pilla de camino.",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Estoy hecho polvo.",
+  "ru": "Я совершенно вымотан.",
+  "ex": "Después de la mudanza estoy hecho polvo.",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Qué es de tu vida?",
+  "ru": "Как ты вообще, что нового?",
+  "ex": "¡Hola, Marta! ¿Qué es de tu vida?",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Llevas mucho viviendo en Madrid?",
+  "ru": "Ты давно живёшь в Мадриде?",
+  "ex": "¿Llevas mucho viviendo en Madrid o acabas de llegar?",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Pues aquí, tirando.",
+  "ru": "Да так, потихоньку.",
+  "ex": "¿Qué tal todo? Pues aquí, tirando.",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Me suena tu cara.",
+  "ru": "Твоё лицо мне знакомо.",
+  "ex": "Me suena tu cara, ¿nos conocemos?",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¡Qué fuerte!",
+  "ru": "Обалдеть!",
+  "ex": "¿Se han casado en secreto? ¡Qué fuerte!",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Tiene buena pinta.",
+  "ru": "Выглядит неплохо.",
+  "ex": "Ese restaurante nuevo tiene buena pinta.",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "A ver si nos vemos pronto.",
+  "ru": "Надеюсь, скоро увидимся.",
+  "ex": "Me alegro de verte. A ver si nos vemos pronto.",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Te importa si me siento?",
+  "ru": "Не против, если я сяду?",
+  "ex": "¿Te importa si me siento aquí?",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Voy un poco liado esta semana.",
+  "ru": "Я на этой неделе довольно занят.",
+  "ex": "Voy un poco liado esta semana, ¿lo vemos el lunes?",
+  "topic": "work",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Me pones al día?",
+  "ru": "Введёшь меня в курс дела?",
+  "ex": "He estado fuera, ¿me pones al día?",
+  "topic": "work",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Lo miro y te digo.",
+  "ru": "Посмотрю и отпишусь.",
+  "ex": "No estoy seguro, lo miro y te digo.",
+  "topic": "work",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Vamos con retraso.",
+  "ru": "Мы отстаём от графика.",
+  "ex": "Vamos con retraso con el proyecto.",
+  "topic": "work",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Quién se encarga de esto?",
+  "ru": "Кто за это отвечает?",
+  "ex": "¿Quién se encarga de esto del cliente?",
+  "topic": "work",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Dónde está la parada más cercana?",
+  "ru": "Где ближайшая остановка?",
+  "ex": "Perdone, ¿dónde está la parada más cercana?",
+  "topic": "travel",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Hace falta reservar?",
+  "ru": "Нужно бронировать заранее?",
+  "ex": "¿Hace falta reservar para visitar la Alhambra?",
+  "topic": "travel",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Está incluido el desayuno?",
+  "ru": "Завтрак включён?",
+  "ex": "¿Está incluido el desayuno en el precio?",
+  "topic": "travel",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "el atasco",
+  "ru": "пробка (на дороге)",
+  "ex": "Llego tarde, hay un atasco enorme.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "el curro",
+  "ru": "работа (разг.)",
+  "ex": "Mañana tengo mucho curro.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "madrugar",
+  "ru": "рано вставать",
+  "ex": "No me gusta nada madrugar.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "el presupuesto",
+  "ru": "бюджет; смета",
+  "ex": "Nos hemos pasado del presupuesto.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "la mudanza",
+  "ru": "переезд",
+  "ex": "La mudanza es el sábado.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "tardar",
+  "ru": "занимать (время), задерживаться",
+  "ex": "No tardes, que empieza la peli.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "el ambiente",
+  "ru": "атмосфера",
+  "ex": "Este bar tiene muy buen ambiente.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "acostumbrarse",
+  "ru": "привыкать",
+  "ex": "Todavía no me he acostumbrado al horario español.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "la sobremesa",
+  "ru": "застольная беседа после еды",
+  "ex": "La sobremesa duró dos horas.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "pillar",
+  "ru": "поймать; понять (разг.)",
+  "ex": "No pillo el chiste.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "el recado",
+  "ru": "поручение, дело",
+  "ex": "Tengo que hacer unos recados antes de comer.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "agradable",
+  "ru": "приятный",
+  "ex": "Hace una tarde muy agradable.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "de hecho",
+  "ru": "на самом деле, фактически",
+  "ex": "De hecho, ya lo he terminado.",
+  "topic": "words",
+  "level": "c1"
  }
 ]

@@ -1,0 +1,402 @@
+[
+ {
+  "kind": "phrase",
+  "en": "Wo ist der Bahnhof?",
+  "ru": "Где вокзал?",
+  "ex": "Entschuldigung, wo ist der Bahnhof?",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Eine Fahrkarte nach Berlin, bitte.",
+  "ru": "Один билет до Берлина, пожалуйста.",
+  "ex": "Eine Fahrkarte nach Berlin, bitte, einfach.",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Wann fährt der nächste Zug?",
+  "ru": "Когда следующий поезд?",
+  "ex": "Wann fährt der nächste Zug nach München?",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ist das weit von hier?",
+  "ru": "Это далеко отсюда?",
+  "ex": "Das Museum – ist das weit von hier?",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich habe mich verlaufen.",
+  "ru": "Я заблудился.",
+  "ex": "Entschuldigung, ich habe mich verlaufen.",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich habe ein Zimmer reserviert.",
+  "ru": "У меня забронирован номер.",
+  "ex": "Guten Abend, ich habe ein Zimmer reserviert.",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Hält dieser Bus am Zentrum?",
+  "ru": "Этот автобус останавливается в центре?",
+  "ex": "Hält dieser Bus am Zentrum oder nicht?",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich hätte gern einen Kaffee.",
+  "ru": "Мне, пожалуйста, кофе.",
+  "ex": "Ich hätte gern einen Kaffee mit Milch.",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Die Rechnung, bitte.",
+  "ru": "Счёт, пожалуйста.",
+  "ex": "Entschuldigung, die Rechnung, bitte.",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Zusammen oder getrennt?",
+  "ru": "Вместе или раздельно?",
+  "ex": "Zahlen Sie zusammen oder getrennt?",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Stimmt so.",
+  "ru": "Сдачи не надо.",
+  "ex": "Zehn Euro – stimmt so, danke.",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ist hier noch frei?",
+  "ru": "Здесь свободно?",
+  "ex": "Entschuldigung, ist hier noch frei?",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Zum Mitnehmen, bitte.",
+  "ru": "С собой, пожалуйста.",
+  "ex": "Einen Cappuccino zum Mitnehmen, bitte.",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Was empfehlen Sie?",
+  "ru": "Что вы посоветуете?",
+  "ex": "Was empfehlen Sie heute?",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Kann ich mit Karte zahlen?",
+  "ru": "Можно оплатить картой?",
+  "ex": "Kann ich hier mit Karte zahlen?",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Wie spät ist es?",
+  "ru": "Который час?",
+  "ex": "Entschuldigung, wie spät ist es?",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das macht nichts.",
+  "ru": "Ничего страшного.",
+  "ex": "Du bist zu spät? Das macht nichts.",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Keine Ahnung.",
+  "ru": "Понятия не имею.",
+  "ex": "Wo ist mein Schlüssel? Keine Ahnung.",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Können Sie das wiederholen?",
+  "ru": "Можете повторить?",
+  "ex": "Entschuldigung, können Sie das wiederholen?",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich verstehe das nicht.",
+  "ru": "Я не понимаю.",
+  "ex": "Tut mir leid, ich verstehe das nicht.",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das ist mir egal.",
+  "ru": "Мне всё равно.",
+  "ex": "Pizza oder Pasta? Das ist mir egal.",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Bis gleich!",
+  "ru": "До скорого!",
+  "ex": "Ich komme sofort, bis gleich!",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Wie geht's dir?",
+  "ru": "Как дела?",
+  "ex": "Hallo Anna, wie geht's dir?",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Woher kommst du?",
+  "ru": "Откуда ты?",
+  "ex": "Und du, woher kommst du?",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Was machst du am Wochenende?",
+  "ru": "Что делаешь на выходных?",
+  "ex": "Was machst du am Wochenende? Hast du Zeit?",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Freut mich!",
+  "ru": "Очень приятно!",
+  "ex": "Ich bin Max. – Freut mich!",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das klingt gut.",
+  "ru": "Звучит здорово.",
+  "ex": "Kino am Samstag? Das klingt gut.",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Schönes Wochenende!",
+  "ru": "Хороших выходных!",
+  "ex": "Tschüss und schönes Wochenende!",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Wie lange lernst du schon Deutsch?",
+  "ru": "Как давно ты учишь немецкий?",
+  "ex": "Du sprichst gut! Wie lange lernst du schon Deutsch?",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich bin gleich wieder da.",
+  "ru": "Я сейчас вернусь.",
+  "ex": "Moment, ich bin gleich wieder da.",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Hast du kurz Zeit?",
+  "ru": "Есть минутка?",
+  "ex": "Hast du kurz Zeit? Ich habe eine Frage.",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich habe heute frei.",
+  "ru": "У меня сегодня выходной.",
+  "ex": "Ich arbeite nicht, ich habe heute frei.",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Wann ist das Meeting?",
+  "ru": "Когда встреча?",
+  "ex": "Wann ist das Meeting morgen?",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich bin krank.",
+  "ru": "Я заболел.",
+  "ex": "Ich komme heute nicht, ich bin krank.",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Kein Problem, mache ich.",
+  "ru": "Без проблем, сделаю.",
+  "ex": "Den Bericht bis Freitag? Kein Problem, mache ich.",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "der Feierabend",
+  "ru": "конец рабочего дня",
+  "ex": "Endlich Feierabend!",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "die Besprechung",
+  "ru": "совещание",
+  "ex": "Die Besprechung beginnt um zehn.",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "die Haltestelle",
+  "ru": "остановка",
+  "ex": "Die Haltestelle ist gleich da vorne.",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "das Gleis",
+  "ru": "путь (платформа)",
+  "ex": "Der Zug fährt von Gleis drei.",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "die Speisekarte",
+  "ru": "меню",
+  "ex": "Kann ich die Speisekarte haben?",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "das Leitungswasser",
+  "ru": "водопроводная вода",
+  "ex": "Ein Glas Leitungswasser, bitte.",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "eigentlich",
+  "ru": "вообще-то",
+  "ex": "Eigentlich habe ich keine Zeit.",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "schon",
+  "ru": "уже",
+  "ex": "Bist du schon da?",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "noch",
+  "ru": "ещё",
+  "ex": "Ich brauche noch fünf Minuten.",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "vielleicht",
+  "ru": "может быть",
+  "ex": "Vielleicht komme ich morgen.",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "brauchen",
+  "ru": "нуждаться, нужно",
+  "ex": "Ich brauche Hilfe.",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "gemütlich",
+  "ru": "уютный",
+  "ex": "Das Café ist sehr gemütlich.",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "der Termin",
+  "ru": "запись, встреча (назначенная)",
+  "ex": "Ich habe morgen einen Termin beim Arzt.",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "einkaufen",
+  "ru": "ходить за покупками",
+  "ex": "Ich gehe heute Abend einkaufen.",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "müde",
+  "ru": "уставший",
+  "ex": "Ich bin heute sehr müde.",
+  "topic": "words",
+  "level": "a2"
+ }
+]

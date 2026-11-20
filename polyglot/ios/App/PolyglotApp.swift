@@ -11,7 +11,7 @@ final class PGState: ObservableObject {
     private var recent: [String] = []
 
     var tutor: Tutor { Tutor(store: store) }
-    var needsLevel: Bool { store.profile.level == nil }
+    var needsLevel: Bool { store.profile.level == nil && !store.items.isEmpty }
 
     func switchTo(_ l: Lang) {
         PG.lang = l
@@ -69,6 +69,9 @@ struct PGHome: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     langPicker
+                    if state.store.items.isEmpty {
+                        Text("Фразы для этого языка ещё готовятся — загляните чуть позже.").font(Gel.manrope(16, heavy: false))
+                    }
                     if let item = state.current { card(item) }
                     HStack(spacing: 12) {
                         Button { state.know() } label: { Label("Уже знаю", systemImage: "checkmark") }
@@ -124,6 +127,7 @@ struct PGHome: View {
     }
 
     private func startLevel() {
+        guard !state.store.items.isEmpty else { return }
         quiz = QuizRun(questions: [], level: LevelTest(items: state.store.items))
     }
 
