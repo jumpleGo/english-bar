@@ -234,6 +234,10 @@ struct QuizView: View {
                     .buttonStyle(.borderless).help("Прослушать ещё раз (медленно)")
                 }
             }
+            // Упражнение на правило: перевод предложения виден сразу (если задание не на русском)
+            if q.kind == .grammar, !q.item.ru.isEmpty, q.prompt.range(of: "\\p{Cyrillic}", options: .regularExpression) == nil {
+                Text(q.item.ru).font(.callout).foregroundStyle(.blue)
+            }
             switch q.kind {
             case .build: buildBody(q)
             case .speaking: speakBody(q)

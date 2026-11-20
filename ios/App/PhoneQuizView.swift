@@ -53,6 +53,10 @@ struct PhoneQuizView: View {
             }
         }
         .onAppear { if q.kind == .listening { PhoneSpeaker.shared.say(q.item.en) } }
+        // Упражнение на правило: перевод предложения виден сразу (если задание не на русском)
+        if q.kind == .grammar, !q.item.ru.isEmpty, q.prompt.range(of: "\\p{Cyrillic}", options: .regularExpression) == nil {
+            Text(q.item.ru).font(Gel.manrope(15, heavy: false)).foregroundStyle(Gel.blue).fixedSize(horizontal: false, vertical: true)
+        }
         if q.kind == .build { buildBody(q) } else {
             VStack(spacing: 10) {
                 ForEach(q.options, id: \.self) { opt in
