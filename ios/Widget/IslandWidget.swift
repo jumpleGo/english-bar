@@ -7,44 +7,59 @@ import WidgetKit
 struct IslandQuizWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: IslandQuizAttributes.self) { ctx in
-            IslandQuizBody(s: ctx.state, onDark: false)
-                .padding(14)
+            // Экран блокировки: кремовая карточка с маркизой и тёмно-синей рамкой
+            IslandQuizBody(s: ctx.state)
+                .padding(.horizontal, 14).padding(.top, 20).padding(.bottom, 12)
+                .background(Gel.cream)
+                .overlay(alignment: .top) { Awning().frame(height: 12) }
                 .activityBackgroundTint(Gel.cream)
                 .activitySystemActionForegroundColor(Gel.navy)
+                .widgetURL(URL(string: "englishbar://quiz"))
         } dynamicIsland: { ctx in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.bottom) {
-                    IslandQuizBody(s: ctx.state, onDark: true).padding(.horizontal, 4)
+                    // Остров чёрный всегда — рисуем внутри кремовую карточку Gelato
+                    IslandQuizBody(s: ctx.state)
+                        .padding(.horizontal, 10).padding(.top, 14).padding(.bottom, 8)
+                        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Gel.cream))
+                        .overlay(alignment: .top) {
+                            Awning().frame(height: 10).clipShape(UnevenRoundedRectangle(topLeadingRadius: 22, topTrailingRadius: 22))
+                        }
+                        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Gel.yellow, lineWidth: 2))
                 }
             } compactLeading: {
-                Text("EN").font(Gel.manrope(13)).foregroundStyle(Gel.yellow)
+                Text("EN").font(Gel.manrope(13)).foregroundStyle(Gel.navy)
+                    .padding(.horizontal, 6).padding(.vertical, 2)
+                    .background(Capsule().fill(Gel.yellow))
             } compactTrailing: {
-                Image(systemName: ctx.state.picked == nil ? "questionmark.bubble.fill" : (ctx.state.picked == ctx.state.answer ? "checkmark.circle.fill" : "xmark.circle.fill"))
-                    .foregroundStyle(ctx.state.picked == nil ? Gel.yellow : (ctx.state.picked == ctx.state.answer ? Gel.green : Gel.red))
+                Image(systemName: ctx.state.picked == nil ? "questionmark" : (ctx.state.picked == ctx.state.answer ? "checkmark" : "xmark"))
+                    .font(.system(size: 13, weight: .heavy))
+                    .foregroundStyle(Gel.navy)
+                    .frame(width: 22, height: 22)
+                    .background(Circle().fill(ctx.state.picked == nil ? Gel.cream : (ctx.state.picked == ctx.state.answer ? Gel.yellow : Gel.red)))
             } minimal: {
-                Image(systemName: "questionmark.bubble.fill").foregroundStyle(Gel.yellow)
+                Text("?").font(Gel.manrope(14)).foregroundStyle(Gel.navy)
+                    .frame(width: 22, height: 22).background(Circle().fill(Gel.yellow))
             }
             .keylineTint(Gel.yellow)
+            .widgetURL(URL(string: "englishbar://quiz"))
         }
     }
 }
 
 struct IslandQuizBody: View {
     let s: IslandQuizAttributes.ContentState
-    let onDark: Bool
-
-    private var ink: Color { onDark ? Gel.cream : Gel.navy }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 7) {
             HStack(alignment: .firstTextBaseline) {
-                Text(s.prompt).font(Gel.manrope(16)).foregroundStyle(ink).lineLimit(2).minimumScaleFactor(0.8)
+                Text(s.prompt).font(Gel.manrope(19)).foregroundStyle(Gel.navy).lineLimit(2).minimumScaleFactor(0.8)
                 Spacer(minLength: 6)
-                if s.total > 0 { Text("\(s.correct)/\(s.total)").font(Gel.manrope(12)).foregroundStyle(Gel.yellow).monospacedDigit() }
+                if s.total > 0 { Text("\(s.correct)/\(s.total)").font(Gel.manrope(14)).foregroundStyle(Gel.blue).monospacedDigit() }
             }
             if let p = s.picked {
                 Text(p == s.answer ? "Верно — \(s.answer)" : "Правильно: \(s.answer)")
-                    .font(Gel.manrope(14)).foregroundStyle(p == s.answer ? (onDark ? Gel.green.opacity(0.9) : Gel.green) : ink)
+                    .font(Gel.manrope(16)).foregroundStyle(p == s.answer ? Gel.green : Gel.red)
                     .lineLimit(2).minimumScaleFactor(0.8)
                 HStack(spacing: 8) {
                     Button(intent: IslandNextIntent()) { pill("Дальше", primary: true) }.buttonStyle(.plain)
@@ -58,10 +73,13 @@ struct IslandQuizBody: View {
         }
     }
 
+    // Кнопка Gelato: кремовая или жёлтая, тёмно-синяя рамка и сдвинутая тень
     private func pill(_ t: String, primary: Bool) -> some View {
-        Text(t).font(Gel.manrope(13)).foregroundStyle(Gel.navy).lineLimit(1).minimumScaleFactor(0.7)
-            .frame(maxWidth: .infinity).padding(.vertical, 6)
+        Text(t).font(Gel.manrope(16)).foregroundStyle(Gel.navy).lineLimit(1).minimumScaleFactor(0.7)
+            .frame(maxWidth: .infinity).padding(.vertical, 8)
             .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(primary ? Gel.yellow : Gel.cream))
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Gel.navy, lineWidth: 1.5))
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Gel.navy).offset(y: 2.5))
+            .padding(.bottom, 2.5)
     }
 }

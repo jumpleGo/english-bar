@@ -100,9 +100,16 @@ struct EnglishBarPhoneApp: App {
         .onChange(of: phase) { _, p in
             // Уходя из приложения, оставляем мини-тест в Dynamic Island
             if p == .inactive { IslandQuiz.start() }
-            // Тест уже висит — при сворачивании снова раскрываем его
+            // Свернули — раскрываем остров с вариантами; фоновая задача не даёт iOS усыпить приложение раньше
             if p == .background, !Activity<IslandQuizAttributes>.activities.isEmpty {
-                Task { try? await Task.sleep(for: .seconds(1)); await IslandQuiz.popUp() }
+                var bg = UIBackgroundTaskIdentifier.invalid
+                bg = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(bg) }
+                Task {
+                    try? await Task.sleep(for: .seconds(1.2))
+                    await IslandQuiz.popUp()
+                    try? await Task.sleep(for: .seconds(1))
+                    UIApplication.shared.endBackgroundTask(bg)
+                }
             }
             if p == .active {
                 state.reload()

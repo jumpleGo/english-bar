@@ -40,12 +40,7 @@ enum IslandQuiz {
         guard enabled, ActivityAuthorizationInfo().areActivitiesEnabled,
               Activity<IslandQuizAttributes>.activities.isEmpty,
               let s = makeState(correct: 0, total: 0) else { return }
-        guard let a = try? Activity.request(attributes: IslandQuizAttributes(), content: .init(state: s, staleDate: nil)) else { return }
-        // Раскрыть остров всплывашкой с вариантами — через пару секунд, когда приложение уже свёрнуто
-        Task {
-            try? await Task.sleep(for: .seconds(2))
-            await a.update(.init(state: s, staleDate: nil), alertConfiguration: alert(s))
-        }
+        _ = try? Activity.request(attributes: IslandQuizAttributes(), content: .init(state: s, staleDate: nil))
     }
 
     static func alert(_ s: State) -> AlertConfiguration {
