@@ -43,17 +43,6 @@ enum IslandQuiz {
         _ = try? Activity.request(attributes: IslandQuizAttributes(), content: .init(state: s, staleDate: nil))
     }
 
-    static func alert(_ s: State) -> AlertConfiguration {
-        AlertConfiguration(title: "Мини-тест", body: "\(s.prompt)", sound: .default)
-    }
-
-    // Показать вопрос заново всплывашкой (из приложения)
-    static func popUp() async {
-        for a in Activity<IslandQuizAttributes>.activities {
-            await a.update(a.content, alertConfiguration: alert(a.content.state))
-        }
-    }
-
     static func stopAll() async {
         for a in Activity<IslandQuizAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
     }
@@ -90,7 +79,7 @@ struct IslandNextIntent: LiveActivityIntent {
         for a in Activity<IslandQuizAttributes>.activities {
             let cur = a.content.state
             if let s = IslandQuiz.makeState(correct: cur.correct, total: cur.total, excluding: cur.itemId) {
-                await a.update(.init(state: s, staleDate: nil), alertConfiguration: IslandQuiz.alert(s))
+                await a.update(.init(state: s, staleDate: nil))
             }
         }
         return .result()
