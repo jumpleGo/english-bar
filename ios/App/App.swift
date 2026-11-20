@@ -97,6 +97,8 @@ struct EnglishBarPhoneApp: App {
                 }
         }
         .onChange(of: phase) { _, p in
+            // Уходя из приложения, оставляем мини-тест в Dynamic Island
+            if p == .inactive || p == .background { IslandQuiz.start() }
             if p == .active {
                 state.reload()
                 Notifier.shared.reschedule()

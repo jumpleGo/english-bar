@@ -17,6 +17,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var generating = false
     var downloading = false
     var reviewing = false
+    var explaining = false
 
     var tutor: Tutor { Tutor(store: store) }
 
@@ -39,7 +40,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.onboardIfNeeded() }
         // Раз в 30 с: цвет строки после созвона и отложенный онбординг
         Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.updateTitle(); self?.onboardIfNeeded(); self?.reviewIfNeeded() }
+            Task { @MainActor in self?.updateTitle(); self?.onboardIfNeeded(); self?.reviewIfNeeded(); self?.explainMissing() }
         }
         refillIfNeeded()
     }
@@ -554,6 +555,19 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc func reviewNow() { runReview() }
+
+    // Фоном дописываем перевод и разбор к упражнениям и фразам, пачками
+    func explainMissing() {
+        guard !explaining, !reviewing, Claude.isAvailable, !Silence.isSilent(store.profile) else { return }
+        let last = UserDefaults.standard.object(forKey: "lastExplainEmpty") as? Date ?? .distantPast
+        guard Date().timeIntervalSince(last) > 3600 else { return }
+        explaining = true
+        Task {
+            let n = await Explainer.step(store)
+            if n > 0 { store.save() } else { UserDefaults.standard.set(Date(), forKey: "lastExplainEmpty") }
+            explaining = false
+        }
+    }
 
     func reviewIfNeeded() {
         // Неудачную попытку повторяем не чаще раза в 2 часа

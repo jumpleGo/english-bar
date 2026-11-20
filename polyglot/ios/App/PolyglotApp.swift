@@ -147,7 +147,7 @@ struct PGHome: View {
                     Spacer(minLength: 8)
                     Text("\(Int(coach.goalProgress(g) * 100))%").font(Gel.manrope(16)).monospacedDigit()
                 } else {
-                    Text("Цель на неделю").font(Gel.manrope(16))
+                    Text("Цель не выбрана").font(Gel.manrope(15))
                     Spacer(minLength: 8)
                 }
                 Menu {
@@ -170,15 +170,11 @@ struct PGHome: View {
             }
             if let g = coach.activeGoal() {
                 ProgressView(value: coach.goalProgress(g)).tint(Gel.navy)
-                Text("осталось \(coach.daysLeft(g)) дн. · 60% карточек и тестов по цели").font(Gel.manrope(12, heavy: false)).opacity(0.6)
             }
-            Text(coach.insight()).font(Gel.manrope(14, heavy: false)).fixedSize(horizontal: false, vertical: true)
         }
-        .padding(14)
+        .padding(.horizontal, 14).padding(.vertical, 9)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Gel.cream))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Gel.navy, lineWidth: 2))
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Gel.navy).offset(y: 4))
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Gel.navy.opacity(0.35), lineWidth: 1.5))
     }
 
     private func iconLabel(_ t: String, _ icon: String) -> some View {
@@ -210,6 +206,7 @@ struct PGHome: View {
             Text(flip ? item.ru : item.en)
                 .font(state.lang == .zh && !flip ? .system(size: 34, weight: .bold) : Gel.manrope(28, heavy: !flip))
                 .fixedSize(horizontal: false, vertical: true)
+            if let lit = item.lit, flip { Text(lit).font(Gel.manrope(15, heavy: false)).foregroundStyle(Gel.blue).fixedSize(horizontal: false, vertical: true) }
             if let tr = item.tr, !flip { Text(tr).font(Gel.manrope(17, heavy: false)).foregroundStyle(Gel.blue) }
             if !item.example.isEmpty, !flip {
                 Text(item.example).font(state.lang == .zh ? .system(size: 18) : Gel.hand(21)).foregroundStyle(Gel.blue)

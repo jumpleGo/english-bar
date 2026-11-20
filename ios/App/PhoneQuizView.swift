@@ -110,14 +110,15 @@ struct PhoneQuizView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(picked == q.answer ? "Верно" : "Правильно: \(q.answer)").font(Gel.manrope(17))
                     .foregroundStyle(picked == q.answer ? Gel.green : Gel.navy)
-                if q.kind == .grammar {
-                    // Правило: полное предложение, объяснение и название правила
-                    Text(q.item.en).font(Gel.manrope(16))
-                    Text(q.item.ru).font(Gel.manrope(14, heavy: false))
-                    Text(q.item.example).font(Gel.hand(19)).foregroundStyle(Gel.blue)
-                } else {
-                    Text("\(q.item.en) — \(q.item.ru)").font(Gel.manrope(15))
-                    if !q.item.example.isEmpty { Text(q.item.example).font(Gel.hand(19)).foregroundStyle(Gel.blue) }
+                // Предложение, перевод, как построено и почему так
+                Text(q.item.en).font(Gel.manrope(16)).fixedSize(horizontal: false, vertical: true)
+                if !q.item.ru.isEmpty { Text(q.item.ru).font(Gel.manrope(15, heavy: false)).fixedSize(horizontal: false, vertical: true) }
+                if let lit = q.item.lit {
+                    Text(lit).font(Gel.manrope(13, heavy: false)).foregroundStyle(Gel.blue).fixedSize(horizontal: false, vertical: true)
+                }
+                if !q.item.example.isEmpty {
+                    Text(q.item.example).font(q.kind == .grammar ? Gel.manrope(13, heavy: false) : Gel.hand(19))
+                        .foregroundStyle(q.kind == .grammar ? Gel.navy.opacity(0.7) : Gel.blue).fixedSize(horizontal: false, vertical: true)
                 }
                 HStack(spacing: 10) {
                     if picked == q.answer, q.kind != .grammar {

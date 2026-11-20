@@ -35,6 +35,8 @@
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Чтобы синхронизировать слова и прогресс с маком по Wi‑Fi.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Manrope-ExtraBold.ttf</string>

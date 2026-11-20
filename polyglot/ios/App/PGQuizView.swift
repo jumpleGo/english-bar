@@ -146,6 +146,7 @@ struct PGQuizView: View {
             Text(q.item.en).font(Gel.manrope(16))
             if let tr = q.item.tr { Text(tr).font(Gel.manrope(14, heavy: false)).foregroundStyle(Gel.blue) }
             Text(q.item.ru).font(Gel.manrope(14, heavy: false)).opacity(0.75)
+            if let lit = q.item.lit { Text(lit).font(Gel.manrope(13, heavy: false)).foregroundStyle(Gel.blue).fixedSize(horizontal: false, vertical: true) }
             HStack {
                 Spacer()
                 Button("Дальше") { index += 1; advance() }.buttonStyle(GelButtonStyle(primary: true))

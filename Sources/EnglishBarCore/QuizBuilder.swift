@@ -101,9 +101,8 @@ public struct QuizBuilder {
     }
 
     public func grammarQuestion(_ d: Drill) -> Question {
-        let title = store.rules.first { $0.id == d.ruleId }?.title ?? ""
-        // Упражнение как элемент: id — для памяти, en — полное предложение для озвучки
-        let item = Item(id: d.id, kind: .phrase, en: d.full, ru: d.explain, example: title, topic: "grammar", level: .b1)
+        // Упражнение как элемент: en — полное предложение, ru — перевод, example — почему так, lit — как построено
+        let item = Item(id: d.id, kind: .phrase, en: d.full, ru: d.ru ?? "", example: d.explain, topic: "grammar", level: .b1, lit: d.how)
         return Question(kind: .grammar, item: item, prompt: d.prompt, options: d.options.shuffled(), answer: d.answer)
     }
 

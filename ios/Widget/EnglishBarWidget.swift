@@ -337,5 +337,6 @@ struct EnglishBarWidgets: WidgetBundle {
         ListWidget()
         ProgressWidget()
         VideoWidget()
+        IslandQuizWidget()
     }
 }

@@ -239,7 +239,8 @@ public struct Coach {
     // Разбор ночью (3:00–6:00), если набралось достаточно ответов
     public func needsReview(now: Date = Date()) -> Bool {
         let hour = Calendar.current.component(.hour, from: now)
-        let since = store.plan?.date ?? .distantPast
+        // Без прошлого разбора отсчёт идёт от первого ответа, иначе разбор запускался сразу
+        let since = store.plan?.date ?? store.log.first?.t ?? now
         guard answersSinceReview >= Coach.reviewThreshold else { return false }
         // Мак спал ночью — разбираем при пробуждении, если прошлый был больше 30 часов назад
         return ((Coach.reviewHour..<6).contains(hour) && now.timeIntervalSince(since) > 12 * 3600)
@@ -249,5 +250,69 @@ public struct Coach {
     public func review(language: String = "English") async -> Bool {
         guard let raw = try? await Claude.ask(reviewPrompt(language: language), timeout: 300) else { return false }
         return apply(raw)
+    }
+}
+
+// Перевод и разбор «как построено» для упражнений и фраз, у которых их ещё нет
+public enum Explainer {
+    public static func drillsPrompt(_ ds: [Drill]) -> String {
+        let rows = ds.map { "{\"id\":\"\($0.id)\",\"sentence\":\"\($0.full)\"}" }.joined(separator: ",\n")
+        return """
+        For each English sentence give a natural Russian translation and a short Russian breakdown of how it is built
+        (structure with the grammar, e.g. "I + have + already + sent (V3 от send)"), so a Russian learner understands it.
+        Sentences: [\(rows)]
+        Reply ONLY with a JSON array of {"id":"...","ru":"...","how":"..."}.
+        """
+    }
+
+    public static func itemsPrompt(_ items: [Item], language: String = "English") -> String {
+        let rows = items.map { "{\"id\":\"\($0.id)\",\"text\":\"\($0.en)\",\"ru\":\"\($0.ru)\"}" }.joined(separator: ",\n")
+        return """
+        For each \(language) phrase write a very short Russian breakdown of how it is built: word-by-word literal meaning
+        and the key grammar, e.g. "I'm running late" → "я + бегу + поздно (am running — Present Continuous): «я опаздываю»".
+        Keep each under 120 characters. Phrases: [\(rows)]
+        Reply ONLY with a JSON array of {"id":"...","lit":"..."}.
+        """
+    }
+
+    static func rows(_ raw: String) -> [[String: String]] {
+        guard let data = Claude.extractJSON(raw),
+              let arr = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [] }
+        return arr.map { $0.compactMapValues { $0 as? String } }
+    }
+
+    public static func applyDrills(_ raw: String, to store: Store) -> Int {
+        var n = 0
+        for r in rows(raw) {
+            guard let id = r["id"], let ru = r["ru"], let i = store.drills.firstIndex(where: { $0.id == id }) else { continue }
+            store.drills[i].ru = ru
+            store.drills[i].how = r["how"]
+            n += 1
+        }
+        return n
+    }
+
+    public static func applyItems(_ raw: String, to store: Store) -> Int {
+        var n = 0
+        for r in rows(raw) {
+            guard let id = r["id"], let lit = r["lit"], let i = store.items.firstIndex(where: { $0.id == id }) else { continue }
+            store.items[i].lit = lit
+            n += 1
+        }
+        return n
+    }
+
+    // Один шаг дозаполнения: сначала упражнения, потом фразы, которые уже встречались
+    public static func step(_ store: Store) async -> Int {
+        let ds = store.drills.filter { $0.ru == nil }.prefix(25)
+        if !ds.isEmpty {
+            guard let raw = try? await Claude.ask(drillsPrompt(Array(ds)), timeout: 240) else { return 0 }
+            return applyDrills(raw, to: store)
+        }
+        let seen = store.items.filter { $0.lit == nil && store.memory[$0.id] != nil }
+        let rest = store.items.filter { $0.lit == nil && store.memory[$0.id] == nil }
+        let batch = Array((seen + rest).prefix(40))
+        guard !batch.isEmpty, let raw = try? await Claude.ask(itemsPrompt(batch), timeout: 240) else { return 0 }
+        return applyItems(raw, to: store)
     }
 }

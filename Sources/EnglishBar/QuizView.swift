@@ -332,8 +332,9 @@ struct QuizView: View {
                 Text(model.lastCorrect ? "Верно" : "Правильно: \(q.answer)")
                     .font(.callout.weight(.semibold)).foregroundStyle(model.lastCorrect ? .green : .primary)
             }
-            Text("\(q.item.en) — \(q.item.ru)").font(.callout)
-            Text(q.item.example).font(.callout.italic()).foregroundStyle(.secondary)
+            Text(q.item.ru.isEmpty ? q.item.en : "\(q.item.en) — \(q.item.ru)").font(.callout)
+            if let lit = q.item.lit { Text("Как построено: \(lit)").font(.callout).foregroundStyle(.blue) }
+            if !q.item.example.isEmpty { Text(q.item.example).font(.callout.italic()).foregroundStyle(.secondary) }
             HStack {
                 if model.lastCorrect, model.levelResult == nil, case .quiz = model.mode {
                     Button(model.markedKnown ? "Убрано из активных" : "Уже знаю — убрать", action: model.markKnown)

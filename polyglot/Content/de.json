@@ -6,7 +6,8 @@
   "ex": "Entschuldigung, wo ist der Bahnhof?",
   "topic": "travel",
   "level": "a2",
-  "tr": "во́ ист дэа ба́нхоф?"
+  "tr": "во́ ист дэа ба́нхоф?",
+  "lit": "где + есть + (артикль м.р.) вокзал — «где вокзал?»; глагол ist стоит вторым"
  },
  {
   "kind": "phrase",
@@ -15,7 +16,8 @@
   "ex": "Eine Fahrkarte nach Berlin, bitte, einfach.",
   "topic": "travel",
   "level": "a2",
-  "tr": "а́йнэ фа́ака́ртэ нах бэрли́н, би́тэ."
+  "tr": "а́йнэ фа́ака́ртэ нах бэрли́н, би́тэ.",
+  "lit": "один (ж.р.) + билет + в/до + Берлин + пожалуйста; nach — направление к городу"
  },
  {
   "kind": "phrase",
@@ -24,7 +26,8 @@
   "ex": "Wann fährt der nächste Zug nach München?",
   "topic": "travel",
   "level": "a2",
-  "tr": "ван фэ́ат дэа нэ́кстэ цу́к?"
+  "tr": "ван фэ́ат дэа нэ́кстэ цу́к?",
+  "lit": "когда + едет + (артикль) следующий + поезд; вопрос: вопросительное слово, затем глагол"
  },
  {
   "kind": "phrase",
@@ -33,7 +36,8 @@
   "ex": "Das Museum – ist das weit von hier?",
   "topic": "travel",
   "level": "a2",
-  "tr": "ист дас ва́йт фон хи́а?"
+  "tr": "ист дас ва́йт фон хи́а?",
+  "lit": "есть + это + далеко + от + здесь; вопрос «да/нет» начинается с глагола"
  },
  {
   "kind": "phrase",
@@ -42,7 +46,8 @@
   "ex": "Entschuldigung, ich habe mich verlaufen.",
   "topic": "travel",
   "level": "a2",
-  "tr": "ихь ха́бэ михь фэаля́уфэн."
+  "tr": "ихь ха́бэ михь фэаля́уфэн.",
+  "lit": "я + имею + себя + заблудившийся; Perfekt (haben + причастие), возвратное sich verlaufen"
  },
  {
   "kind": "phrase",
@@ -51,7 +56,8 @@
   "ex": "Guten Abend, ich habe ein Zimmer reserviert.",
   "topic": "travel",
   "level": "a2",
-  "tr": "ихь ха́бэ айн ци́ма рэзэрви́ат."
+  "tr": "ихь ха́бэ айн ци́ма рэзэрви́ат.",
+  "lit": "я + имею + (один) номер + забронированный; Perfekt: haben + причастие в конце"
  },
  {
   "kind": "phrase",
@@ -60,7 +66,8 @@
   "ex": "Hält dieser Bus am Zentrum oder nicht?",
   "topic": "travel",
   "level": "a2",
-  "tr": "хэ́льт ди́за бус ам цэ́нтрум?"
+  "tr": "хэ́льт ди́за бус ам цэ́нтрум?",
+  "lit": "останавливается + этот + автобус + у (am = an dem) + центр; вопрос с глагола"
  },
  {
   "kind": "phrase",
@@ -69,7 +76,8 @@
   "ex": "Ich hätte gern einen Kaffee mit Milch.",
   "topic": "cafe",
   "level": "a2",
-  "tr": "ихь хэ́тэ гэ́рн а́йнэн ка́фэ."
+  "tr": "ихь хэ́тэ гэ́рн а́йнэн ка́фэ.",
+  "lit": "я + имел бы + охотно + (один) кофе; hätte — вежливая форма, einen — винительный м.р."
  },
  {
   "kind": "phrase",
@@ -78,7 +86,8 @@
   "ex": "Entschuldigung, die Rechnung, bitte.",
   "topic": "cafe",
   "level": "a2",
-  "tr": "ди рэ́хьнунг, би́тэ."
+  "tr": "ди рэ́хьнунг, би́тэ.",
+  "lit": "(артикль ж.р.) счёт + пожалуйста"
  },
  {
   "kind": "phrase",
@@ -87,7 +96,8 @@
   "ex": "Zahlen Sie zusammen oder getrennt?",
   "topic": "cafe",
   "level": "a2",
-  "tr": "цуза́мэн о́да гэтрэ́нт?"
+  "tr": "цуза́мэн о́да гэтрэ́нт?",
+  "lit": "вместе + или + раздельно — вопрос официанта о том, как платить"
  },
  {
   "kind": "phrase",
@@ -96,7 +106,8 @@
   "ex": "Zehn Euro – stimmt so, danke.",
   "topic": "cafe",
   "level": "a2",
-  "tr": "шти́мт зо́."
+  "tr": "шти́мт зо́.",
+  "lit": "верно + так — «так и есть, сдачи не надо»; устойчивое выражение"
  },
  {
   "kind": "phrase",
@@ -105,7 +116,8 @@
   "ex": "Entschuldigung, ist hier noch frei?",
   "topic": "cafe",
   "level": "a2",
-  "tr": "ист хи́а нох фра́й?"
+  "tr": "ист хи́а нох фра́й?",
+  "lit": "есть + здесь + ещё + свободно; вопрос с глагола"
  },
  {
   "kind": "phrase",
@@ -114,7 +126,8 @@
   "ex": "Einen Cappuccino zum Mitnehmen, bitte.",
   "topic": "cafe",
   "level": "a2",
-  "tr": "цум ми́тнэ:мэн, би́тэ."
+  "tr": "цум ми́тнэ:мэн, би́тэ.",
+  "lit": "для (zum = zu dem) + взятие с собой + пожалуйста; глагол как существительное"
  },
  {
   "kind": "phrase",
@@ -123,7 +136,8 @@
   "ex": "Was empfehlen Sie heute?",
   "topic": "cafe",
   "level": "a2",
-  "tr": "вас эмпфэ́лен зи?"
+  "tr": "вас эмпфэ́лен зи?",
+  "lit": "что + рекомендуете + Вы; Sie с большой буквы — вежливое «Вы»"
  },
  {
   "kind": "phrase",
@@ -132,7 +146,8 @@
   "ex": "Kann ich hier mit Karte zahlen?",
   "topic": "cafe",
   "level": "a2",
-  "tr": "кан ихь мит ка́ртэ ца́лен?"
+  "tr": "кан ихь мит ка́ртэ ца́лен?",
+  "lit": "могу + я + с + картой + платить; модальный глагол второй, инфинитив в конце"
  },
  {
   "kind": "phrase",
@@ -141,7 +156,8 @@
   "ex": "Entschuldigung, wie spät ist es?",
   "topic": "everyday",
   "level": "a2",
-  "tr": "ви шпэ́т ист эс?"
+  "tr": "ви шпэ́т ист эс?",
+  "lit": "как + поздно + есть + оно — «который час?»; es — безличное «оно»"
  },
  {
   "kind": "phrase",
@@ -150,7 +166,8 @@
   "ex": "Du bist zu spät? Das macht nichts.",
   "topic": "everyday",
   "level": "a2",
-  "tr": "дас махт ни́хьтс."
+  "tr": "дас махт ни́хьтс.",
+  "lit": "это + делает + ничего — «ничего страшного»; одно отрицание nichts"
  },
  {
   "kind": "phrase",
@@ -159,7 +176,8 @@
   "ex": "Wo ist mein Schlüssel? Keine Ahnung.",
   "topic": "everyday",
   "level": "a2",
-  "tr": "ка́йнэ а́нунг."
+  "tr": "ка́йнэ а́нунг.",
+  "lit": "никакое + представление — «понятия не имею»; kein — отрицание существительного"
  },
  {
   "kind": "phrase",
@@ -168,7 +186,8 @@
   "ex": "Entschuldigung, können Sie das wiederholen?",
   "topic": "everyday",
   "level": "a2",
-  "tr": "кёнэн зи дас ви́дахо́лен?"
+  "tr": "кёнэн зи дас ви́дахо́лен?",
+  "lit": "можете + Вы + это + повторить; модальный глагол + инфинитив в конце"
  },
  {
   "kind": "phrase",
@@ -177,7 +196,8 @@
   "ex": "Tut mir leid, ich verstehe das nicht.",
   "topic": "everyday",
   "level": "a2",
-  "tr": "ихь фэашстэ́э дас нихьт."
+  "tr": "ихь фэашстэ́э дас нихьт.",
+  "lit": "я + понимаю + это + не; nicht стоит в конце предложения"
  },
  {
   "kind": "phrase",
@@ -186,7 +206,8 @@
   "ex": "Pizza oder Pasta? Das ist mir egal.",
   "topic": "everyday",
   "level": "a2",
-  "tr": "дас ист миа эга́ль."
+  "tr": "дас ист миа эга́ль.",
+  "lit": "это + есть + мне + всё равно; mir — дательный падеж «мне»"
  },
  {
   "kind": "phrase",
@@ -195,7 +216,8 @@
   "ex": "Ich komme sofort, bis gleich!",
   "topic": "everyday",
   "level": "a2",
-  "tr": "бис гла́йхь!"
+  "tr": "бис гла́йхь!",
+  "lit": "до + сейчас/скоро — «до скорого!»"
  },
  {
   "kind": "phrase",
@@ -204,7 +226,8 @@
   "ex": "Hallo Anna, wie geht's dir?",
   "topic": "smalltalk",
   "level": "a2",
-  "tr": "ви гэ́тс диа?"
+  "tr": "ви гэ́тс диа?",
+  "lit": "как + идёт (оно) + тебе; geht's = geht es, dir — дательный «тебе»"
  },
  {
   "kind": "phrase",
@@ -213,7 +236,8 @@
   "ex": "Und du, woher kommst du?",
   "topic": "smalltalk",
   "level": "a2",
-  "tr": "вохэ́а ко́мст ду?"
+  "tr": "вохэ́а ко́мст ду?",
+  "lit": "откуда + приходишь + ты; глагол на втором месте, окончание -st для du"
  },
  {
   "kind": "phrase",
@@ -222,7 +246,8 @@
   "ex": "Was machst du am Wochenende? Hast du Zeit?",
   "topic": "smalltalk",
   "level": "a2",
-  "tr": "вас ма́хст ду ам во́хэнэндэ?"
+  "tr": "вас ма́хст ду ам во́хэнэндэ?",
+  "lit": "что + делаешь + ты + на (am = an dem) + выходные; -st для du"
  },
  {
   "kind": "phrase",
@@ -231,7 +256,8 @@
   "ex": "Ich bin Max. – Freut mich!",
   "topic": "smalltalk",
   "level": "a2",
-  "tr": "фро́йт михь!"
+  "tr": "фро́йт михь!",
+  "lit": "радует + меня — «очень приятно»; сокращение от Es freut mich"
  },
  {
   "kind": "phrase",
@@ -240,7 +266,8 @@
   "ex": "Kino am Samstag? Das klingt gut.",
   "topic": "smalltalk",
   "level": "a2",
-  "tr": "дас клингт гу́т."
+  "tr": "дас клингт гу́т.",
+  "lit": "это + звучит + хорошо"
  },
  {
   "kind": "phrase",
@@ -249,7 +276,8 @@
   "ex": "Tschüss und schönes Wochenende!",
   "topic": "smalltalk",
   "level": "a2",
-  "tr": "шё́нэс во́хэнэндэ!"
+  "tr": "шё́нэс во́хэнэндэ!",
+  "lit": "красивые/хорошие + выходные; окончание -es у прилагательного ср.р."
  },
  {
   "kind": "phrase",
@@ -258,7 +286,8 @@
   "ex": "Du sprichst gut! Wie lange lernst du schon Deutsch?",
   "topic": "smalltalk",
   "level": "a2",
-  "tr": "ви ла́нгэ лэ́рнст ду шон до́йч?"
+  "tr": "ви ла́нгэ лэ́рнст ду шон до́йч?",
+  "lit": "как + долго + учишь + ты + уже + немецкий; schon + настоящее время = «уже давно»"
  },
  {
   "kind": "phrase",
@@ -267,7 +296,8 @@
   "ex": "Moment, ich bin gleich wieder da.",
   "topic": "work",
   "level": "a2",
-  "tr": "ихь бин гла́йхь ви́да да."
+  "tr": "ихь бин гла́йхь ви́да да.",
+  "lit": "я + есть + сейчас + снова + здесь — «я сейчас вернусь»"
  },
  {
   "kind": "phrase",
@@ -276,7 +306,8 @@
   "ex": "Hast du kurz Zeit? Ich habe eine Frage.",
   "topic": "work",
   "level": "a2",
-  "tr": "хаст ду ку́рц ца́йт?"
+  "tr": "хаст ду ку́рц ца́йт?",
+  "lit": "имеешь + ты + коротко + время — «есть минутка?»; вопрос с глагола"
  },
  {
   "kind": "phrase",
@@ -285,7 +316,8 @@
   "ex": "Ich arbeite nicht, ich habe heute frei.",
   "topic": "work",
   "level": "a2",
-  "tr": "ихь ха́бэ хо́йтэ фра́й."
+  "tr": "ихь ха́бэ хо́йтэ фра́й.",
+  "lit": "я + имею + сегодня + свободно — «у меня выходной»"
  },
  {
   "kind": "phrase",
@@ -294,7 +326,8 @@
   "ex": "Wann ist das Meeting morgen?",
   "topic": "work",
   "level": "a2",
-  "tr": "ван ист дас ми́тинг?"
+  "tr": "ван ист дас ми́тинг?",
+  "lit": "когда + есть + (артикль ср.р.) встреча; заимствование из английского"
  },
  {
   "kind": "phrase",
@@ -303,7 +336,8 @@
   "ex": "Ich komme heute nicht, ich bin krank.",
   "topic": "work",
   "level": "a2",
-  "tr": "ихь бин кра́нк."
+  "tr": "ихь бин кра́нк.",
+  "lit": "я + есть + больной; sein + прилагательное"
  },
  {
   "kind": "phrase",
@@ -312,7 +346,8 @@
   "ex": "Den Bericht bis Freitag? Kein Problem, mache ich.",
   "topic": "work",
   "level": "a2",
-  "tr": "кайн проблэ́м, ма́хэ ихь."
+  "tr": "кайн проблэ́м, ма́хэ ихь.",
+  "lit": "никакая + проблема, делаю + я; разговорный порядок без es (Das mache ich)"
  },
  {
   "kind": "word",
@@ -321,7 +356,8 @@
   "ex": "Endlich Feierabend!",
   "topic": "work",
   "level": "a2",
-  "tr": "дэа фа́йарабэнт"
+  "tr": "дэа фа́йарабэнт",
+  "lit": "праздник + вечер — «конец рабочего дня»; м.р., сложное слово, род по последнему"
  },
  {
   "kind": "word",
@@ -330,7 +366,8 @@
   "ex": "Die Besprechung beginnt um zehn.",
   "topic": "work",
   "level": "a2",
-  "tr": "ди бэшпрэ́хунг"
+  "tr": "ди бэшпрэ́хунг",
+  "lit": "обсуждение — совещание; ж.р., суффикс -ung всегда женский род"
  },
  {
   "kind": "word",
@@ -339,7 +376,8 @@
   "ex": "Die Haltestelle ist gleich da vorne.",
   "topic": "travel",
   "level": "a2",
-  "tr": "ди ха́льтэштэлле"
+  "tr": "ди ха́льтэштэлле",
+  "lit": "держать/стоять + место — «остановка»; ж.р. по слову Stelle"
  },
  {
   "kind": "word",
@@ -348,7 +386,8 @@
   "ex": "Der Zug fährt von Gleis drei.",
   "topic": "travel",
   "level": "a2",
-  "tr": "дас гла́йс"
+  "tr": "дас гла́йс",
+  "lit": "колея/путь — номер пути на вокзале; ср.р."
  },
  {
   "kind": "word",
@@ -357,7 +396,8 @@
   "ex": "Kann ich die Speisekarte haben?",
   "topic": "cafe",
   "level": "a2",
-  "tr": "ди шпа́йзэкартэ"
+  "tr": "ди шпа́йзэкартэ",
+  "lit": "блюдо/еда + карта — «меню»; ж.р. по слову Karte"
  },
  {
   "kind": "word",
@@ -366,7 +406,8 @@
   "ex": "Ein Glas Leitungswasser, bitte.",
   "topic": "cafe",
   "level": "a2",
-  "tr": "дас ла́йтунгсвасса"
+  "tr": "дас ла́йтунгсвасса",
+  "lit": "(артикль ср. р.) + Leitung (водопровод) + Wasser (вода) — составное слово, род по последней части"
  },
  {
   "kind": "word",
@@ -375,7 +416,8 @@
   "ex": "Eigentlich habe ich keine Zeit.",
   "topic": "words",
   "level": "a2",
-  "tr": "а́йгэнтлихь"
+  "tr": "а́йгэнтлихь",
+  "lit": "собственно, на самом деле — смягчает фразу или возражение"
  },
  {
   "kind": "word",
@@ -384,7 +426,8 @@
   "ex": "Bist du schon da?",
   "topic": "words",
   "level": "a2",
-  "tr": "шо́н"
+  "tr": "шо́н",
+  "lit": "уже; ещё и частица «ведь, всё-таки» в разговорной речи"
  },
  {
   "kind": "word",
@@ -393,7 +436,8 @@
   "ex": "Ich brauche noch fünf Minuten.",
   "topic": "words",
   "level": "a2",
-  "tr": "нох"
+  "tr": "нох",
+  "lit": "ещё; noch nicht = ещё не, noch ein = ещё один"
  },
  {
   "kind": "word",
@@ -402,7 +446,8 @@
   "ex": "Vielleicht komme ich morgen.",
   "topic": "words",
   "level": "a2",
-  "tr": "фила́йхьт"
+  "tr": "фила́йхьт",
+  "lit": "viel (много) + leicht (легко) — «может быть»; глагол после него на 2-м месте"
  },
  {
   "kind": "word",
@@ -411,7 +456,8 @@
   "ex": "Ich brauche Hilfe.",
   "topic": "words",
   "level": "a2",
-  "tr": "бра́ухэн"
+  "tr": "бра́ухэн",
+  "lit": "нуждаться; ich brauche + винительный падеж: Ich brauche Hilfe — мне нужна помощь"
  },
  {
   "kind": "word",
@@ -420,7 +466,8 @@
   "ex": "Das Café ist sehr gemütlich.",
   "topic": "words",
   "level": "a2",
-  "tr": "гэмю́тлихь"
+  "tr": "гэмю́тлихь",
+  "lit": "от Gemüt (душа, настроение) — уютный, душевный; одно из любимых немецких слов"
  },
  {
   "kind": "word",
@@ -429,7 +476,8 @@
   "ex": "Ich habe morgen einen Termin beim Arzt.",
   "topic": "everyday",
   "level": "a2",
-  "tr": "дэа тэрми́н"
+  "tr": "дэа тэрми́н",
+  "lit": "(артикль муж. р.) + назначенное время — запись к врачу, встреча по договорённости"
  },
  {
   "kind": "word",
@@ -438,7 +486,8 @@
   "ex": "Ich gehe heute Abend einkaufen.",
   "topic": "everyday",
   "level": "a2",
-  "tr": "а́йнкауфэн"
+  "tr": "а́йнкауфэн",
+  "lit": "ein + kaufen (покупать) — отделяемая приставка: Ich kaufe ein"
  },
  {
   "kind": "word",
@@ -447,7 +496,8 @@
   "ex": "Ich bin heute sehr müde.",
   "topic": "words",
   "level": "a2",
-  "tr": "мю́дэ"
+  "tr": "мю́дэ",
+  "lit": "уставший, сонный; Ich bin müde — я устал"
  },
  {
   "kind": "phrase",
@@ -456,7 +506,8 @@
   "ex": "Na, wie war dein Tag heute?",
   "topic": "smalltalk",
   "level": "b1",
-  "tr": "ви ва́а дайн та́к?"
+  "tr": "ви ва́а дайн та́к?",
+  "lit": "как + был (прош. от sein) + твой + день — «как прошёл твой день?»"
  },
  {
   "kind": "phrase",
@@ -465,7 +516,8 @@
   "ex": "Du siehst traurig aus. Was ist los?",
   "topic": "smalltalk",
   "level": "b1",
-  "tr": "вас ист ло́с?"
+  "tr": "вас ист ло́с?",
+  "lit": "что + есть + loose (отпущено) — устойчиво «что случилось?»"
  },
  {
   "kind": "phrase",
@@ -474,7 +526,8 @@
   "ex": "Du hast den Job? Das freut mich für dich!",
   "topic": "smalltalk",
   "level": "b1",
-  "tr": "дас фро́йт михь фюа дихь!"
+  "tr": "дас фро́йт михь фюа дихь!",
+  "lit": "это + радует + меня + для + тебя — sich freuen: радоваться"
  },
  {
   "kind": "phrase",
@@ -483,7 +536,8 @@
   "ex": "Hey Tom, na, alles klar?",
   "topic": "smalltalk",
   "level": "b1",
-  "tr": "на, а́лес кла́а?"
+  "tr": "на, а́лес кла́а?",
+  "lit": "ну + всё + ясно? — разговорное «как дела, всё ок?»"
  },
  {
   "kind": "phrase",
@@ -492,7 +546,8 @@
   "ex": "Anna! Lange nicht gesehen! Wie geht's?",
   "topic": "smalltalk",
   "level": "b1",
-  "tr": "ла́нгэ нихьт гэзэ́эн!"
+  "tr": "ла́нгэ нихьт гэзэ́эн!",
+  "lit": "долго + не + видели (причастие) — без подлежащего и вспомогательного глагола"
  },
  {
   "kind": "phrase",
@@ -501,7 +556,8 @@
   "ex": "Und was machst du beruflich?",
   "topic": "smalltalk",
   "level": "b1",
-  "tr": "вас махст ду бэру́флихь?"
+  "tr": "вас махст ду бэру́флихь?",
+  "lit": "что + делаешь + ты + профессионально — beruflich от Beruf (профессия)"
  },
  {
   "kind": "phrase",
@@ -510,7 +566,8 @@
   "ex": "Da hast du recht, das war zu teuer.",
   "topic": "smalltalk",
   "level": "b1",
-  "tr": "да хаст ду рэ́хьт."
+  "tr": "да хаст ду рэ́хьт.",
+  "lit": "тут + имеешь + ты + право — recht haben: быть правым; глагол на 2-м месте"
  },
  {
   "kind": "phrase",
@@ -519,7 +576,8 @@
   "ex": "Warte kurz, ich bin gleich so weit.",
   "topic": "everyday",
   "level": "b1",
-  "tr": "ихь бин гла́йхь зо ва́йт."
+  "tr": "ихь бин гла́йхь зо ва́йт.",
+  "lit": "я + есть + сейчас + так + далеко — so weit sein: быть готовым"
  },
  {
   "kind": "phrase",
@@ -528,7 +586,8 @@
   "ex": "Mach dir keine Sorgen, das klappt schon.",
   "topic": "everyday",
   "level": "b1",
-  "tr": "мах диа ка́йнэ зо́ргэн."
+  "tr": "мах диа ка́йнэ зо́ргэн.",
+  "lit": "делай + себе + никаких + забот — повелит. накл.; kein отрицает сущ."
  },
  {
   "kind": "phrase",
@@ -537,7 +596,8 @@
   "ex": "Du hast den Bus verpasst? Das ist doch nicht so schlimm.",
   "topic": "everyday",
   "level": "b1",
-  "tr": "дас ист дох нихьт зо шли́м."
+  "tr": "дас ист дох нихьт зо шли́м.",
+  "lit": "это + есть + ведь + не + так + плохо — doch усиливает возражение"
  },
  {
   "kind": "phrase",
@@ -546,7 +606,8 @@
   "ex": "Oh, schon sechs! Ich muss los.",
   "topic": "everyday",
   "level": "b1",
-  "tr": "ихь му́с ло́с"
+  "tr": "ихь му́с ло́с",
+  "lit": "я + должен + прочь — инфинитив (gehen) опущен, «мне пора идти»"
  },
  {
   "kind": "phrase",
@@ -555,7 +616,8 @@
   "ex": "Kannst du mir kurz mit dem Koffer helfen?",
   "topic": "everyday",
   "level": "b1",
-  "tr": "ка́нст ду ми́а хе́льфн?"
+  "tr": "ка́нст ду ми́а хе́льфн?",
+  "lit": "можешь + ты + мне + помочь — helfen требует дательного (mir); инфинитив в конце"
  },
  {
   "kind": "phrase",
@@ -564,7 +626,8 @@
   "ex": "Tut mir leid, ich habe es total vergessen.",
   "topic": "everyday",
   "level": "b1",
-  "tr": "ихь ха́бе эс фэрге́сн"
+  "tr": "ихь ха́бе эс фэрге́сн",
+  "lit": "я + имею + это + забытым — Perfekt: haben + причастие в конце"
  },
  {
   "kind": "phrase",
@@ -573,7 +636,8 @@
   "ex": "Kommst du mit? – Es kommt darauf an.",
   "topic": "everyday",
   "level": "b1",
-  "tr": "эс ко́мт дара́уф а́н"
+  "tr": "эс ко́мт дара́уф а́н",
+  "lit": "это + приходит + на то + (an) — ankommen auf: зависеть от; приставка в конце"
  },
  {
   "kind": "phrase",
@@ -582,7 +646,8 @@
   "ex": "Lass uns mal sehen, was wir noch im Kühlschrank haben.",
   "topic": "everyday",
   "level": "b1",
-  "tr": "ла́с унс ма́ль зе́ен"
+  "tr": "ла́с унс ма́ль зе́ен",
+  "lit": "позволь + нам + -ка + посмотреть — lass uns = давай(те); mal смягчает"
  },
  {
   "kind": "phrase",
@@ -591,7 +656,8 @@
   "ex": "Ich bin noch unterwegs, ich melde mich später.",
   "topic": "everyday",
   "level": "b1",
-  "tr": "ихь мэ́льде михь шпэ́та"
+  "tr": "ихь мэ́льде михь шпэ́та",
+  "lit": "я + сообщаю + себя + позже — sich melden: дать о себе знать"
  },
  {
   "kind": "phrase",
@@ -600,7 +666,8 @@
   "ex": "Für mich bitte das Tagesgericht.",
   "topic": "cafe",
   "level": "b1",
-  "tr": "ихь нэ́ме дас та́гесгерихьт"
+  "tr": "ихь нэ́ме дас та́гесгерихьт",
+  "lit": "я + беру + (артикль) блюдо дня — Tag (день) + Gericht (блюдо)"
  },
  {
   "kind": "phrase",
@@ -609,7 +676,8 @@
   "ex": "Entschuldigung, könnten wir bitte bestellen?",
   "topic": "cafe",
   "level": "b1",
-  "tr": "кё́нтен ви́а би́тте бэшта́льн?"
+  "tr": "кё́нтен ви́а би́тте бэшта́льн?",
+  "lit": "могли бы + мы + пожалуйста + заказать — Konjunktiv II для вежливости"
  },
  {
   "kind": "phrase",
@@ -618,7 +686,8 @@
   "ex": "Darf es noch etwas zu trinken sein?",
   "topic": "cafe",
   "level": "b1",
-  "tr": "нох э́твас цу три́нкн?"
+  "tr": "нох э́твас цу три́нкн?",
+  "lit": "ещё + что-то + чтобы + пить — zu + инфинитив; глагол опущен"
  },
  {
   "kind": "phrase",
@@ -627,7 +696,8 @@
   "ex": "Die Suppe schmeckt echt lecker!",
   "topic": "cafe",
   "level": "b1",
-  "tr": "дас шмэ́кт э́хьт лэ́ка!"
+  "tr": "дас шмэ́кт э́хьт лэ́ка!",
+  "lit": "это + на вкус + реально + вкусно — schmecken: иметь вкус"
  },
  {
   "kind": "phrase",
@@ -636,7 +706,8 @@
   "ex": "Einen Tee ohne Zucker, bitte.",
   "topic": "cafe",
   "level": "b1",
-  "tr": "о́нэ цу́ка, би́тте"
+  "tr": "о́нэ цу́ка, би́тте",
+  "lit": "без + сахар + пожалуйста — ohne требует винительного падежа"
  },
  {
   "kind": "phrase",
@@ -645,7 +716,8 @@
   "ex": "Guten Abend, haben Sie einen Tisch für zwei?",
   "topic": "cafe",
   "level": "b1",
-  "tr": "ха́бн зи а́йнен ти́ш фюр цва́й?"
+  "tr": "ха́бн зи а́йнен ти́ш фюр цва́й?",
+  "lit": "имеете + Вы + (артикль вин. п.) стол + на + двоих — Sie вежливое «Вы»"
  },
  {
   "kind": "phrase",
@@ -654,7 +726,8 @@
   "ex": "Der Zug hat leider zwanzig Minuten Verspätung.",
   "topic": "travel",
   "level": "b1",
-  "tr": "дэа цу́к хат фэршпэ́тунг"
+  "tr": "дэа цу́к хат фэршпэ́тунг",
+  "lit": "(артикль) поезд + имеет + опоздание — «опаздывать» через haben + сущ."
  },
  {
   "kind": "phrase",
@@ -663,7 +736,8 @@
   "ex": "Entschuldigung, wo muss ich nach München umsteigen?",
   "topic": "travel",
   "level": "b1",
-  "tr": "во му́с ихь у́мштайгн?"
+  "tr": "во му́с ихь у́мштайгн?",
+  "lit": "где + должен + я + пересесть — модальный глагол, инфинитив в конце"
  },
  {
   "kind": "phrase",
@@ -672,7 +746,8 @@
   "ex": "Ist das Frühstück im Preis inklusive?",
   "topic": "travel",
   "level": "b1",
-  "tr": "ист дас фрю́штюк инклюзи́ве?"
+  "tr": "ист дас фрю́штюк инклюзи́ве?",
+  "lit": "есть + (артикль) завтрак + включён — вопрос: глагол на 1-м месте"
  },
  {
   "kind": "phrase",
@@ -681,7 +756,8 @@
   "ex": "Wie komme ich am schnellsten zum Flughafen?",
   "topic": "travel",
   "level": "b1",
-  "tr": "ви ко́ме ихь цум флу́кхафн?"
+  "tr": "ви ко́ме ихь цум флу́кхафн?",
+  "lit": "как + приду + я + к (zu dem) аэропорту — Flug (полёт) + Hafen (гавань)"
  },
  {
   "kind": "phrase",
@@ -690,7 +766,8 @@
   "ex": "Guten Morgen, ich möchte auschecken.",
   "topic": "travel",
   "level": "b1",
-  "tr": "ихь мё́хьте а́усчекн"
+  "tr": "ихь мё́хьте а́усчекн",
+  "lit": "я + хотел бы + выписаться — möchte: вежливое «хочу», инфинитив в конце"
  },
  {
   "kind": "phrase",
@@ -699,7 +776,8 @@
   "ex": "Ich schicke dir die Unterlagen per Mail.",
   "topic": "work",
   "level": "b1",
-  "tr": "ихь ши́ке ди́а ди у́нтэрлагн"
+  "tr": "ихь ши́ке ди́а ди у́нтэрлагн",
+  "lit": "я + шлю + тебе + (артикль мн. ч.) документы — dir дательный: кому"
  },
  {
   "kind": "phrase",
@@ -708,7 +786,8 @@
   "ex": "Heute bin ich im Homeoffice, ruf mich einfach an.",
   "topic": "work",
   "level": "b1",
-  "tr": "ихь бин гера́де им хо́умофис"
+  "tr": "ихь бин гера́де им хо́умофис",
+  "lit": "я + есть + сейчас + в (in dem) домашнем офисе — англицизм"
  },
  {
   "kind": "phrase",
@@ -717,7 +796,8 @@
   "ex": "Können wir das Gespräch auf morgen verschieben?",
   "topic": "work",
   "level": "b1",
-  "tr": "кё́нен ви́а дас фэрши́бн?"
+  "tr": "кё́нен ви́а дас фэрши́бн?",
+  "lit": "можем + мы + это + перенести — модальный глагол, инфинитив в конце"
  },
  {
   "kind": "phrase",
@@ -726,7 +806,8 @@
   "ex": "Keine Sorge, ich kümmere mich darum.",
   "topic": "work",
   "level": "b1",
-  "tr": "ихь кю́мере михь дару́м"
+  "tr": "ихь кю́мере михь дару́м",
+  "lit": "я + забочусь + себя + об этом — «я этим займусь»; sich kümmern um — возвратный глагол, um+es → darum"
  },
  {
   "kind": "phrase",
@@ -735,7 +816,8 @@
   "ex": "Bis wann brauchst du den Bericht?",
   "topic": "work",
   "level": "b1",
-  "tr": "бис ва́н бра́ухст ду дас?"
+  "tr": "бис ва́н бра́ухст ду дас?",
+  "lit": "до + когда + нужно + ты + это — «к какому сроку тебе это нужно?»; глагол на 2-м месте"
  },
  {
   "kind": "phrase",
@@ -744,7 +826,8 @@
   "ex": "Sorry, ich bin heute total im Stress.",
   "topic": "work",
   "level": "b1",
-  "tr": "ихь бин хо́йте тота́ль им штрэ́с"
+  "tr": "ихь бин хо́йте тота́ль им штрэ́с",
+  "lit": "я + есть + сегодня + полностью + в стрессе — «у меня завал»; im = in dem"
  },
  {
   "kind": "phrase",
@@ -753,7 +836,8 @@
   "ex": "Gute Idee, halt mich auf dem Laufenden.",
   "topic": "work",
   "level": "b1",
-  "tr": "ха́льт михь ауф дэм ла́уфэндн"
+  "tr": "ха́льт михь ауф дэм ла́уфэндн",
+  "lit": "держи + меня + на текущем — «держи в курсе»; повелит. наклонение от halten"
  },
  {
   "kind": "phrase",
@@ -762,7 +846,8 @@
   "ex": "Wir sollten mal wieder was trinken gehen!",
   "topic": "smalltalk",
   "level": "b1",
-  "tr": "ви́а зо́льтн маль вас три́нкн гэ́ен"
+  "tr": "ви́а зо́льтн маль вас три́нкн гэ́ен",
+  "lit": "мы + следовало бы + разок + что-то + пить + идти — «надо бы сходить выпить»; инфинитивы в конце"
  },
  {
   "kind": "word",
@@ -771,7 +856,8 @@
   "ex": "Ich habe viel Erfahrung im Verkauf.",
   "topic": "words",
   "level": "b1",
-  "tr": "ди эрфа́рунг"
+  "tr": "ди эрфа́рунг",
+  "lit": "(артикль ж.р.) + опыт; суффикс -ung всегда женского рода"
  },
  {
   "kind": "word",
@@ -780,7 +866,8 @@
   "ex": "Er beschwert sich immer über das Wetter.",
   "topic": "words",
   "level": "b1",
-  "tr": "зихь бэшвэ́рен"
+  "tr": "зихь бэшвэ́рен",
+  "lit": "себя + жаловаться — возвратный глагол: ich beschwere mich über… — «жалуюсь на…»"
  },
  {
   "kind": "word",
@@ -789,7 +876,8 @@
   "ex": "Das Hotel ist leider ausgebucht.",
   "topic": "travel",
   "level": "b1",
-  "tr": "а́усгебухт"
+  "tr": "а́усгебухт",
+  "lit": "aus (полностью) + gebucht (забронировано) — «мест нет»; причастие от buchen"
  },
  {
   "kind": "word",
@@ -798,7 +886,8 @@
   "ex": "Mein Kollege ist heute krank.",
   "topic": "work",
   "level": "b1",
-  "tr": "дэа коле́ге"
+  "tr": "дэа коле́ге",
+  "lit": "(артикль м.р.) + коллега; коллега-женщина — die Kollegin"
  },
  {
   "kind": "word",
@@ -807,7 +896,8 @@
   "ex": "Ich muss heute noch viel erledigen.",
   "topic": "words",
   "level": "b1",
-  "tr": "эрлэ́дигн"
+  "tr": "эрлэ́дигн",
+  "lit": "сделать, уладить дело: Ich erledige das — «я это сделаю»"
  },
  {
   "kind": "word",
@@ -816,7 +906,8 @@
   "ex": "Das Essen war ziemlich teuer.",
   "topic": "words",
   "level": "b1",
-  "tr": "ци́млихь"
+  "tr": "ци́млихь",
+  "lit": "довольно: ziemlich gut — «довольно хорошо»; ставится перед прилагательным"
  },
  {
   "kind": "word",
@@ -825,7 +916,8 @@
   "ex": "Es regnet, aber wir gehen trotzdem raus.",
   "topic": "words",
   "level": "b1",
-  "tr": "тро́цдэм"
+  "tr": "тро́цдэм",
+  "lit": "trotz (несмотря на) + dem (это) — «всё равно»; после него глагол сразу на 2-м месте"
  },
  {
   "kind": "word",
@@ -834,7 +926,8 @@
   "ex": "Ich kann mich nicht entscheiden.",
   "topic": "words",
   "level": "b1",
-  "tr": "зихь энтша́йдн"
+  "tr": "зихь энтша́йдн",
+  "lit": "себя + решать — возвратный глагол: ich entscheide mich für… — «выбираю…»"
  },
  {
   "kind": "word",
@@ -843,7 +936,8 @@
   "ex": "Unsere Wohnung ist klein, aber hell.",
   "topic": "everyday",
   "level": "b1",
-  "tr": "ди во́нунг"
+  "tr": "ди во́нунг",
+  "lit": "(артикль ж.р.) + квартира; от wohnen (жить) + -ung"
  },
  {
   "kind": "word",
@@ -852,7 +946,8 @@
   "ex": "Was hast du heute Abend vor?",
   "topic": "words",
   "level": "b1",
-  "tr": "фо́рхабн"
+  "tr": "фо́рхабн",
+  "lit": "vor (впереди) + haben (иметь) — «планировать»; приставка отделяется: Was hast du vor?"
  },
  {
   "kind": "word",
@@ -861,7 +956,8 @@
   "ex": "Die Woche war echt anstrengend.",
   "topic": "words",
   "level": "b1",
-  "tr": "а́нштрэнгэнт"
+  "tr": "а́нштрэнгэнт",
+  "lit": "напрягающий — «утомительный»; от sich anstrengen (напрягаться) + -end"
  },
  {
   "kind": "word",
@@ -870,7 +966,8 @@
   "ex": "Ich muss sowieso in die Stadt.",
   "topic": "words",
   "level": "b1",
-  "tr": "зови́зо"
+  "tr": "зови́зо",
+  "lit": "so + wie + so — «так и так», «всё равно»"
  },
  {
   "kind": "word",
@@ -879,7 +976,8 @@
   "ex": "Er hat seine Kündigung eingereicht.",
   "topic": "work",
   "level": "b1",
-  "tr": "ди кю́ндигунг"
+  "tr": "ди кю́ндигунг",
+  "lit": "(артикль ж.р.) + увольнение/расторжение; от kündigen (расторгать) + -ung"
  },
  {
   "kind": "word",
@@ -888,7 +986,8 @@
   "ex": "Ich bin schon unterwegs.",
   "topic": "travel",
   "level": "b1",
-  "tr": "унтэрвэ́кс"
+  "tr": "унтэрвэ́кс",
+  "lit": "unter (под/среди) + Weg (дорога) — «в пути»; наречие, не склоняется"
  },
  {
   "kind": "word",
@@ -897,7 +996,8 @@
   "ex": "Ich habe mich an das Wetter gewöhnt.",
   "topic": "words",
   "level": "b1",
-  "tr": "зихь гевё́нен ан"
+  "tr": "зихь гевё́нен ан",
+  "lit": "себя + привыкать + к — возвратный глагол; an + Akkusativ: an die Arbeit"
  },
  {
   "kind": "phrase",
@@ -906,7 +1006,8 @@
   "ex": "Morgen um zehn? Das passt mir gut.",
   "topic": "work",
   "level": "b2",
-  "tr": "дас па́ст ми́а гу́т"
+  "tr": "дас па́ст ми́а гу́т",
+  "lit": "это + подходит + мне + хорошо — «мне подходит»; mir — дательный падеж (кому?)"
  },
  {
   "kind": "phrase",
@@ -915,7 +1016,8 @@
   "ex": "Sorry, ich bin heute spät dran.",
   "topic": "everyday",
   "level": "b2",
-  "tr": "ихь бин шпэ́т дра́н"
+  "tr": "ихь бин шпэ́т дра́н",
+  "lit": "я + есть + поздно + на очереди — «я опаздываю»; разговорное выражение"
  },
  {
   "kind": "phrase",
@@ -924,7 +1026,8 @@
   "ex": "Wie war das noch mal mit dem Termin?",
   "topic": "smalltalk",
   "level": "b2",
-  "tr": "ви ва́р дас но́х маль?"
+  "tr": "ви ва́р дас но́х маль?",
+  "lit": "как + было + это + ещё + раз — «как там было?»; war — прошедшее от sein"
  },
  {
   "kind": "phrase",
@@ -933,7 +1036,8 @@
   "ex": "Schon wieder Stau? Das kann doch nicht wahr sein!",
   "topic": "everyday",
   "level": "b2",
-  "tr": "дас ка́н дох нихьт ва́р за́йн!"
+  "tr": "дас ка́н дох нихьт ва́р за́йн!",
+  "lit": "это + может + же + не + правдой + быть — «не может быть!»; инфинитив sein в конце"
  },
  {
   "kind": "phrase",
@@ -942,7 +1046,8 @@
   "ex": "Kino heute Abend? Ich bin dabei.",
   "topic": "smalltalk",
   "level": "b2",
-  "tr": "ихь бин даба́й"
+  "tr": "ихь бин даба́й",
+  "lit": "я + есть + при этом — «я в деле», «я участвую»"
  },
  {
   "kind": "phrase",
@@ -951,7 +1056,8 @@
   "ex": "Kannst du mir Bescheid sagen, wenn du da bist?",
   "topic": "everyday",
   "level": "b2",
-  "tr": "ка́нст ду ми́а бэша́йт за́гн?"
+  "tr": "ка́нст ду ми́а бэша́йт за́гн?",
+  "lit": "можешь + ты + мне + известие + сказать — «дай знать»; инфинитив в конце, mir — кому"
  },
  {
   "kind": "phrase",
@@ -960,7 +1066,8 @@
   "ex": "Lass uns später reden, ich hab's eilig.",
   "topic": "everyday",
   "level": "b2",
-  "tr": "ихь ха́пс а́йлихь"
+  "tr": "ихь ха́пс а́йлихь",
+  "lit": "я + имею + это + спешно — «я спешу»; hab's = habe es"
  },
  {
   "kind": "phrase",
@@ -969,7 +1076,8 @@
   "ex": "Guten Tag, was darf es sein?",
   "topic": "cafe",
   "level": "b2",
-  "tr": "вас да́рф эс за́йн?"
+  "tr": "вас да́рф эс за́йн?",
+  "lit": "что + может + это + быть — «что желаете?»; вежливая фраза продавца"
  },
  {
   "kind": "phrase",
@@ -978,7 +1086,8 @@
   "ex": "Danke, kein Dessert, ich bin satt.",
   "topic": "cafe",
   "level": "b2",
-  "tr": "ихь бин за́т"
+  "tr": "ихь бин за́т",
+  "lit": "я + есть + сытый — «я наелся»; не говорят «Ich bin voll»"
  },
  {
   "kind": "phrase",
@@ -987,7 +1096,8 @@
   "ex": "Das war zu viel. Kann ich das einpacken lassen?",
   "topic": "cafe",
   "level": "b2",
-  "tr": "кан ихь дас а́йнпакн ла́сн?"
+  "tr": "кан ихь дас а́йнпакн ла́сн?",
+  "lit": "могу + я + это + упаковать + дать — «можно завернуть?»; lassen — «попросить сделать»"
  },
  {
   "kind": "phrase",
@@ -996,7 +1106,8 @@
   "ex": "Entschuldigung, ist der Platz besetzt?",
   "topic": "cafe",
   "level": "b2",
-  "tr": "ист дэа пла́ц бэзэ́цт?"
+  "tr": "ист дэа пла́ц бэзэ́цт?",
+  "lit": "есть + (артикль) место + занятое — «место занято?»; вопрос: глагол на 1-м месте"
  },
  {
   "kind": "phrase",
@@ -1005,7 +1116,8 @@
   "ex": "Gibt es etwas ohne Fleisch? Ich bin Vegetarier.",
   "topic": "cafe",
   "level": "b2",
-  "tr": "ихь бин вегета́риа"
+  "tr": "ихь бин вегета́риа",
+  "lit": "я + есть + вегетарианец — профессии и роли без артикля; женщина — Vegetarierin"
  },
  {
   "kind": "phrase",
@@ -1014,7 +1126,8 @@
   "ex": "Der Salat sieht gut aus. Was ist da drin?",
   "topic": "cafe",
   "level": "b2",
-  "tr": "вас ист да дри́н?"
+  "tr": "вас ист да дри́н?",
+  "lit": "что + есть + там + внутри — «что внутри?»; drin = darin"
  },
  {
   "kind": "phrase",
@@ -1023,7 +1136,8 @@
   "ex": "Entschuldigung, mein Koffer ist nicht angekommen.",
   "topic": "travel",
   "level": "b2",
-  "tr": "майн ко́фа ист нихьт а́нгекомен"
+  "tr": "майн ко́фа ист нихьт а́нгекомен",
+  "lit": "мой + чемодан + есть + не + прибывший — «не прилетел»; перфект с sein (движение)"
  },
  {
   "kind": "phrase",
@@ -1032,7 +1146,8 @@
   "ex": "Entschuldigung, ist das der Zug nach München?",
   "topic": "travel",
   "level": "b2",
-  "tr": "ист дас дэа цу́к нах мю́нхьн?"
+  "tr": "ист дас дэа цу́к нах мю́нхьн?",
+  "lit": "есть + это + (артикль) поезд + в + Мюнхен — «это поезд до Мюнхена?»; nach + город"
  },
  {
   "kind": "phrase",
@@ -1041,7 +1156,8 @@
   "ex": "Wegen der Verspätung habe ich den Anschluss verpasst.",
   "topic": "travel",
   "level": "b2",
-  "tr": "ихь ха́бе дэн а́ншлус фэрпа́ст"
+  "tr": "ихь ха́бе дэн а́ншлус фэрпа́ст",
+  "lit": "я + имею + (артикль) пересадку + пропущенной — «опоздал на пересадку»; перфект с haben"
  },
  {
   "kind": "phrase",
@@ -1050,7 +1166,8 @@
   "ex": "Kann ich hier parken oder ist das privat?",
   "topic": "travel",
   "level": "b2",
-  "tr": "кан ихь хи́а па́ркн?"
+  "tr": "кан ихь хи́а па́ркн?",
+  "lit": "могу + я + здесь + парковаться — «можно припарковаться?»; инфинитив в конце"
  },
  {
   "kind": "phrase",
@@ -1059,7 +1176,8 @@
   "ex": "Der Check-in ist erst um drei. Wo kann ich mein Gepäck lassen?",
   "topic": "travel",
   "level": "b2",
-  "tr": "во кан ихь майн гепэ́к ла́сн?"
+  "tr": "во кан ихь майн гепэ́к ла́сн?",
+  "lit": "где + могу + я + мой + багаж + оставить — «где оставить багаж?»; инфинитив в конце"
  },
  {
   "kind": "phrase",
@@ -1068,7 +1186,8 @@
   "ex": "Entschuldigung, das WLAN funktioniert nicht im Zimmer.",
   "topic": "travel",
   "level": "b2",
-  "tr": "дас вэ́лан функцьони́рт ни́хьт"
+  "tr": "дас вэ́лан функцьони́рт ни́хьт",
+  "lit": "(артикль) WLAN + работает + не — «вайфай не работает»; nicht после глагола"
  },
  {
   "kind": "phrase",
@@ -1077,7 +1196,8 @@
   "ex": "Wie lange dauert die Fahrt bis Hamburg?",
   "topic": "travel",
   "level": "b2",
-  "tr": "ви ла́нге да́уэрт ди фа́рт?"
+  "tr": "ви ла́нге да́уэрт ди фа́рт?",
+  "lit": "как + долго + длится + (артикль) поездка — «сколько ехать?»; глагол на 2-м месте"
  },
  {
   "kind": "phrase",
@@ -1086,7 +1206,8 @@
   "ex": "Ich bleibe nicht lange, ich bin nur auf Durchreise.",
   "topic": "travel",
   "level": "b2",
-  "tr": "их бин хи́р нур ауф ду́рхрайзе."
+  "tr": "их бин хи́р нур ауф ду́рхрайзе.",
+  "lit": "я + есть + здесь + только + в + проезде — «я тут проездом»; auf Durchreise = в пути через город"
  },
  {
   "kind": "phrase",
@@ -1095,7 +1216,8 @@
   "ex": "Kann ich zurückrufen? Ich bin gerade in einem Call.",
   "topic": "work",
   "level": "b2",
-  "tr": "их бин гера́де ин а́йнем ко́ль."
+  "tr": "их бин гера́де ин а́йнем ко́ль.",
+  "lit": "я + есть + сейчас + в + (одном) созвоне — «я на созвоне»; in + Dativ: einem"
  },
  {
   "kind": "phrase",
@@ -1104,7 +1226,8 @@
   "ex": "Keine Sorge, das schaffe ich bis Freitag.",
   "topic": "work",
   "level": "b2",
-  "tr": "дас ша́ффе их бис фра́йтак."
+  "tr": "дас ша́ффе их бис фра́йтак.",
+  "lit": "это + успеваю + я + до + пятницы; глагол на 2-м месте, поэтому подлежащее после него"
  },
  {
   "kind": "phrase",
@@ -1113,7 +1236,8 @@
   "ex": "Das ist kompliziert. Können wir kurz telefonieren?",
   "topic": "work",
   "level": "b2",
-  "tr": "кё́ннен ви́а курц телефони́рен?"
+  "tr": "кё́ннен ви́а курц телефони́рен?",
+  "lit": "можем + мы + коротко + созвониться? — вопрос: глагол на 1-м месте, инфинитив в конце"
  },
  {
   "kind": "phrase",
@@ -1122,7 +1246,8 @@
   "ex": "Wenn ich mehr weiß, sage ich dir Bescheid.",
   "topic": "work",
   "level": "b2",
-  "tr": "их за́ге ди́а беша́йт."
+  "tr": "их за́ге ди́а беша́йт.",
+  "lit": "я + скажу + тебе + извещение — Bescheid sagen = сообщить; dir — дательный падеж"
  },
  {
   "kind": "phrase",
@@ -1131,7 +1256,8 @@
   "ex": "Frag lieber Anna, das ist nicht mein Bereich.",
   "topic": "work",
   "level": "b2",
-  "tr": "дас ист нихт майн бера́йх."
+  "tr": "дас ист нихт майн бера́йх.",
+  "lit": "это + есть + не + моя + область — «не моя зона»; nicht стоит перед отрицаемым словом"
  },
  {
   "kind": "phrase",
@@ -1140,7 +1266,8 @@
   "ex": "Ich bin erschöpft, ich nehme mir morgen frei.",
   "topic": "work",
   "level": "b2",
-  "tr": "их не́ме ми́а мо́рген фрай."
+  "tr": "их не́ме ми́а мо́рген фрай.",
+  "lit": "я + беру + себе + завтра + свободно — sich frei nehmen = взять выходной"
  },
  {
   "kind": "phrase",
@@ -1149,7 +1276,8 @@
   "ex": "Die Rechnung ist falsch. Wer ist dafür zuständig?",
   "topic": "work",
   "level": "b2",
-  "tr": "ве́а ист дафю́а цу́штэндих?"
+  "tr": "ве́а ист дафю́а цу́штэндих?",
+  "lit": "кто + есть + за это + ответственный? — dafür = für + das; zuständig für = отвечающий за"
  },
  {
   "kind": "phrase",
@@ -1158,7 +1286,8 @@
   "ex": "Du hattest doch das Vorstellungsgespräch. Wie lief's?",
   "topic": "smalltalk",
   "level": "b2",
-  "tr": "ви ли́фс?"
+  "tr": "ви ли́фс?",
+  "lit": "как + шло + (это)? — lief = прошедшее от laufen «идти», 's = es"
  },
  {
   "kind": "phrase",
@@ -1167,7 +1296,8 @@
   "ex": "Du bist müde? Das glaube ich dir sofort.",
   "topic": "smalltalk",
   "level": "b2",
-  "tr": "дас гла́убе их ди́а зофо́рт."
+  "tr": "дас гла́убе их ди́а зофо́рт.",
+  "lit": "это + верю + я + тебе + сразу — «охотно верю»; glauben + Dativ (dir)"
  },
  {
   "kind": "phrase",
@@ -1176,7 +1306,8 @@
   "ex": "Wie war der Film? Na ja, geht so.",
   "topic": "smalltalk",
   "level": "b2",
-  "tr": "на я́, ге́т зо."
+  "tr": "на я́, ге́т зо.",
+  "lit": "ну + да, + идёт + так — «так себе»; разговорное, подлежащее es опущено"
  },
  {
   "kind": "phrase",
@@ -1185,7 +1316,8 @@
   "ex": "Wohnst du hier in der Nähe oder bist du zu Besuch?",
   "topic": "smalltalk",
   "level": "b2",
-  "tr": "во́нст ду хи́а ин дэа нэ́э?"
+  "tr": "во́нст ду хи́а ин дэа нэ́э?",
+  "lit": "живёшь + ты + здесь + в + (артикль) близости? — in der Nähe = поблизости, Dativ"
  },
  {
   "kind": "phrase",
@@ -1194,7 +1326,8 @@
   "ex": "Ach so, verstehe. Dann machen wir es anders.",
   "topic": "smalltalk",
   "level": "b2",
-  "tr": "ах зо́, фэрштэ́э."
+  "tr": "ах зо́, фэрштэ́э.",
+  "lit": "ах + так, + понимаю — «а, понятно»; ich опущено в разговорной речи"
  },
  {
   "kind": "phrase",
@@ -1203,7 +1336,8 @@
   "ex": "Grüß dich! Schön, dich zu sehen.",
   "topic": "smalltalk",
   "level": "b2",
-  "tr": "грю́с дих!"
+  "tr": "грю́с дих!",
+  "lit": "приветствую + тебя! — грюс дих; южнонемецкое неформальное «привет»"
  },
  {
   "kind": "phrase",
@@ -1212,7 +1346,8 @@
   "ex": "Diesen Monat kann ich nicht, ich bin pleite.",
   "topic": "everyday",
   "level": "b2",
-  "tr": "их бин пла́йте."
+  "tr": "их бин пла́йте.",
+  "lit": "я + есть + банкрот — «я на мели»; pleite — неизменяемое прилагательное"
  },
  {
   "kind": "phrase",
@@ -1221,7 +1356,8 @@
   "ex": "So weit fahren? Das lohnt sich nicht.",
   "topic": "everyday",
   "level": "b2",
-  "tr": "дас ло́нт зих нихт."
+  "tr": "дас ло́нт зих нихт.",
+  "lit": "это + окупает + себя + не — «не стоит того»; возвратный глагол sich lohnen"
  },
  {
   "kind": "word",
@@ -1230,7 +1366,8 @@
   "ex": "Nimm bitte Rücksicht auf die Nachbarn.",
   "topic": "words",
   "level": "b2",
-  "tr": "ди рю́кзихт"
+  "tr": "ди рю́кзихт",
+  "lit": "(артикль ж. р.) взгляд назад — учёт интересов других; Rücksicht nehmen auf = считаться с"
  },
  {
   "kind": "word",
@@ -1239,7 +1376,8 @@
   "ex": "Ausgerechnet heute regnet es.",
   "topic": "words",
   "level": "b2",
-  "tr": "а́усгерэхнет"
+  "tr": "а́усгерэхнет",
+  "lit": "букв. «высчитанно» — «именно, как назло»: ausgerechnet heute = как назло сегодня"
  },
  {
   "kind": "word",
@@ -1248,7 +1386,8 @@
   "ex": "Das Formular ist total umständlich.",
   "topic": "words",
   "level": "b2",
-  "tr": "у́мштэндлих"
+  "tr": "у́мштэндлих",
+  "lit": "от Umstand (обстоятельство) + -lich — «со множеством лишних шагов», громоздкий"
  },
  {
   "kind": "word",
@@ -1257,7 +1396,8 @@
   "ex": "Der Ausflug hat sich echt gelohnt.",
   "topic": "words",
   "level": "b2",
-  "tr": "зих ло́нен"
+  "tr": "зих ло́нен",
+  "lit": "возвратный глагол: себя + окупать — «стоить того»; Es lohnt sich = это того стоит"
  },
  {
   "kind": "word",
@@ -1266,7 +1406,8 @@
   "ex": "Deutsch ist eine Voraussetzung für den Job.",
   "topic": "words",
   "level": "b2",
-  "tr": "ди фора́усзэцунг"
+  "tr": "ди фора́усзэцунг",
+  "lit": "(артикль ж. р.) пред- + положение — условие; -ung всегда женский род"
  },
  {
   "kind": "word",
@@ -1275,7 +1416,8 @@
   "ex": "Bitte melde dich rechtzeitig an.",
   "topic": "words",
   "level": "b2",
-  "tr": "рэ́хтцайтих"
+  "tr": "рэ́хтцайтих",
+  "lit": "recht (правильный) + Zeit (время) + -ig — «в правильное время», вовремя"
  },
  {
   "kind": "word",
@@ -1284,7 +1426,8 @@
   "ex": "Er kommt vermutlich später.",
   "topic": "words",
   "level": "b2",
-  "tr": "фэрму́тлих"
+  "tr": "фэрму́тлих",
+  "lit": "от vermuten (предполагать) + -lich — «предположительно», вероятно"
  },
  {
   "kind": "word",
@@ -1293,7 +1436,8 @@
   "ex": "Ein Spaziergang ist eine gute Abwechslung.",
   "topic": "words",
   "level": "b2",
-  "tr": "ди а́пвэкслунг"
+  "tr": "ди а́пвэкслунг",
+  "lit": "(артикль ж. р.) от abwechseln (чередоваться) + -ung — разнообразие, смена"
  },
  {
   "kind": "word",
@@ -1302,7 +1446,8 @@
   "ex": "Sie ist eine sehr zuverlässige Kollegin.",
   "topic": "work",
   "level": "b2",
-  "tr": "цу́фэрлэсих"
+  "tr": "цу́фэрлэсих",
+  "lit": "от sich verlassen auf (полагаться на) — «на кого можно положиться», надёжный"
  },
  {
   "kind": "word",
@@ -1311,7 +1456,8 @@
   "ex": "Die Frist endet am Montag.",
   "topic": "work",
   "level": "b2",
-  "tr": "ди фри́ст"
+  "tr": "ди фри́ст",
+  "lit": "(артикль ж. р.) срок, дедлайн; eine Frist einhalten = уложиться в срок"
  },
  {
   "kind": "word",
@@ -1320,7 +1466,8 @@
   "ex": "Mir ist aufgefallen, dass du müde bist.",
   "topic": "words",
   "level": "b2",
-  "tr": "а́уффален"
+  "tr": "а́уффален",
+  "lit": "auf (на) + fallen (падать) — «бросаться в глаза»; отделяемая приставка: Es fällt mir auf"
  },
  {
   "kind": "word",
@@ -1329,7 +1476,8 @@
   "ex": "Das ist zu viel Aufwand.",
   "topic": "words",
   "level": "b2",
-  "tr": "дэа а́уфвант"
+  "tr": "дэа а́уфвант",
+  "lit": "(артикль м. р.) от aufwenden (затрачивать) — затраты сил, хлопоты"
  },
  {
   "kind": "word",
@@ -1338,7 +1486,8 @@
   "ex": "Übrigens, ich habe dein Buch noch.",
   "topic": "words",
   "level": "b2",
-  "tr": "ю́бригенс"
+  "tr": "ю́бригенс",
+  "lit": "от übrig (оставшийся) + -ens — «к слову, кстати»; вводное слово"
  },
  {
   "kind": "word",
@@ -1347,7 +1496,8 @@
   "ex": "Ich bringe die Pfandflaschen zum Supermarkt.",
   "topic": "everyday",
   "level": "b2",
-  "tr": "ди пфа́нтфлаше"
+  "tr": "ди пфа́нтфлаше",
+  "lit": "Pfand (залог) + Flasche (бутылка) — составное слово, род по последнему: die"
  },
  {
   "kind": "phrase",
@@ -1356,7 +1506,8 @@
   "ex": "Kommst du mit? – Das kommt drauf an.",
   "topic": "smalltalk",
   "level": "c1",
-  "tr": "дас ко́мт дра́уф ан."
+  "tr": "дас ко́мт дра́уф ан.",
+  "lit": "это + зависит + от того — ankommen auf = зависеть от; an отделилась в конец"
  },
  {
   "kind": "phrase",
@@ -1365,7 +1516,8 @@
   "ex": "Joggen ist echt nicht mein Ding.",
   "topic": "smalltalk",
   "level": "c1",
-  "tr": "дас ист нихт майн ди́нг."
+  "tr": "дас ист нихт майн ди́нг.",
+  "lit": "это + есть + не + моя + вещь — «это не моё»; разговорное"
  },
  {
   "kind": "phrase",
@@ -1374,7 +1526,8 @@
   "ex": "Nach der Arbeit bin ich total fertig.",
   "topic": "everyday",
   "level": "c1",
-  "tr": "их бин тота́ль фэ́ртих."
+  "tr": "их бин тота́ль фэ́ртих.",
+  "lit": "я + есть + совсем + готов — fertig = «готов» и «вымотан»; здесь — устал"
  },
  {
   "kind": "phrase",
@@ -1383,7 +1536,8 @@
   "ex": "Ehrlich gesagt ergibt das keinen Sinn.",
   "topic": "work",
   "level": "c1",
-  "tr": "дас эрги́пт ка́йнен зин."
+  "tr": "дас эрги́пт ка́йнен зин.",
+  "lit": "это + даёт + никакого + смысла — kein вместо nicht перед существительным; Akkusativ"
  },
  {
   "kind": "phrase",
@@ -1392,7 +1546,8 @@
   "ex": "Lass uns das kurz abstimmen, bevor wir starten.",
   "topic": "work",
   "level": "c1",
-  "tr": "лас унс дас курц а́пштимен."
+  "tr": "лас унс дас курц а́пштимен.",
+  "lit": "давай + нам + это + быстро + согласовать — lass uns = «давай»; инфинитив в конце"
  },
  {
   "kind": "phrase",
@@ -1401,7 +1556,8 @@
   "ex": "Der Termin steht noch nicht fest.",
   "topic": "work",
   "level": "c1",
-  "tr": "дас ште́т нох нихт фэст."
+  "tr": "дас ште́т нох нихт фэст.",
+  "lit": "это + стоит + ещё + не + твёрдо — feststehen = быть решённым; fest отделилась в конец"
  },
  {
   "kind": "phrase",
@@ -1410,7 +1566,8 @@
   "ex": "Ich bin da ganz bei dir, das ist zu teuer.",
   "topic": "smalltalk",
   "level": "c1",
-  "tr": "их бин да ганц бай ди́а."
+  "tr": "их бин да ганц бай ди́а.",
+  "lit": "я + есть + тут + полностью + у тебя — «я с тобой согласен»; bei + Dativ"
  },
  {
   "kind": "phrase",
@@ -1419,7 +1576,8 @@
   "ex": "Und, wie läuft's bei der Arbeit?",
   "topic": "smalltalk",
   "level": "c1",
-  "tr": "ви ло́йфтс бай дэа а́рбайт?"
+  "tr": "ви ло́йфтс бай дэа а́рбайт?",
+  "lit": "как + бежит + (это) + на + работе? — läuft's = läuft es; bei der Arbeit = Dativ"
  },
  {
   "kind": "phrase",
@@ -1428,7 +1586,8 @@
   "ex": "Was hast du heute Abend so vor?",
   "topic": "smalltalk",
   "level": "c1",
-  "tr": "вас хаст ду зо фо́а?"
+  "tr": "вас хаст ду зо фо́а?",
+  "lit": "что + имеешь + ты + так + впереди? — vorhaben = планировать; vor отделилась в конец"
  },
  {
   "kind": "phrase",
@@ -1437,7 +1596,8 @@
   "ex": "Vergiss die Mail, das hat sich erledigt.",
   "topic": "everyday",
   "level": "c1",
-  "tr": "дас хат зих эрле́дихт."
+  "tr": "дас хат зих эрле́дихт.",
+  "lit": "это + себя + уладило — Perfekt от sich erledigen: hat + причастие erledigt в конце"
  },
  {
   "kind": "phrase",
@@ -1446,7 +1606,8 @@
   "ex": "Ich komme gerade nicht dazu, sorry.",
   "topic": "everyday",
   "level": "c1",
-  "tr": "их ко́ме гера́де нихт дацу́."
+  "tr": "их ко́ме гера́де нихт дацу́.",
+  "lit": "я + прихожу + сейчас + не + к этому (dazu) — «не дохожу до этого»; kommen zu = добираться до дела"
  },
  {
   "kind": "phrase",
@@ -1455,7 +1616,8 @@
   "ex": "Kannst du meine Entscheidung nachvollziehen?",
   "topic": "smalltalk",
   "level": "c1",
-  "tr": "канст ду дас на́хфольцие́н?"
+  "tr": "канст ду дас на́хфольцие́н?",
+  "lit": "можешь + ты + это + проследить/понять? — модальный глагол первым в вопросе, инфинитив в конце"
  },
  {
   "kind": "phrase",
@@ -1464,7 +1626,8 @@
   "ex": "Entschuldigung, kann ich bitte die Karte haben?",
   "topic": "cafe",
   "level": "c1",
-  "tr": "кан их би́тте ди ка́рте ха́бен?"
+  "tr": "кан их би́тте ди ка́рте ха́бен?",
+  "lit": "могу + я + пожалуйста + (арт.) карту/меню + иметь? — инфинитив haben уходит в конец"
  },
  {
   "kind": "phrase",
@@ -1473,7 +1636,8 @@
   "ex": "Ist das Curry sehr scharf?",
   "topic": "cafe",
   "level": "c1",
-  "tr": "ист дас ша́рф?"
+  "tr": "ист дас ша́рф?",
+  "lit": "есть + это + острое? — в вопросе глагол sein стоит первым"
  },
  {
   "kind": "phrase",
@@ -1482,7 +1646,8 @@
   "ex": "Danke, ich warte noch auf jemanden.",
   "topic": "cafe",
   "level": "c1",
-  "tr": "их ва́рте нох ауф е́манден."
+  "tr": "их ва́рте нох ауф е́манден.",
+  "lit": "я + жду + ещё + на + кого-то — warten auf + винительный = ждать кого-то"
  },
  {
   "kind": "phrase",
@@ -1491,7 +1656,8 @@
   "ex": "Entschuldigung, das habe ich nicht bestellt.",
   "topic": "cafe",
   "level": "c1",
-  "tr": "дас ха́бе их нихт бештэ́льт."
+  "tr": "дас ха́бе их нихт бештэ́льт.",
+  "lit": "это + имею + я + не + заказанным — прошедшее Perfekt: haben + причастие bestellt в конце"
  },
  {
   "kind": "phrase",
@@ -1500,7 +1666,8 @@
   "ex": "Hat es Ihnen geschmeckt? – Ja, sehr!",
   "topic": "cafe",
   "level": "c1",
-  "tr": "хат эс и́нен гешмэ́кт?"
+  "tr": "хат эс и́нен гешмэ́кт?",
+  "lit": "имело + оно + Вам + вкусным? — schmecken + дательный (Ihnen), Perfekt с haben"
  },
  {
   "kind": "phrase",
@@ -1509,7 +1676,8 @@
   "ex": "Einen Cappuccino mit Hafermilch, bitte.",
   "topic": "cafe",
   "level": "c1",
-  "tr": "мит ха́фэрмильх, би́тте."
+  "tr": "мит ха́фэрмильх, би́тте.",
+  "lit": "с + овёс-молоко, пожалуйста — Hafer + Milch: составное слово, mit требует дательного"
  },
  {
   "kind": "phrase",
@@ -1518,7 +1686,8 @@
   "ex": "Entschuldigung, ist das der richtige Bahnsteig?",
   "topic": "travel",
   "level": "c1",
-  "tr": "ист дас дэа ри́хтиге ба́нштайк?"
+  "tr": "ист дас дэа ри́хтиге ба́нштайк?",
+  "lit": "есть + это + (арт.) правильная + платформа? — der Bahnsteig мужского рода"
  },
  {
   "kind": "phrase",
@@ -1527,7 +1696,8 @@
   "ex": "Kann ich mein Gepäck bis drei hier lassen?",
   "topic": "travel",
   "level": "c1",
-  "tr": "кан их майн гепэ́к хи́а ла́сен?"
+  "tr": "кан их майн гепэ́к хи́а ла́сен?",
+  "lit": "могу + я + мой + багаж + здесь + оставить? — Kann первым, инфинитив lassen в конце"
  },
  {
   "kind": "phrase",
@@ -1536,7 +1706,8 @@
   "ex": "Mist, der Zug fällt heute aus.",
   "topic": "travel",
   "level": "c1",
-  "tr": "дэа цу́к фэльт а́ус."
+  "tr": "дэа цу́к фэльт а́ус.",
+  "lit": "(арт.) поезд + выпадает — ausfallen: отделяемая приставка aus уходит в конец"
  },
  {
   "kind": "phrase",
@@ -1545,7 +1716,8 @@
   "ex": "Wie weit ist es zu Fuß zum Zentrum?",
   "topic": "travel",
   "level": "c1",
-  "tr": "ви ва́йт ист эс цу фу́с?"
+  "tr": "ви ва́йт ист эс цу фу́с?",
+  "lit": "как + далеко + есть + это + пешком (zu Fuß = «на ноге») — «далеко ли пешком?»"
  },
  {
   "kind": "phrase",
@@ -1554,7 +1726,8 @@
   "ex": "Ich gebe dir Bescheid, wenn ich da bin.",
   "topic": "everyday",
   "level": "c1",
-  "tr": "их ге́бе ди́а беша́йт."
+  "tr": "их ге́бе ди́а беша́йт.",
+  "lit": "я + даю + тебе + известие — Bescheid geben = сообщить; dir — дательный от du"
  },
  {
   "kind": "phrase",
@@ -1563,7 +1736,8 @@
   "ex": "Von der Stadt bin ich hin und weg.",
   "topic": "smalltalk",
   "level": "c1",
-  "tr": "их бин хин унт вэ́к."
+  "tr": "их бин хин унт вэ́к.",
+  "lit": "я + есть + туда + и + прочь — идиома «я сражён, в восторге»"
  },
  {
   "kind": "phrase",
@@ -1572,7 +1746,8 @@
   "ex": "Ob ich komme? Mal schauen.",
   "topic": "everyday",
   "level": "c1",
-  "tr": "маль ша́уэн."
+  "tr": "маль ша́уэн.",
+  "lit": "разок + посмотреть — разговорное сокращение от «Wir werden mal schauen»"
  },
  {
   "kind": "phrase",
@@ -1581,7 +1756,8 @@
   "ex": "Wir haben den Bus erwischt – das war knapp!",
   "topic": "everyday",
   "level": "c1",
-  "tr": "дас ва́р кнап!"
+  "tr": "дас ва́р кнап!",
+  "lit": "это + было + впритык! — war: прошедшее от sein; knapp = еле-еле, на грани"
  },
  {
   "kind": "phrase",
@@ -1590,7 +1766,8 @@
   "ex": "Noch eine Runde? Nein, ich bin raus.",
   "topic": "smalltalk",
   "level": "c1",
-  "tr": "их бин ра́ус."
+  "tr": "их бин ра́ус.",
+  "lit": "я + есть + наружу — «я вне игры, выхожу»; raus = heraus (разг.)"
  },
  {
   "kind": "phrase",
@@ -1599,7 +1776,8 @@
   "ex": "Ob das schön ist, ist Ansichtssache.",
   "topic": "smalltalk",
   "level": "c1",
-  "tr": "дас ист а́нзихтсзахе."
+  "tr": "дас ист а́нзихтсзахе.",
+  "lit": "это + есть + взгляд-дело — Ansicht + s + Sache: составное слово с соединительным s"
  },
  {
   "kind": "word",
@@ -1608,7 +1786,8 @@
   "ex": "Das Projekt ist eine echte Herausforderung.",
   "topic": "words",
   "level": "c1",
-  "tr": "ди хера́усфордерунг"
+  "tr": "ди хера́усфордерунг",
+  "lit": "(арт. ж.р.) вызов — heraus (наружу) + fordern (требовать) + -ung → существительное"
  },
  {
   "kind": "word",
@@ -1617,7 +1796,8 @@
   "ex": "Anscheinend ist er schon weg.",
   "topic": "words",
   "level": "c1",
-  "tr": "а́ншайнент"
+  "tr": "а́ншайнент",
+  "lit": "по-видимому — от scheinen (казаться); причастие -end работает как наречие"
  },
  {
   "kind": "word",
@@ -1626,7 +1806,8 @@
   "ex": "Zuverlässigkeit ist mir sehr wichtig.",
   "topic": "words",
   "level": "c1",
-  "tr": "ди цуфэ́рлэсихкайт"
+  "tr": "ди цуфэ́рлэсихкайт",
+  "lit": "(арт. ж.р.) надёжность — zuverlässig (надёжный) + -keit → существительное ж.р."
  },
  {
   "kind": "word",
@@ -1635,7 +1816,8 @@
   "ex": "Wir müssen das Treffen nachholen.",
   "topic": "words",
   "level": "c1",
-  "tr": "э́твас на́ххолен"
+  "tr": "э́твас на́ххолен",
+  "lit": "что-то + наверстать — nach (вслед) + holen (забирать); приставка nach отделяемая"
  },
  {
   "kind": "word",
@@ -1644,7 +1826,8 @@
   "ex": "Das ist doch nur eine Ausrede.",
   "topic": "words",
   "level": "c1",
-  "tr": "ди а́усрэдэ"
+  "tr": "ди а́усрэдэ",
+  "lit": "(арт. ж.р.) отговорка — aus (из) + Rede (речь): «выговориться из ситуации»"
  },
  {
   "kind": "word",
@@ -1653,7 +1836,8 @@
   "ex": "Ich bin gerade etwas überfordert.",
   "topic": "words",
   "level": "c1",
-  "tr": "юбэрфо́рдерт"
+  "tr": "юбэрфо́рдерт",
+  "lit": "пере- + требованный — причастие от überfordern: «от тебя требуют слишком много»"
  },
  {
   "kind": "word",
@@ -1662,7 +1846,8 @@
   "ex": "Wir stehen unter großem Zeitdruck.",
   "topic": "work",
   "level": "c1",
-  "tr": "дэр ца́йтдрук"
+  "tr": "дэр ца́йтдрук",
+  "lit": "(арт. м.р.) время-давление — Zeit + Druck; род по последнему слову: der Druck"
  },
  {
   "kind": "word",
@@ -1671,7 +1856,8 @@
   "ex": "Danke für die schnelle Rückmeldung.",
   "topic": "work",
   "level": "c1",
-  "tr": "ди рю́кмэльдунг"
+  "tr": "ди рю́кмэльдунг",
+  "lit": "(арт. ж.р.) обратное сообщение — Rück (назад) + Meldung (сообщение)"
  },
  {
   "kind": "word",
@@ -1680,7 +1866,8 @@
   "ex": "Ich verzichte heute auf Alkohol.",
   "topic": "words",
   "level": "c1",
-  "tr": "фэрци́хтэн ауф"
+  "tr": "фэрци́хтэн ауф",
+  "lit": "отказываться + от — verzichten auf + винительный: auf etwas verzichten"
  },
  {
   "kind": "word",
@@ -1689,7 +1876,8 @@
   "ex": "Er ist angeblich krank.",
   "topic": "words",
   "level": "c1",
-  "tr": "а́нгэблих"
+  "tr": "а́нгэблих",
+  "lit": "якобы — от angeben (заявлять): «как заявлено, но не факт»"
  },
  {
   "kind": "word",
@@ -1698,7 +1886,8 @@
   "ex": "Nutz die Gelegenheit!",
   "topic": "words",
   "level": "c1",
-  "tr": "ди гэлé́гэнхайт"
+  "tr": "ди гэлé́гэнхайт",
+  "lit": "(арт. ж.р.) случай, возможность — gelegen (удобный) + -heit → существительное ж.р."
  },
  {
   "kind": "word",
@@ -1707,7 +1896,8 @@
   "ex": "Deine Kritik ist absolut nachvollziehbar.",
   "topic": "words",
   "level": "c1",
-  "tr": "на́хфольцибар"
+  "tr": "на́хфольцибар",
+  "lit": "понятный — nachvollziehen (проследить мысль) + -bar (-емый): «такой, что можно понять»"
  },
  {
   "kind": "word",
@@ -1716,6 +1906,7 @@
   "ex": "Wir mussten einen Umweg fahren.",
   "topic": "travel",
   "level": "c1",
-  "tr": "дэр у́мвэк"
+  "tr": "дэр у́мвэк",
+  "lit": "(арт. м.р.) обход-путь — um (вокруг) + Weg (дорога): «окольный путь, крюк»"
  }
 ]

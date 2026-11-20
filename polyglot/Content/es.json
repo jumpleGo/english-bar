@@ -6,7 +6,8 @@
   "ex": "Hola, ¿me pones un café con leche, por favor?",
   "topic": "cafe",
   "level": "a2",
-  "tr": "ме по́нес ун кафе́ кон ле́че?"
+  "tr": "ме по́нес ун кафе́ кон ле́че?",
+  "lit": "мне + ставишь + один кофе + с молоком — «поставишь мне кофе с молоком?»; в Испании так вежливо заказывают"
  },
  {
   "kind": "phrase",
@@ -15,7 +16,8 @@
   "ex": "Perdone, la cuenta, por favor.",
   "topic": "cafe",
   "level": "a2",
-  "tr": "ла куэ́нта, пор фабо́р."
+  "tr": "ла куэ́нта, пор фабо́р.",
+  "lit": "(артикль) счёт + пожалуйста — «счёт, пожалуйста»"
  },
  {
   "kind": "phrase",
@@ -24,7 +26,8 @@
   "ex": "—¿Para tomar aquí o para llevar? —Para llevar.",
   "topic": "cafe",
   "level": "a2",
-  "tr": "па́ра тома́р аки́ о па́ра йеба́р?"
+  "tr": "па́ра тома́р аки́ о па́ра йеба́р?",
+  "lit": "для + пить/есть + здесь + или + для + уносить — «здесь или с собой?»"
  },
  {
   "kind": "phrase",
@@ -33,7 +36,8 @@
   "ex": "Perdona, ¿tenéis algo sin gluten?",
   "topic": "cafe",
   "level": "a2",
-  "tr": "тене́йс а́льго син глу́тен?"
+  "tr": "тене́йс а́льго син глу́тен?",
+  "lit": "имеете (вы все) + что-то + без + глютена; tenéis — форма vosotros (вы мн. ч.)"
  },
  {
   "kind": "phrase",
@@ -42,7 +46,8 @@
   "ex": "Este bocadillo está buenísimo.",
   "topic": "cafe",
   "level": "a2",
-  "tr": "эста́ буэни́симо."
+  "tr": "эста́ буэни́симо.",
+  "lit": "есть (estar) + очень вкусный; суффикс -ísimo = «очень»"
  },
  {
   "kind": "phrase",
@@ -51,7 +56,8 @@
   "ex": "¿Puedo pagar con tarjeta o solo en efectivo?",
   "topic": "cafe",
   "level": "a2",
-  "tr": "пуэ́до пага́р кон тарха́та?"
+  "tr": "пуэ́до пага́р кон тарха́та?",
+  "lit": "могу + платить + с + картой; после poder глагол в инфинитиве"
  },
  {
   "kind": "phrase",
@@ -60,7 +66,8 @@
   "ex": "—¿Algo más? —Nada más, gracias.",
   "topic": "cafe",
   "level": "a2",
-  "tr": "на́да мас, гра́сьяс."
+  "tr": "на́да мас, гра́сьяс.",
+  "lit": "ничего + больше + спасибо — «больше ничего, спасибо»"
  },
  {
   "kind": "phrase",
@@ -69,7 +76,8 @@
   "ex": "Perdone, ¿dónde está la estación de tren?",
   "topic": "travel",
   "level": "a2",
-  "tr": "до́нде эста́ ла эстасьо́н?"
+  "tr": "до́нде эста́ ла эстасьо́н?",
+  "lit": "где + находится + (артикль) вокзал; estar — для местоположения"
  },
  {
   "kind": "phrase",
@@ -78,7 +86,8 @@
   "ex": "¿Cuánto cuesta un billete a Madrid?",
   "topic": "travel",
   "level": "a2",
-  "tr": "куа́нто куэ́ста ун бийе́те?"
+  "tr": "куа́нто куэ́ста ун бийе́те?",
+  "lit": "сколько + стоит + один билет; cuesta — от costar (o→ue)"
  },
  {
   "kind": "phrase",
@@ -87,7 +96,8 @@
   "ex": "Hola, tengo una reserva a nombre de Iván.",
   "topic": "travel",
   "level": "a2",
-  "tr": "те́нго у́на ресэ́рба."
+  "tr": "те́нго у́на ресэ́рба.",
+  "lit": "имею + одну бронь — «у меня бронь»; tener = иметь"
  },
  {
   "kind": "phrase",
@@ -96,7 +106,8 @@
   "ex": "¿El museo está lejos de aquí?",
   "topic": "travel",
   "level": "a2",
-  "tr": "эста́ ле́хос де аки́?"
+  "tr": "эста́ ле́хос де аки́?",
+  "lit": "находится + далеко + от + здесь — «это далеко отсюда?»"
  },
  {
   "kind": "phrase",
@@ -105,7 +116,8 @@
   "ex": "Perdona, me he perdido. ¿Me ayudas?",
   "topic": "travel",
   "level": "a2",
-  "tr": "ме э пэрди́до."
+  "tr": "ме э пэрди́до.",
+  "lit": "себя + я + потерял — «я заблудился»; прошедшее haber + причастие, возвратный me"
  },
  {
   "kind": "phrase",
@@ -114,7 +126,8 @@
   "ex": "¿A qué hora sale el tren para Sevilla?",
   "topic": "travel",
   "level": "a2",
-  "tr": "а ке о́ра са́ле эль трэн?"
+  "tr": "а ке о́ра са́ле эль трэн?",
+  "lit": "в + какой + час + выходит + (артикль) поезд — «во сколько отходит поезд?»"
  },
  {
   "kind": "phrase",
@@ -123,7 +136,8 @@
   "ex": "Sigue todo recto y luego a la derecha.",
   "topic": "travel",
   "level": "a2",
-  "tr": "то́до ре́кто и луэ́го а ла дэре́ча."
+  "tr": "то́до ре́кто и луэ́го а ла дэре́ча.",
+  "lit": "всё + прямо + и + потом + к + (артикль) правой — «прямо, потом направо»"
  },
  {
   "kind": "phrase",
@@ -132,7 +146,8 @@
   "ex": "Una pregunta: ¿hay wifi en la habitación?",
   "topic": "travel",
   "level": "a2",
-  "tr": "ай уи́фи эн ла абитасьо́н?"
+  "tr": "ай уи́фи эн ла абитасьо́н?",
+  "lit": "есть (hay) + вайфай + в + (артикль) комнате; hay = «имеется»"
  },
  {
   "kind": "phrase",
@@ -141,7 +156,8 @@
   "ex": "¡Hola, Marta! ¿Qué tal?",
   "topic": "smalltalk",
   "level": "a2",
-  "tr": "ке таль?"
+  "tr": "ке таль?",
+  "lit": "что + как — «как дела?»; устойчивое выражение"
  },
  {
   "kind": "phrase",
@@ -150,7 +166,8 @@
   "ex": "Soy Pablo. Encantado de conocerte.",
   "topic": "smalltalk",
   "level": "a2",
-  "tr": "энканта́до де коносэ́рте."
+  "tr": "энканта́до де коносэ́рте.",
+  "lit": "очарован + от + знакомиться-с-тобой; женщина говорит encantada"
  },
  {
   "kind": "phrase",
@@ -159,7 +176,8 @@
   "ex": "¿De dónde eres? ¿De Rusia?",
   "topic": "smalltalk",
   "level": "a2",
-  "tr": "де до́нде э́рес?"
+  "tr": "де до́нде э́рес?",
+  "lit": "из + где + ты есть — «откуда ты?»; ser — для происхождения"
  },
  {
   "kind": "phrase",
@@ -168,7 +186,8 @@
   "ex": "Uf, hace mucho calor hoy, ¿no?",
   "topic": "smalltalk",
   "level": "a2",
-  "tr": "а́се му́чо кало́р ой."
+  "tr": "а́се му́чо кало́р ой.",
+  "lit": "делает + много + жары + сегодня; погода через hacer"
  },
  {
   "kind": "phrase",
@@ -177,7 +196,8 @@
   "ex": "Y tú, ¿a qué te dedicas?",
   "topic": "smalltalk",
   "level": "a2",
-  "tr": "а ке те деди́кас?"
+  "tr": "а ке те деди́кас?",
+  "lit": "к + чему + себя посвящаешь — «чем занимаешься?»; возвратный dedicarse"
  },
  {
   "kind": "phrase",
@@ -186,7 +206,8 @@
   "ex": "Perdona, hablo un poco de español.",
   "topic": "smalltalk",
   "level": "a2",
-  "tr": "а́бло ун по́ко де эспанье́ль."
+  "tr": "а́бло ун по́ко де эспанье́ль.",
+  "lit": "говорю + немного + из + испанского; -o = окончание «я»"
  },
  {
   "kind": "phrase",
@@ -195,7 +216,8 @@
   "ex": "Lo siento, ¿puedes hablar más despacio?",
   "topic": "smalltalk",
   "level": "a2",
-  "tr": "пуэ́дес абла́р мас деспа́сьо?"
+  "tr": "пуэ́дес абла́р мас деспа́сьо?",
+  "lit": "можешь + говорить + более + медленно; poder + инфинитив"
  },
  {
   "kind": "phrase",
@@ -204,7 +226,8 @@
   "ex": "¿Te vas de vacaciones? ¡Qué bien!",
   "topic": "smalltalk",
   "level": "a2",
-  "tr": "ке бьен!"
+  "tr": "ке бьен!",
+  "lit": "как + хорошо — «как здорово!»"
  },
  {
   "kind": "phrase",
@@ -213,7 +236,8 @@
   "ex": "Vale, nos vemos mañana a las diez.",
   "topic": "smalltalk",
   "level": "a2",
-  "tr": "нос бе́мос маньа́на."
+  "tr": "нос бе́мос маньа́на.",
+  "lit": "нас + видим + завтра — «увидимся завтра»; возвратный verse"
  },
  {
   "kind": "phrase",
@@ -222,7 +246,8 @@
   "ex": "—Perdón, llego tarde. —No pasa nada.",
   "topic": "everyday",
   "level": "a2",
-  "tr": "но па́са на́да."
+  "tr": "но па́са на́да.",
+  "lit": "не + происходит + ничего — «ничего страшного»; двойное отрицание норма"
  },
  {
   "kind": "phrase",
@@ -231,7 +256,8 @@
   "ex": "Vale, de acuerdo, te llamo luego.",
   "topic": "everyday",
   "level": "a2",
-  "tr": "ба́ле, де акуэ́рдо."
+  "tr": "ба́ле, де акуэ́рдо.",
+  "lit": "ладно + в + согласии — «ладно, договорились»"
  },
  {
   "kind": "phrase",
@@ -240,7 +266,8 @@
   "ex": "¡Espera! Ahora mismo voy.",
   "topic": "everyday",
   "level": "a2",
-  "tr": "ао́ра ми́смо бой."
+  "tr": "ао́ра ми́смо бой.",
+  "lit": "сейчас + же + иду — «сейчас иду»; voy от ir (неправильный)"
  },
  {
   "kind": "phrase",
@@ -249,7 +276,8 @@
   "ex": "Lo siento, no me acuerdo de su nombre.",
   "topic": "everyday",
   "level": "a2",
-  "tr": "но ме акуэ́рдо."
+  "tr": "но ме акуэ́рдо.",
+  "lit": "не + себе + вспоминаю — «не помню»; возвратный acordarse (o→ue)"
  },
  {
   "kind": "phrase",
@@ -258,7 +286,8 @@
   "ex": "Esta caja pesa mucho, ¿me ayudas, por favor?",
   "topic": "everyday",
   "level": "a2",
-  "tr": "ме айу́дас, пор фабо́р?"
+  "tr": "ме айу́дас, пор фабо́р?",
+  "lit": "мне + помогаешь + пожалуйста — «поможешь?»; настоящее время как просьба"
  },
  {
   "kind": "phrase",
@@ -267,7 +296,8 @@
   "ex": "Perdona, ahora no puedo, tengo prisa.",
   "topic": "everyday",
   "level": "a2",
-  "tr": "те́нго при́са."
+  "tr": "те́нго при́са.",
+  "lit": "имею + спешку — «я спешу»; состояние через tener"
  },
  {
   "kind": "phrase",
@@ -276,7 +306,8 @@
   "ex": "Hoy no salgo, estoy muy cansado.",
   "topic": "everyday",
   "level": "a2",
-  "tr": "эсто́й муй канса́до."
+  "tr": "эсто́й муй канса́до.",
+  "lit": "нахожусь + очень + уставший; estar — временное состояние, женщина: cansada"
  },
  {
   "kind": "phrase",
@@ -285,7 +316,8 @@
   "ex": "No puedo hablar, tengo una reunión a las diez.",
   "topic": "work",
   "level": "a2",
-  "tr": "те́нго у́на реуньо́н а лас дьес."
+  "tr": "те́нго у́на реуньо́н а лас дьес.",
+  "lit": "имею + одну встречу + в + (артикль) десять; время с a las"
  },
  {
   "kind": "phrase",
@@ -294,7 +326,8 @@
   "ex": "Te mando un correo con los detalles.",
   "topic": "work",
   "level": "a2",
-  "tr": "те ма́ндо ун корре́о."
+  "tr": "те ма́ндо ун корре́о.",
+  "lit": "тебе + отправляю + одно письмо; настоящее время вместо будущего"
  },
  {
   "kind": "phrase",
@@ -303,7 +336,8 @@
   "ex": "Oye, ¿tienes un momento? Tengo una pregunta.",
   "topic": "work",
   "level": "a2",
-  "tr": "тье́нес ун моме́нто?"
+  "tr": "тье́нес ун моме́нто?",
+  "lit": "имеешь + один момент — «есть минутка?»"
  },
  {
   "kind": "phrase",
@@ -312,7 +346,8 @@
   "ex": "Los viernes trabajo desde casa.",
   "topic": "work",
   "level": "a2",
-  "tr": "траба́хо дэ́сде ка́са."
+  "tr": "траба́хо дэ́сде ка́са.",
+  "lit": "работаю + из + дома; trabajo — и «работаю», и «работа»"
  },
  {
   "kind": "word",
@@ -321,7 +356,8 @@
   "ex": "Mi horario es de nueve a cinco.",
   "topic": "work",
   "level": "a2",
-  "tr": "эль ора́рьо"
+  "tr": "эль ора́рьо",
+  "lit": "(артикль м. р.) расписание; от hora — час"
  },
  {
   "kind": "word",
@@ -330,7 +366,8 @@
   "ex": "Mi compañero de trabajo es de Valencia.",
   "topic": "work",
   "level": "a2",
-  "tr": "эль компанье́ро"
+  "tr": "эль компанье́ро",
+  "lit": "(артикль м. р.) коллега, товарищ; женщина — la compañera"
  },
  {
   "kind": "word",
@@ -339,7 +376,8 @@
   "ex": "El sueldo no está mal.",
   "topic": "work",
   "level": "a2",
-  "tr": "эль суэ́льдо"
+  "tr": "эль суэ́льдо",
+  "lit": "(артикль м. р.) зарплата"
  },
  {
   "kind": "word",
@@ -348,7 +386,8 @@
   "ex": "Mi maleta es azul y grande.",
   "topic": "travel",
   "level": "a2",
-  "tr": "ла мале́та"
+  "tr": "ла мале́та",
+  "lit": "(артикль ж. р.) чемодан; -a — обычно женский род"
  },
  {
   "kind": "word",
@@ -357,7 +396,8 @@
   "ex": "Vamos al aeropuerto en taxi.",
   "topic": "travel",
   "level": "a2",
-  "tr": "эль аэропуэ́рто"
+  "tr": "эль аэропуэ́рто",
+  "lit": "(артикль м. р.) аэро + порт — «аэропорт»"
  },
  {
   "kind": "word",
@@ -366,7 +406,8 @@
   "ex": "Dejamos una propina en la mesa.",
   "topic": "cafe",
   "level": "a2",
-  "tr": "ла пропи́на"
+  "tr": "ла пропи́на",
+  "lit": "(артикль ж.р.) + чаевые — существительное женского рода"
  },
  {
   "kind": "word",
@@ -375,7 +416,8 @@
   "ex": "Este restaurante es bueno y barato.",
   "topic": "words",
   "level": "a2",
-  "tr": "бара́то"
+  "tr": "бара́то",
+  "lit": "дешёвый — прилагательное м.р.; ж.р. barata"
  },
  {
   "kind": "word",
@@ -384,7 +426,8 @@
   "ex": "El hotel es un poco caro.",
   "topic": "words",
   "level": "a2",
-  "tr": "ка́ро"
+  "tr": "ка́ро",
+  "lit": "дорогой — прилагательное м.р.; ж.р. cara"
  },
  {
   "kind": "word",
@@ -393,7 +436,8 @@
   "ex": "Todavía no he comido.",
   "topic": "words",
   "level": "a2",
-  "tr": "тодаби́я"
+  "tr": "тодаби́я",
+  "lit": "ещё / всё ещё — наречие: todavía no = ещё нет"
  },
  {
   "kind": "word",
@@ -402,7 +446,8 @@
   "ex": "Siempre desayuno a las ocho.",
   "topic": "words",
   "level": "a2",
-  "tr": "сье́мпре"
+  "tr": "сье́мпре",
+  "lit": "всегда — наречие, обычно ставится рядом с глаголом"
  },
  {
   "kind": "word",
@@ -411,7 +456,8 @@
   "ex": "A veces voy al gimnasio.",
   "topic": "words",
   "level": "a2",
-  "tr": "а бе́сес"
+  "tr": "а бе́сес",
+  "lit": "в + разы — «иногда»; vez → veces во мн.ч."
  },
  {
   "kind": "word",
@@ -420,7 +466,8 @@
   "ex": "¿Qué haces el fin de semana?",
   "topic": "words",
   "level": "a2",
-  "tr": "эль фин де сема́на"
+  "tr": "эль фин де сема́на",
+  "lit": "(артикль) конец + (из) недели — «выходные»"
  },
  {
   "kind": "word",
@@ -429,7 +476,8 @@
   "ex": "Nos vemos pronto.",
   "topic": "words",
   "level": "a2",
-  "tr": "про́нто"
+  "tr": "про́нто",
+  "lit": "скоро; рано — наречие: hasta pronto = до скорого"
  },
  {
   "kind": "word",
@@ -438,7 +486,8 @@
   "ex": "¿Dónde está la llave de casa?",
   "topic": "everyday",
   "level": "a2",
-  "tr": "ла йа́бе"
+  "tr": "ла йа́бе",
+  "lit": "(артикль ж.р.) + ключ — существительное женского рода"
  },
  {
   "kind": "word",
@@ -447,7 +496,8 @@
   "ex": "El supermercado está muy cerca.",
   "topic": "words",
   "level": "a2",
-  "tr": "сэ́рка"
+  "tr": "сэ́рка",
+  "lit": "рядом — наречие; cerca de + место = рядом с чем-то"
  },
  {
   "kind": "phrase",
@@ -456,7 +506,8 @@
   "ex": "No conozco la carta, ¿me puedes recomendar algo?",
   "topic": "cafe",
   "level": "b1",
-  "tr": "ме пуэ́дес рекоменда́р а́льго?"
+  "tr": "ме пуэ́дес рекоменда́р а́льго?",
+  "lit": "мне + можешь + посоветовать + что-нибудь — poder + инфинитив"
  },
  {
   "kind": "phrase",
@@ -465,7 +516,8 @@
   "ex": "Perdone, ¿me trae un poco más de agua?",
   "topic": "cafe",
   "level": "b1",
-  "tr": "ме тра́э ун по́ко мас де а́гуа?"
+  "tr": "ме тра́э ун по́ко мас де а́гуа?",
+  "lit": "мне + принесёте + немного + больше + (из) воды — вежливое «вы» = 3-е лицо"
  },
  {
   "kind": "phrase",
@@ -474,7 +526,8 @@
   "ex": "¿Una caña? Para mí, lo mismo.",
   "topic": "cafe",
   "level": "b1",
-  "tr": "па́ра ми, ло ми́смо."
+  "tr": "па́ра ми, ло ми́смо.",
+  "lit": "для + меня + то же самое — после para: mí, не me"
  },
  {
   "kind": "phrase",
@@ -483,7 +536,8 @@
   "ex": "Perdona, ¿está libre esta mesa?",
   "topic": "cafe",
   "level": "b1",
-  "tr": "эста́ ли́бре э́ста ме́са?"
+  "tr": "эста́ ли́бре э́ста ме́са?",
+  "lit": "находится + свободный + этот + стол — estar для временного состояния"
  },
  {
   "kind": "phrase",
@@ -492,7 +546,8 @@
   "ex": "Soy alérgico, ¿qué lleva este plato?",
   "topic": "cafe",
   "level": "b1",
-  "tr": "ке йе́ба э́сте пла́то?"
+  "tr": "ке йе́ба э́сте пла́то?",
+  "lit": "что + несёт + это + блюдо — llevar = «содержать» (об ингредиентах)"
  },
  {
   "kind": "word",
@@ -501,7 +556,8 @@
   "ex": "¿Nos trae la carta, por favor?",
   "topic": "cafe",
   "level": "b1",
-  "tr": "ла ка́рта"
+  "tr": "ла ка́рта",
+  "lit": "(артикль ж.р.) + меню / письмо — в ресторане carta = меню"
  },
  {
   "kind": "word",
@@ -510,7 +566,8 @@
   "ex": "Dos cañas y unas bravas, por favor.",
   "topic": "cafe",
   "level": "b1",
-  "tr": "ла ка́нья"
+  "tr": "ла ка́нья",
+  "lit": "(артикль ж.р.) + тростинка — в Испании: маленький бокал разливного пива"
  },
  {
   "kind": "phrase",
@@ -519,7 +576,8 @@
   "ex": "He perdido el tren y llego tarde.",
   "topic": "travel",
   "level": "b1",
-  "tr": "э пэрди́до эль трэн."
+  "tr": "э пэрди́до эль трэн.",
+  "lit": "(я) имею + потерянный + (артикль) поезд — perfecto: haber + причастие"
  },
  {
   "kind": "phrase",
@@ -528,7 +586,8 @@
   "ex": "Disculpe, ¿dónde puedo coger un taxi?",
   "topic": "travel",
   "level": "b1",
-  "tr": "до́нде пуэ́до кохе́р ун та́кси?"
+  "tr": "до́нде пуэ́до кохе́р ун та́кси?",
+  "lit": "где + могу + взять + (артикль) такси — poder + инфинитив"
  },
  {
   "kind": "phrase",
@@ -537,7 +596,8 @@
   "ex": "Perdone, ¿este autobús va al centro?",
   "topic": "travel",
   "level": "b1",
-  "tr": "э́сте аутобу́с ба аль се́нтро?"
+  "tr": "э́сте аутобу́с ба аль се́нтро?",
+  "lit": "этот + автобус + идёт + в (а+el=al) центр — a + el сливаются в al"
  },
  {
   "kind": "phrase",
@@ -546,7 +606,8 @@
   "ex": "El vuelo se ha retrasado dos horas.",
   "topic": "travel",
   "level": "b1",
-  "tr": "эль бwэ́ло сэ а ррэтраса́до."
+  "tr": "эль бwэ́ло сэ а ррэтраса́до.",
+  "lit": "(артикль) рейс + себя + задержал — возвратный глагол retrasarse в perfecto"
  },
  {
   "kind": "phrase",
@@ -555,7 +616,8 @@
   "ex": "¿A qué hora es el check-out mañana?",
   "topic": "travel",
   "level": "b1",
-  "tr": "а кэ о́ра эс эль чэка́ут?"
+  "tr": "а кэ о́ра эс эль чэка́ут?",
+  "lit": "в + какой + час + есть + выезд — «a qué hora» = во сколько"
  },
  {
   "kind": "phrase",
@@ -564,7 +626,8 @@
   "ex": "No lo encuentro, ¿me lo puedes enseñar en el mapa?",
   "topic": "travel",
   "level": "b1",
-  "tr": "мэ ло пwэ́дэс энсэнья́р эн эль ма́па?"
+  "tr": "мэ ло пwэ́дэс энсэнья́р эн эль ма́па?",
+  "lit": "мне + это + можешь + показать + на + карте — два местоимения: me lo"
  },
  {
   "kind": "word",
@@ -573,7 +636,8 @@
   "ex": "El tren sale del andén tres.",
   "topic": "travel",
   "level": "b1",
-  "tr": "эль андэ́н"
+  "tr": "эль андэ́н",
+  "lit": "(артикль м.р.) + платформа — существительное мужского рода"
  },
  {
   "kind": "word",
@@ -582,7 +646,8 @@
   "ex": "Un billete de ida y vuelta, por favor.",
   "topic": "travel",
   "level": "b1",
-  "tr": "и́да и бwэ́льта"
+  "tr": "и́да и бwэ́льта",
+  "lit": "уход + и + возвращение — «туда и обратно» (билет)"
  },
  {
   "kind": "phrase",
@@ -591,7 +656,8 @@
   "ex": "¿Pizza o pasta? Me da igual.",
   "topic": "everyday",
   "level": "b1",
-  "tr": "мэ да игwа́ль."
+  "tr": "мэ да игwа́ль.",
+  "lit": "мне + даёт + одинаково — устойчивое «мне всё равно»"
  },
  {
   "kind": "phrase",
@@ -600,7 +666,8 @@
   "ex": "Estás muy callado, ¿qué te pasa?",
   "topic": "everyday",
   "level": "b1",
-  "tr": "кэ тэ па́са?"
+  "tr": "кэ тэ па́са?",
+  "lit": "что + тебе + происходит — pasar = случаться, te = тебе"
  },
  {
   "kind": "phrase",
@@ -609,7 +676,8 @@
   "ex": "Ya está, ya he terminado.",
   "topic": "everyday",
   "level": "b1",
-  "tr": "йа эста́."
+  "tr": "йа эста́.",
+  "lit": "уже + есть/находится — «готово, вот и всё»"
  },
  {
   "kind": "phrase",
@@ -618,7 +686,8 @@
   "ex": "¿Dónde está Juan? No tengo ni idea.",
   "topic": "everyday",
   "level": "b1",
-  "tr": "но тэ́нго ни идэ́а."
+  "tr": "но тэ́нго ни идэ́а.",
+  "lit": "не + имею + ни + идеи — двойное отрицание в испанском норма"
  },
  {
   "kind": "phrase",
@@ -627,7 +696,8 @@
   "ex": "Lo siento, se me ha olvidado llamarte.",
   "topic": "everyday",
   "level": "b1",
-  "tr": "сэ мэ а ольбида́до."
+  "tr": "сэ мэ а ольбида́до.",
+  "lit": "себя + мне + забылось — безличная форма: «у меня забылось»"
  },
  {
   "kind": "phrase",
@@ -636,7 +706,8 @@
   "ex": "Menos mal que has traído paraguas.",
   "topic": "everyday",
   "level": "b1",
-  "tr": "мэ́нос маль."
+  "tr": "мэ́нос маль.",
+  "lit": "меньше + плохо — «хорошо ещё, что…», устойчивое выражение"
  },
  {
   "kind": "phrase",
@@ -645,7 +716,8 @@
   "ex": "Voy a echar un vistazo a la nevera.",
   "topic": "everyday",
   "level": "b1",
-  "tr": "бой а эча́р ун биста́со."
+  "tr": "бой а эча́р ун биста́со.",
+  "lit": "иду + к + бросить + взгляд — ir a + инфинитив = ближайшее будущее"
  },
  {
   "kind": "phrase",
@@ -654,7 +726,8 @@
   "ex": "Lo siento, tengo que irme ya.",
   "topic": "everyday",
   "level": "b1",
-  "tr": "тэ́нго кэ и́рмэ йа."
+  "tr": "тэ́нго кэ и́рмэ йа.",
+  "lit": "имею + что + уйти-мне + уже — tener que + инфинитив = должен"
  },
  {
   "kind": "phrase",
@@ -663,7 +736,8 @@
   "ex": "Hace calor, ¿te importa si abro la ventana?",
   "topic": "everyday",
   "level": "b1",
-  "tr": "тэ импо́рта си а́бро ла бэнта́на?"
+  "tr": "тэ импо́рта си а́бро ла бэнта́на?",
+  "lit": "тебе + важно + если + открываю + окно — importar как gustar: «тебе важно»"
  },
  {
   "kind": "phrase",
@@ -672,7 +746,8 @@
   "ex": "¡Hola! ¿Qué tal el fin de semana?",
   "topic": "smalltalk",
   "level": "b1",
-  "tr": "кэ таль эль фин дэ сэма́на?"
+  "tr": "кэ таль эль фин дэ сэма́на?",
+  "lit": "как + (артикль) выходные — qué tal = «как?» без глагола"
  },
  {
   "kind": "phrase",
@@ -681,7 +756,8 @@
   "ex": "¿Cuánto tiempo llevas aquí en Madrid?",
   "topic": "smalltalk",
   "level": "b1",
-  "tr": "кwа́нто тьэ́мпо йэ́бас аки́?"
+  "tr": "кwа́нто тьэ́мпо йэ́бас аки́?",
+  "lit": "сколько + времени + несёшь + здесь — llevar + время = «уже провёл»"
  },
  {
   "kind": "phrase",
@@ -690,7 +766,8 @@
   "ex": "¡Hola, Ana! ¡Cuánto tiempo sin verte!",
   "topic": "smalltalk",
   "level": "b1",
-  "tr": "кwа́нто тьэ́мпо син бэ́ртэ!"
+  "tr": "кwа́нто тьэ́мпо син бэ́ртэ!",
+  "lit": "сколько + времени + без + видеть-тебя — местоимение te крепится к инфинитиву"
  },
  {
   "kind": "phrase",
@@ -699,7 +776,8 @@
   "ex": "Oye, ¿qué planes tienes para hoy?",
   "topic": "smalltalk",
   "level": "b1",
-  "tr": "кэ пла́нэс тьэ́нэс па́ра ой?"
+  "tr": "кэ пла́нэс тьэ́нэс па́ра ой?",
+  "lit": "какие + планы + имеешь + на + сегодня — tener = иметь"
  },
  {
   "kind": "phrase",
@@ -708,7 +786,8 @@
   "ex": "Me encanta esta ciudad, hay mucha vida.",
   "topic": "smalltalk",
   "level": "b1",
-  "tr": "мэ энка́нта э́ста сьюда́д."
+  "tr": "мэ энка́нта э́ста сьюда́д.",
+  "lit": "мне + очаровывает + этот + город — encantar как gustar: подлежащее = город"
  },
  {
   "kind": "phrase",
@@ -717,7 +796,8 @@
   "ex": "Después del trabajo, ¿te apetece tomar algo?",
   "topic": "smalltalk",
   "level": "b1",
-  "tr": "тэ апэтэ́сэ тома́р а́льго?"
+  "tr": "тэ апэтэ́сэ тома́р а́льго?",
+  "lit": "тебе + хочется + взять + что-нибудь — apetecer как gustar; tomar = выпить/съесть"
  },
  {
   "kind": "phrase",
@@ -726,7 +806,8 @@
   "ex": "Por cierto, ¿sabes qué? Me caso.",
   "topic": "smalltalk",
   "level": "b1",
-  "tr": "пор сьэ́рто, са́бэс кэ?"
+  "tr": "пор сьэ́рто, са́бэс кэ?",
+  "lit": "по + точный → «кстати»; знаешь (sabes, ты-форма saber) + что — «кстати, знаешь что?»"
  },
  {
   "kind": "phrase",
@@ -735,7 +816,8 @@
   "ex": "Mañana trabajo el domingo. ¡Qué rollo!",
   "topic": "smalltalk",
   "level": "b1",
-  "tr": "кэ рро́йо!"
+  "tr": "кэ рро́йо!",
+  "lit": "какой + рулон/тягомотина (rollo) — восклицание ¡Qué + сущ.! — «какая скука!»"
  },
  {
   "kind": "phrase",
@@ -744,7 +826,8 @@
   "ex": "Esta semana estoy hasta arriba de trabajo.",
   "topic": "work",
   "level": "b1",
-  "tr": "эсто́й а́ста арри́ба дэ траба́хо."
+  "tr": "эсто́й а́ста арри́ба дэ траба́хо.",
+  "lit": "я нахожусь (estar) + до верху + работы — «по горло в работе»"
  },
  {
   "kind": "phrase",
@@ -753,7 +836,8 @@
   "ex": "Es tarde, ¿lo dejamos para mañana?",
   "topic": "work",
   "level": "b1",
-  "tr": "ло дэха́мос па́ра маньа́на?"
+  "tr": "ло дэха́мос па́ра маньа́на?",
+  "lit": "это + оставляем (мы) + на завтра; lo — местоимение «это» перед глаголом"
  },
  {
   "kind": "phrase",
@@ -762,7 +846,8 @@
   "ex": "Tengo que mirarlo, te lo confirmo luego.",
   "topic": "work",
   "level": "b1",
-  "tr": "тэ ло конфи́рмо лwэ́го."
+  "tr": "тэ ло конфи́рмо лwэ́го.",
+  "lit": "тебе + это + подтверждаю + потом; два местоимения перед глаголом: te + lo"
  },
  {
   "kind": "phrase",
@@ -771,7 +856,8 @@
   "ex": "Vale, ¿cuál es el plazo para el informe?",
   "topic": "work",
   "level": "b1",
-  "tr": "кwаль эс эль пла́со?"
+  "tr": "кwаль эс эль пла́со?",
+  "lit": "какой + есть (ser) + (артикль) срок — «какой срок?»"
  },
  {
   "kind": "phrase",
@@ -780,7 +866,8 @@
   "ex": "Estoy de vacaciones hasta el lunes, luego hablamos.",
   "topic": "work",
   "level": "b1",
-  "tr": "эсто́й дэ бакасьо́нэс а́ста эль лу́нэс."
+  "tr": "эсто́й дэ бакасьо́нэс а́ста эль лу́нэс.",
+  "lit": "я нахожусь (estar) + в отпуске + до + (артикль) понедельник"
  },
  {
   "kind": "phrase",
@@ -789,7 +876,8 @@
   "ex": "Tengo médico, hoy salgo antes.",
   "topic": "work",
   "level": "b1",
-  "tr": "ой са́льго а́нтэс."
+  "tr": "ой са́льго а́нтэс.",
+  "lit": "сегодня + выхожу (salir, я) + раньше; настоящее время для планов"
  },
  {
   "kind": "word",
@@ -798,7 +886,8 @@
   "ex": "Mi jefe está de viaje esta semana.",
   "topic": "work",
   "level": "b1",
-  "tr": "эль хэ́фэ"
+  "tr": "эль хэ́фэ",
+  "lit": "(артикль м.р.) + начальник — el для мужского рода"
  },
  {
   "kind": "word",
@@ -807,7 +896,8 @@
   "ex": "Tengo que terminar el informe hoy.",
   "topic": "work",
   "level": "b1",
-  "tr": "эль инфо́рмэ"
+  "tr": "эль инфо́рмэ",
+  "lit": "(артикль м.р.) + отчёт — «отчёт»"
  },
  {
   "kind": "word",
@@ -816,7 +906,8 @@
   "ex": "Trabajo en una empresa pequeña.",
   "topic": "work",
   "level": "b1",
-  "tr": "ла эмпрэ́са"
+  "tr": "ла эмпрэ́са",
+  "lit": "(артикль ж.р.) + компания — la для женского рода"
  },
  {
   "kind": "word",
@@ -825,7 +916,8 @@
   "ex": "Te llamo enseguida.",
   "topic": "words",
   "level": "b1",
-  "tr": "энсэги́да"
+  "tr": "энсэги́да",
+  "lit": "en + seguida (следом) — слитно: «сразу же»"
  },
  {
   "kind": "word",
@@ -834,7 +926,8 @@
   "ex": "De repente empezó a llover.",
   "topic": "words",
   "level": "b1",
-  "tr": "дэ ррэпэ́нтэ"
+  "tr": "дэ ррэпэ́нтэ",
+  "lit": "из + внезапного — устойчивое «вдруг»"
  },
  {
   "kind": "word",
@@ -843,7 +936,8 @@
   "ex": "Hay que aprovechar el buen tiempo.",
   "topic": "words",
   "level": "b1",
-  "tr": "апробэча́р"
+  "tr": "апробэча́р",
+  "lit": "воспользоваться (чем-то с пользой); правильный глагол на -ar"
  },
  {
   "kind": "word",
@@ -852,7 +946,8 @@
   "ex": "No me di cuenta de la hora.",
   "topic": "words",
   "level": "b1",
-  "tr": "да́рсэ кwэ́нта"
+  "tr": "да́рсэ кwэ́нта",
+  "lit": "дать себе + отчёт — возвратный: me doy cuenta = «я замечаю»"
  },
  {
   "kind": "word",
@@ -861,7 +956,8 @@
   "ex": "¿Quedamos a las ocho en la plaza?",
   "topic": "words",
   "level": "b1",
-  "tr": "кэда́р"
+  "tr": "кэда́р",
+  "lit": "остаться / договориться о встрече: ¿Quedamos? — «встретимся?»"
  },
  {
   "kind": "word",
@@ -870,7 +966,8 @@
   "ex": "A lo mejor voy al cine luego.",
   "topic": "words",
   "level": "b1",
-  "tr": "а ло мэхо́р"
+  "tr": "а ло мэхо́р",
+  "lit": "к + тому + лучшему — устойчивое «может быть»"
  },
  {
   "kind": "word",
@@ -879,7 +976,8 @@
   "ex": "Es caro; sin embargo, merece la pena.",
   "topic": "words",
   "level": "b1",
-  "tr": "син эмба́рго"
+  "tr": "син эмба́рго",
+  "lit": "без + помехи — устойчивое «однако»"
  },
  {
   "kind": "word",
@@ -888,7 +986,8 @@
   "ex": "El ayuntamiento está en la plaza mayor.",
   "topic": "words",
   "level": "b1",
-  "tr": "эль айунтамьэ́нто"
+  "tr": "эль айунтамьэ́нто",
+  "lit": "(артикль м.р.) + мэрия/муниципалитет"
  },
  {
   "kind": "word",
@@ -897,7 +996,8 @@
   "ex": "Echo de menos a mi familia.",
   "topic": "words",
   "level": "b1",
-  "tr": "эча́р дэ мэ́нос"
+  "tr": "эча́р дэ мэ́нос",
+  "lit": "бросить + в + недостаток — идиома «скучать»: te echo de menos = скучаю по тебе"
  },
  {
   "kind": "phrase",
@@ -906,7 +1006,8 @@
   "ex": "Perdona, ¿me cobras, por favor? Tengo prisa.",
   "topic": "cafe",
   "level": "b2",
-  "tr": "мэ ко́брас, пор фабо́р?"
+  "tr": "мэ ко́брас, пор фабо́р?",
+  "lit": "мне + берёшь деньги (cobrar, ты) + пожалуйста — «рассчитай меня»"
  },
  {
   "kind": "phrase",
@@ -915,7 +1016,8 @@
   "ex": "Todo pinta bien, ¿qué me recomiendas de postre?",
   "topic": "cafe",
   "level": "b2",
-  "tr": "кэ мэ ррэкомьэ́ндас дэ по́стрэ?"
+  "tr": "кэ мэ ррэкомьэ́ндас дэ по́стрэ?",
+  "lit": "что + мне + рекомендуешь (ты) + из десерта — me перед глаголом"
  },
  {
   "kind": "phrase",
@@ -924,7 +1026,8 @@
   "ex": "Para mí, un cortado, por favor.",
   "topic": "cafe",
   "level": "b2",
-  "tr": "ун корта́до, пор фабо́р."
+  "tr": "ун корта́до, пор фабо́р.",
+  "lit": "один + кортадо (кофе с каплей молока) + пожалуйста"
  },
  {
   "kind": "phrase",
@@ -933,7 +1036,8 @@
   "ex": "Hace buen día, ¿os queda alguna mesa fuera?",
   "topic": "cafe",
   "level": "b2",
-  "tr": "ос кэ́да альгу́на мэ́са фwэ́ра?"
+  "tr": "ос кэ́да альгу́на мэ́са фwэ́ра?",
+  "lit": "вам (os, вы) + остаётся + какой-нибудь стол + снаружи; quedar = «оставаться»"
  },
  {
   "kind": "phrase",
@@ -942,7 +1046,8 @@
   "ex": "Guarda la cartera, hoy invito yo.",
   "topic": "cafe",
   "level": "b2",
-  "tr": "имби́то йо."
+  "tr": "имби́то йо.",
+  "lit": "приглашаю + я — подлежащее после глагола для акцента: «угощаю я»"
  },
  {
   "kind": "phrase",
@@ -951,7 +1056,8 @@
   "ex": "¿Pagamos a medias o cada uno lo suyo?",
   "topic": "cafe",
   "level": "b2",
-  "tr": "пага́мос а мэ́дьяс?"
+  "tr": "пага́мос а мэ́дьяс?",
+  "lit": "платим (мы) + пополам — a medias = «на половины»"
  },
  {
   "kind": "phrase",
@@ -960,7 +1066,8 @@
   "ex": "El guiso está un poco soso, ¿hay sal?",
   "topic": "cafe",
   "level": "b2",
-  "tr": "эста́ ун по́ко со́со."
+  "tr": "эста́ ун по́ко со́со.",
+  "lit": "есть/находится (estar) + немного + пресный — estar для вкуса сейчас"
  },
  {
   "kind": "phrase",
@@ -969,7 +1076,8 @@
   "ex": "Una caña y ¿me pone la tapa, por favor?",
   "topic": "cafe",
   "level": "b2",
-  "tr": "мэ по́нэ ла та́па, пор фабо́р?"
+  "tr": "мэ по́нэ ла та́па, пор фабо́р?",
+  "lit": "мне + поставите (вежл. Вы) + (артикль) тапа + пожалуйста"
  },
  {
   "kind": "phrase",
@@ -978,7 +1086,8 @@
   "ex": "Perdone, ¿dónde se coge el metro?",
   "topic": "travel",
   "level": "b2",
-  "tr": "до́ндэ сэ ко́хэ эль мэ́тро?"
+  "tr": "до́ндэ сэ ко́хэ эль мэ́тро?",
+  "lit": "где + садятся (безличное se) + (артикль) метро — se = «люди/вообще»"
  },
  {
   "kind": "phrase",
@@ -987,7 +1096,8 @@
   "ex": "Quisiera cambiar el billete para el jueves.",
   "topic": "travel",
   "level": "b2",
-  "tr": "киcьэ́ра камбья́р эль бийэ́тэ."
+  "tr": "киcьэ́ра камбья́р эль бийэ́тэ.",
+  "lit": "хотел бы (вежл. форма querer) + поменять + (артикль) билет"
  },
  {
   "kind": "phrase",
@@ -996,7 +1106,8 @@
   "ex": "¿Cuánto se tarda en llegar a la playa?",
   "topic": "travel",
   "level": "b2",
-  "tr": "кwа́нто сэ та́рда эн йэга́р?"
+  "tr": "кwа́нто сэ та́рда эн йэга́р?",
+  "lit": "сколько + тратится (безличное se) + на + прибыть — «сколько ехать?»"
  },
  {
   "kind": "phrase",
@@ -1005,7 +1116,8 @@
   "ex": "¿El museo? ¿Se puede ir andando desde aquí?",
   "topic": "travel",
   "level": "b2",
-  "tr": "сэ пwэ́дэ ир анда́ндо?"
+  "tr": "сэ пwэ́дэ ир анда́ндо?",
+  "lit": "можно (se puede) + идти + пешком (andando — деепричастие «шагая»)"
  },
  {
   "kind": "phrase",
@@ -1014,7 +1126,8 @@
   "ex": "Han cancelado mi vuelo, ¿qué opciones tengo?",
   "topic": "travel",
   "level": "b2",
-  "tr": "ан кансэла́до ми бwэ́ло."
+  "tr": "ан кансэла́до ми бwэ́ло.",
+  "lit": "отменили (haber + причастие, прошедшее) + мой + рейс"
  },
  {
   "kind": "phrase",
@@ -1023,7 +1136,8 @@
   "ex": "Perdona, ¿me puedes hacer una foto aquí?",
   "topic": "travel",
   "level": "b2",
-  "tr": "мэ пwэ́дэс асэ́р у́на фо́то?"
+  "tr": "мэ пwэ́дэс асэ́р у́на фо́то?",
+  "lit": "мне + можешь + сделать + одно фото — me перед глаголом"
  },
  {
   "kind": "phrase",
@@ -1032,7 +1146,8 @@
   "ex": "Llego pronto, ¿puedo dejar aquí la maleta?",
   "topic": "travel",
   "level": "b2",
-  "tr": "пwэ́до дэха́р аки́ ла малэ́та?"
+  "tr": "пwэ́до дэха́р аки́ ла малэ́та?",
+  "lit": "могу + оставить + здесь + (артикль) чемодан"
  },
  {
   "kind": "phrase",
@@ -1041,7 +1156,8 @@
   "ex": "Solo tengo un día, ¿qué merece la pena ver?",
   "topic": "travel",
   "level": "b2",
-  "tr": "кэ мэрэ́сэ ла пэ́на бэр?"
+  "tr": "кэ мэрэ́сэ ла пэ́на бэр?",
+  "lit": "что + заслуживает + (артикль) труд + видеть — merecer la pena = «стоит»"
  },
  {
   "kind": "phrase",
@@ -1050,7 +1166,8 @@
   "ex": "No te llamé porque me he quedado sin batería.",
   "topic": "everyday",
   "level": "b2",
-  "tr": "мэ э кэда́до син батэри́а."
+  "tr": "мэ э кэда́до син батэри́а.",
+  "lit": "я остался (возвр. quedarse, прошедшее) + без + батареи"
  },
  {
   "kind": "phrase",
@@ -1059,7 +1176,8 @@
   "ex": "Ahora no me viene bien, ¿te llamo luego?",
   "topic": "everyday",
   "level": "b2",
-  "tr": "ао́ра но мэ бьэ́нэ бьэн."
+  "tr": "ао́ра но мэ бьэ́нэ бьэн.",
+  "lit": "сейчас + не + мне + приходится хорошо — venir bien = «удобно»"
  },
  {
   "kind": "phrase",
@@ -1068,7 +1186,8 @@
   "ex": "—Qué frío hace. —Ya te digo.",
   "topic": "everyday",
   "level": "b2",
-  "tr": "йа тэ ди́го."
+  "tr": "йа тэ ди́го.",
+  "lit": "уже + тебе + говорю — разговорное «ещё бы, точно»"
  },
  {
   "kind": "phrase",
@@ -1077,7 +1196,8 @@
   "ex": "¿El sábado? Me viene fatal, lo siento.",
   "topic": "everyday",
   "level": "b2",
-  "tr": "мэ бьэ́нэ фата́ль."
+  "tr": "мэ бьэ́нэ фата́ль.",
+  "lit": "мне + приходится (venir) + ужасно — «совсем неудобно»"
  },
  {
   "kind": "phrase",
@@ -1086,7 +1206,8 @@
   "ex": "No te preocupes, ya lo arreglo yo.",
   "topic": "everyday",
   "level": "b2",
-  "tr": "но те преоку́пес."
+  "tr": "но те преоку́пес.",
+  "lit": "не + тебе/себя + беспокойся — «не переживай»; отрицательный императив: no + субъюнктив"
  },
  {
   "kind": "phrase",
@@ -1095,7 +1216,8 @@
   "ex": "Vas muy cargado, ¿te echo una mano?",
   "topic": "everyday",
   "level": "b2",
-  "tr": "те э́чо у́на ма́но?"
+  "tr": "те э́чо у́на ма́но?",
+  "lit": "тебе + бросаю + одну + руку — «помочь тебе?»; идиома echar una mano = помочь"
  },
  {
   "kind": "phrase",
@@ -1104,7 +1226,8 @@
   "ex": "Llevo todo el día de pie, estoy que no puedo más.",
   "topic": "everyday",
   "level": "b2",
-  "tr": "эсто́й ке но пуэ́до мас."
+  "tr": "эсто́й ке но пуэ́до мас.",
+  "lit": "я есть + что + не + могу + больше — «я больше не могу»; estar que… = быть в состоянии, когда…"
  },
  {
   "kind": "phrase",
@@ -1113,7 +1236,8 @@
   "ex": "Vale, lo que tú digas, vamos a tu bar.",
   "topic": "everyday",
   "level": "b2",
-  "tr": "ло ке ту ди́гас."
+  "tr": "ло ке ту ди́гас.",
+  "lit": "то + что + ты + скажешь — «как скажешь»; digas — субъюнктив от decir"
  },
  {
   "kind": "phrase",
@@ -1122,7 +1246,8 @@
   "ex": "¡Hola, Marta! ¿Qué tal te va en el nuevo piso?",
   "topic": "smalltalk",
   "level": "b2",
-  "tr": "ке таль те ва?"
+  "tr": "ке таль те ва?",
+  "lit": "как + тебе + идёт — «как у тебя дела?»; ir в значении «идти (о делах)»"
  },
  {
   "kind": "phrase",
@@ -1131,7 +1256,8 @@
   "ex": "Estás moreno, ¿qué has hecho este verano?",
   "topic": "smalltalk",
   "level": "b2",
-  "tr": "ке ас э́чо э́сте бера́но?"
+  "tr": "ке ас э́чо э́сте бера́но?",
+  "lit": "что + ты сделал + этим + летом — has hecho: перфект (haber + причастие)"
  },
  {
   "kind": "phrase",
@@ -1140,7 +1266,8 @@
   "ex": "¿Te casas? ¡No me digas!",
   "topic": "smalltalk",
   "level": "b2",
-  "tr": "но ме ди́гас!"
+  "tr": "но ме ди́гас!",
+  "lit": "не + мне + говори — «да ладно!»; отрицательный императив: no + субъюнктив"
  },
  {
   "kind": "phrase",
@@ -1149,7 +1276,8 @@
   "ex": "¿Conoces a Luis? Qué pequeño es el mundo.",
   "topic": "smalltalk",
   "level": "b2",
-  "tr": "ке пеке́ньо эс эль му́ндо."
+  "tr": "ке пеке́ньо эс эль му́ндо.",
+  "lit": "какой + маленький + есть + (артикль) мир — «как тесен мир»; qué + прил. = восклицание"
  },
  {
   "kind": "phrase",
@@ -1158,7 +1286,8 @@
   "ex": "Si ves a tu hermana, dale recuerdos de mi parte.",
   "topic": "smalltalk",
   "level": "b2",
-  "tr": "да́ле рекуэ́рдос де ми па́рте."
+  "tr": "да́ле рекуэ́рдос де ми па́рте.",
+  "lit": "дай-ему + воспоминания + от + моей + части — «передай привет от меня»; da + le слитно"
  },
  {
   "kind": "phrase",
@@ -1167,7 +1296,8 @@
   "ex": "Me han dicho que tienes exámenes, ¿cómo lo llevas?",
   "topic": "smalltalk",
   "level": "b2",
-  "tr": "ко́мо ло йе́бас?"
+  "tr": "ко́мо ло йе́бас?",
+  "lit": "как + это + несёшь — «как справляешься?»; llevar algo = переносить, справляться"
  },
  {
   "kind": "phrase",
@@ -1176,7 +1306,8 @@
   "ex": "Tenemos que quedar un día con calma.",
   "topic": "smalltalk",
   "level": "b2",
-  "tr": "тене́мос ке кеда́р ун ди́а."
+  "tr": "тене́мос ке кеда́р ун ди́а.",
+  "lit": "мы имеем + что + встретиться + один + день — tener que + инфинитив = «надо»"
  },
  {
   "kind": "phrase",
@@ -1185,7 +1316,8 @@
   "ex": "Ya que vamos a trabajar juntos, ¿te puedo tutear?",
   "topic": "smalltalk",
   "level": "b2",
-  "tr": "те пуэ́до тутеа́р?"
+  "tr": "те пуэ́до тутеа́р?",
+  "lit": "тебя + могу + звать на «ты» — tutear = обращаться на tú"
  },
  {
   "kind": "phrase",
@@ -1194,7 +1326,8 @@
   "ex": "Es complicado, ¿podemos hablarlo en la reunión?",
   "topic": "work",
   "level": "b2",
-  "tr": "поде́мос абла́рло эн ла реуньо́н?"
+  "tr": "поде́мос абла́рло эн ла реуньо́н?",
+  "lit": "можем + обсудить-это + на + (артикль) встрече — местоимение lo крепится к инфинитиву"
  },
  {
   "kind": "phrase",
@@ -1203,7 +1336,8 @@
   "ex": "Escribo al cliente y te pongo en copia.",
   "topic": "work",
   "level": "b2",
-  "tr": "те по́нго эн ко́пья."
+  "tr": "те по́нго эн ко́пья.",
+  "lit": "тебя + ставлю + в + копию — «поставлю в копию»; настоящее время вместо будущего"
  },
  {
   "kind": "phrase",
@@ -1212,7 +1346,8 @@
   "ex": "Esta semana estoy de baja, vuelvo el lunes.",
   "topic": "work",
   "level": "b2",
-  "tr": "эсто́й де ба́ха."
+  "tr": "эсто́й де ба́ха.",
+  "lit": "я есть + на + больничном — estar de baja = быть на больничном"
  },
  {
   "kind": "phrase",
@@ -1221,7 +1356,8 @@
   "ex": "Antes de seguir, ¿cómo vamos de tiempo?",
   "topic": "work",
   "level": "b2",
-  "tr": "ко́мо ба́мос де тье́мпо?"
+  "tr": "ко́мо ба́мос де тье́мпо?",
+  "lit": "как + идём + по + времени — «как у нас со временем?»; ir de algo = обстоять с чем-то"
  },
  {
   "kind": "phrase",
@@ -1230,7 +1366,8 @@
   "ex": "Gracias por el comentario, lo tengo en cuenta.",
   "topic": "work",
   "level": "b2",
-  "tr": "ло те́нго эн куэ́нта."
+  "tr": "ло те́нго эн куэ́нта.",
+  "lit": "это + имею + в + счёт — «учту»; tener en cuenta = принимать во внимание"
  },
  {
   "kind": "phrase",
@@ -1239,7 +1376,8 @@
   "ex": "Vale, me pongo con ello ahora mismo.",
   "topic": "work",
   "level": "b2",
-  "tr": "ме по́нго кон э́йо."
+  "tr": "ме по́нго кон э́йо.",
+  "lit": "себя + ставлю + с + этим — «берусь за это»; ponerse con = браться за"
  },
  {
   "kind": "word",
@@ -1248,7 +1386,8 @@
   "ex": "Mañana tengo una entrevista de trabajo.",
   "topic": "work",
   "level": "b2",
-  "tr": "ла энтреби́ста"
+  "tr": "ла энтреби́ста",
+  "lit": "(артикль ж. р.) + собеседование — entre (между) + vista (взгляд)"
  },
  {
   "kind": "word",
@@ -1257,7 +1396,8 @@
   "ex": "El plazo de entrega es el viernes.",
   "topic": "work",
   "level": "b2",
-  "tr": "эль пла́со де энтре́га"
+  "tr": "эль пла́со де энтре́га",
+  "lit": "(артикль) срок + сдачи — plazo = срок, entrega = сдача, доставка"
  },
  {
   "kind": "word",
@@ -1266,7 +1406,8 @@
   "ex": "Te envío la factura esta tarde.",
   "topic": "work",
   "level": "b2",
-  "tr": "ла факту́ра"
+  "tr": "ла факту́ра",
+  "lit": "(артикль ж. р.) + счёт — от facturar = выставлять счёт"
  },
  {
   "kind": "word",
@@ -1275,7 +1416,8 @@
   "ex": "Estoy agobiado con tantas cosas.",
   "topic": "words",
   "level": "b2",
-  "tr": "агобья́до"
+  "tr": "агобья́до",
+  "lit": "задавленный — причастие от agobiar (угнетать), согласуется в роде: agobiada"
  },
  {
   "kind": "word",
@@ -1284,7 +1426,8 @@
   "ex": "La vivienda en Madrid está carísima.",
   "topic": "words",
   "level": "b2",
-  "tr": "ла бивье́нда"
+  "tr": "ла бивье́нда",
+  "lit": "(артикль ж. р.) + жильё — от vivir = жить"
  },
  {
   "kind": "word",
@@ -1293,7 +1436,8 @@
   "ex": "Hoy no me apetece salir.",
   "topic": "words",
   "level": "b2",
-  "tr": "апетесе́р"
+  "tr": "апетесе́р",
+  "lit": "хотеться — как gustar: me apetece = мне хочется (подлежащее — то, чего хочется)"
  },
  {
   "kind": "word",
@@ -1302,7 +1446,8 @@
   "ex": "Por lo visto, mañana va a llover.",
   "topic": "words",
   "level": "b2",
-  "tr": "пор ло би́сто"
+  "tr": "пор ло би́сто",
+  "lit": "по + тому + видному — «судя по всему»; visto — причастие от ver"
  },
  {
   "kind": "word",
@@ -1311,7 +1456,8 @@
   "ex": "Menudo madrugón me he pegado hoy.",
   "topic": "words",
   "level": "b2",
-  "tr": "эль мадруго́н"
+  "tr": "эль мадруго́н",
+  "lit": "(артикль) + ранний подъём — от madrugar (рано вставать), -ón усиливает"
  },
  {
   "kind": "word",
@@ -1320,7 +1466,8 @@
   "ex": "Tuvimos que hacer cola una hora.",
   "topic": "words",
   "level": "b2",
-  "tr": "асе́р ко́ла"
+  "tr": "асе́р ко́ла",
+  "lit": "делать + очередь — «стоять в очереди»; устойчивое сочетание"
  },
  {
   "kind": "word",
@@ -1329,7 +1476,8 @@
   "ex": "Me quedan un par de trámites en el ayuntamiento.",
   "topic": "words",
   "level": "b2",
-  "tr": "эль тра́мите"
+  "tr": "эль тра́мите",
+  "lit": "(артикль) + формальность — бюрократическая процедура, часто во мн. ч.: trámites"
  },
  {
   "kind": "word",
@@ -1338,7 +1486,8 @@
   "ex": "Estoy harto de este ruido.",
   "topic": "words",
   "level": "b2",
-  "tr": "эста́р а́рто"
+  "tr": "эста́р а́рто",
+  "lit": "быть + сытым — «сыт по горло»; harto de algo = надоело что-то"
  },
  {
   "kind": "word",
@@ -1347,7 +1496,8 @@
   "ex": "Este mes me han subido el alquiler.",
   "topic": "words",
   "level": "b2",
-  "tr": "эль алькиле́р"
+  "tr": "эль алькиле́р",
+  "lit": "(артикль) + аренда — от alquilar = арендовать"
  },
  {
   "kind": "word",
@@ -1356,7 +1506,8 @@
   "ex": "Dejamos las mochilas en la consigna de la estación.",
   "topic": "travel",
   "level": "b2",
-  "tr": "ла конси́гна"
+  "tr": "ла конси́гна",
+  "lit": "(артикль ж. р.) + камера хранения — также «лозунг», «указание»"
  },
  {
   "kind": "phrase",
@@ -1365,7 +1516,8 @@
   "ex": "Oye, ¿me pasas la sal, porfa?",
   "topic": "cafe",
   "level": "c1",
-  "tr": "ме па́сас ла саль?"
+  "tr": "ме па́сас ла саль?",
+  "lit": "мне + передаёшь + (артикль) соль — просьба через настоящее время вопросом"
  },
  {
   "kind": "phrase",
@@ -1374,7 +1526,8 @@
   "ex": "Cuando puedas, ¿nos traes la cuenta?",
   "topic": "cafe",
   "level": "c1",
-  "tr": "нос тра́эс ла куэ́нта?"
+  "tr": "нос тра́эс ла куэ́нта?",
+  "lit": "нам + приносишь + (артикль) счёт — вежливая просьба настоящим временем"
  },
  {
   "kind": "phrase",
@@ -1383,7 +1536,8 @@
   "ex": "Ponme una tapa de tortilla y una caña.",
   "topic": "cafe",
   "level": "c1",
-  "tr": "по́нме у́на та́па де торти́я."
+  "tr": "по́нме у́на та́па де торти́я.",
+  "lit": "поставь-мне + одну + закуску + из + тортильи — императив pon + me слитно"
  },
  {
   "kind": "phrase",
@@ -1392,7 +1546,8 @@
   "ex": "La paella está riquísima, de verdad.",
   "topic": "cafe",
   "level": "c1",
-  "tr": "эста́ рики́симо, де берда́."
+  "tr": "эста́ рики́симо, де берда́.",
+  "lit": "есть + очень вкусный + по + правде — rico + -ísimo = превосходная степень"
  },
  {
   "kind": "phrase",
@@ -1401,7 +1556,8 @@
   "ex": "Otra ronda: lo mismo de antes, por favor.",
   "topic": "cafe",
   "level": "c1",
-  "tr": "ло ми́смо де а́нтес, пор фабо́р."
+  "tr": "ло ми́смо де а́нтес, пор фабо́р.",
+  "lit": "то + самое + из + раньше + пожалуйста — «то же, что и в прошлый раз»"
  },
  {
   "kind": "phrase",
@@ -1410,7 +1566,8 @@
   "ex": "Voy al baño, ¿me guardas el sitio?",
   "topic": "everyday",
   "level": "c1",
-  "tr": "ме гуа́рдас эль си́тьо?"
+  "tr": "ме гуа́рдас эль си́тьо?",
+  "lit": "мне + хранишь + (артикль) место — «посторожишь место?»; guardar = хранить"
  },
  {
   "kind": "phrase",
@@ -1419,7 +1576,8 @@
   "ex": "Perdona, se me ha hecho tardísimo en el trabajo.",
   "topic": "everyday",
   "level": "c1",
-  "tr": "се ме а э́чо тарди́симо."
+  "tr": "се ме а э́чо тарди́симо.",
+  "lit": "себя + мне + сделалось + очень поздно — se me = «у меня само так вышло»"
  },
  {
   "kind": "phrase",
@@ -1428,7 +1586,8 @@
   "ex": "Entre el curro y los niños, no me da la vida.",
   "topic": "everyday",
   "level": "c1",
-  "tr": "но ме да ла би́да."
+  "tr": "но ме да ла би́да.",
+  "lit": "не + мне + даёт + (артикль) жизнь — «ничего не успеваю»; разговорная идиома"
  },
  {
   "kind": "phrase",
@@ -1437,7 +1596,8 @@
   "ex": "¿Peli o serie? Me da igual, elige tú.",
   "topic": "everyday",
   "level": "c1",
-  "tr": "ме да игуа́ль, эли́хе ту."
+  "tr": "ме да игуа́ль, эли́хе ту.",
+  "lit": "мне + даёт + одинаково, выбирай + ты — dar igual = быть всё равно; elige — императив"
  },
  {
   "kind": "phrase",
@@ -1446,7 +1606,8 @@
   "ex": "¿Dónde está la farmacia? Ni idea, la verdad.",
   "topic": "everyday",
   "level": "c1",
-  "tr": "ни иде́а, ла берда́."
+  "tr": "ни иде́а, ла берда́.",
+  "lit": "ни + идея, (артикль) правда — «понятия не имею, честно»"
  },
  {
   "kind": "phrase",
@@ -1455,7 +1616,8 @@
   "ex": "¿Tienes la entrevista mañana? Ya me contarás.",
   "topic": "everyday",
   "level": "c1",
-  "tr": "я ме контара́с."
+  "tr": "я ме контара́с.",
+  "lit": "уже + мне + расскажешь (будущее время) — «потом расскажешь»"
  },
  {
   "kind": "phrase",
@@ -1464,7 +1626,8 @@
   "ex": "¿Te han subido el alquiler otra vez? Vaya tela.",
   "topic": "everyday",
   "level": "c1",
-  "tr": "ба́я те́ла."
+  "tr": "ба́я те́ла.",
+  "lit": "иди(-ка) + ткань — идиома удивления «ну и ну»"
  },
  {
   "kind": "phrase",
@@ -1473,7 +1636,8 @@
   "ex": "Te llevo yo, me pilla de camino.",
   "topic": "everyday",
   "level": "c1",
-  "tr": "ме пи́я де ками́но."
+  "tr": "ме пи́я де ками́но.",
+  "lit": "меня + ловит + по пути — «мне по пути»; pillar разг. «ловить»"
  },
  {
   "kind": "phrase",
@@ -1482,7 +1646,8 @@
   "ex": "Después de la mudanza estoy hecho polvo.",
   "topic": "everyday",
   "level": "c1",
-  "tr": "эсто́й э́чо по́льбо."
+  "tr": "эсто́й э́чо по́льбо.",
+  "lit": "я есть (estar) + сделан + пыль — «я выжат»; hecho — причастие от hacer"
  },
  {
   "kind": "phrase",
@@ -1491,7 +1656,8 @@
   "ex": "¡Hola, Marta! ¿Qué es de tu vida?",
   "topic": "smalltalk",
   "level": "c1",
-  "tr": "ке эс де ту би́да?"
+  "tr": "ке эс де ту би́да?",
+  "lit": "что + есть + из + твоей жизни — «как ты, что нового?»"
  },
  {
   "kind": "phrase",
@@ -1500,7 +1666,8 @@
   "ex": "¿Llevas mucho viviendo en Madrid o acabas de llegar?",
   "topic": "smalltalk",
   "level": "c1",
-  "tr": "йе́бас му́чо бивье́ндо эн мадри́?"
+  "tr": "йе́бас му́чо бивье́ндо эн мадри́?",
+  "lit": "несёшь + много + живя + в Мадриде; llevar + время + -ando/-iendo = «уже давно делаешь»"
  },
  {
   "kind": "phrase",
@@ -1509,7 +1676,8 @@
   "ex": "¿Qué tal todo? Pues aquí, tirando.",
   "topic": "smalltalk",
   "level": "c1",
-  "tr": "пуэс аки́, тира́ндо."
+  "tr": "пуэс аки́, тира́ндо.",
+  "lit": "ну + здесь, + тянущий — «да так, потихоньку»; tirando — герундий от tirar"
  },
  {
   "kind": "phrase",
@@ -1518,7 +1686,8 @@
   "ex": "Me suena tu cara, ¿nos conocemos?",
   "topic": "smalltalk",
   "level": "c1",
-  "tr": "ме суэ́на ту ка́ра."
+  "tr": "ме суэ́на ту ка́ра.",
+  "lit": "мне + звучит + твоё лицо — «лицо знакомо»; sonar как gustar: мне + глагол"
  },
  {
   "kind": "phrase",
@@ -1527,7 +1696,8 @@
   "ex": "¿Se han casado en secreto? ¡Qué fuerte!",
   "topic": "smalltalk",
   "level": "c1",
-  "tr": "ке фуэ́рте!"
+  "tr": "ке фуэ́рте!",
+  "lit": "как + сильно — «обалдеть!»; qué + прилагательное = восклицание"
  },
  {
   "kind": "phrase",
@@ -1536,7 +1706,8 @@
   "ex": "Ese restaurante nuevo tiene buena pinta.",
   "topic": "smalltalk",
   "level": "c1",
-  "tr": "тье́не буэ́на пи́нта."
+  "tr": "тье́не буэ́на пи́нта.",
+  "lit": "имеет + хороший + вид — «выглядит неплохо»; pinta разг. «вид»"
  },
  {
   "kind": "phrase",
@@ -1545,7 +1716,8 @@
   "ex": "Me alegro de verte. A ver si nos vemos pronto.",
   "topic": "smalltalk",
   "level": "c1",
-  "tr": "а бер си нос бе́мос про́нто."
+  "tr": "а бер си нос бе́мос про́нто.",
+  "lit": "посмотрим + ли + нас + видим + скоро — «надеюсь, скоро увидимся»"
  },
  {
   "kind": "phrase",
@@ -1554,7 +1726,8 @@
   "ex": "¿Te importa si me siento aquí?",
   "topic": "smalltalk",
   "level": "c1",
-  "tr": "те импо́рта си ме сье́нто?"
+  "tr": "те импо́рта си ме сье́нто?",
+  "lit": "тебе + важно + если + я сяду (sentarse) — «не против, если сяду?»"
  },
  {
   "kind": "phrase",
@@ -1563,7 +1736,8 @@
   "ex": "Voy un poco liado esta semana, ¿lo vemos el lunes?",
   "topic": "work",
   "level": "c1",
-  "tr": "бой ун по́ко лья́до э́ста сема́на."
+  "tr": "бой ун по́ко лья́до э́ста сема́на.",
+  "lit": "иду + немного + запутанный + эта неделя — «я занят»; ir + прилагательное = состояние"
  },
  {
   "kind": "phrase",
@@ -1572,7 +1746,8 @@
   "ex": "He estado fuera, ¿me pones al día?",
   "topic": "work",
   "level": "c1",
-  "tr": "ме по́нес аль ди́а?"
+  "tr": "ме по́нес аль ди́а?",
+  "lit": "мне + ставишь + к (a+el) дню — «введёшь в курс дела?»"
  },
  {
   "kind": "phrase",
@@ -1581,7 +1756,8 @@
   "ex": "No estoy seguro, lo miro y te digo.",
   "topic": "work",
   "level": "c1",
-  "tr": "ло ми́ро и те ди́го."
+  "tr": "ло ми́ро и те ди́го.",
+  "lit": "это + смотрю + и + тебе + говорю — настоящее время вместо будущего"
  },
  {
   "kind": "phrase",
@@ -1590,7 +1766,8 @@
   "ex": "Vamos con retraso con el proyecto.",
   "topic": "work",
   "level": "c1",
-  "tr": "ба́мос кон ретра́со."
+  "tr": "ба́мос кон ретра́со.",
+  "lit": "идём + с + опозданием — «отстаём от графика»"
  },
  {
   "kind": "phrase",
@@ -1599,7 +1776,8 @@
   "ex": "¿Quién se encarga de esto del cliente?",
   "topic": "work",
   "level": "c1",
-  "tr": "кьен се энка́рга де э́сто?"
+  "tr": "кьен се энка́рга де э́сто?",
+  "lit": "кто + берёт на себя (encargarse de) + это — «кто отвечает?»"
  },
  {
   "kind": "phrase",
@@ -1608,7 +1786,8 @@
   "ex": "Perdone, ¿dónde está la parada más cercana?",
   "topic": "travel",
   "level": "c1",
-  "tr": "до́нде эста́ ла пара́да мас серка́на?"
+  "tr": "до́нде эста́ ла пара́да мас серка́на?",
+  "lit": "где + находится + (артикль) остановка + самая + близкая; más = превосходная степень"
  },
  {
   "kind": "phrase",
@@ -1617,7 +1796,8 @@
   "ex": "¿Hace falta reservar para visitar la Alhambra?",
   "topic": "travel",
   "level": "c1",
-  "tr": "а́се фа́льта ресерба́р?"
+  "tr": "а́се фа́льта ресерба́р?",
+  "lit": "делает + нужду + бронировать — «нужно бронировать?»; hace falta + инфинитив"
  },
  {
   "kind": "phrase",
@@ -1626,7 +1806,8 @@
   "ex": "¿Está incluido el desayuno en el precio?",
   "topic": "travel",
   "level": "c1",
-  "tr": "эста́ инклуи́до эль десаю́но?"
+  "tr": "эста́ инклуи́до эль десаю́но?",
+  "lit": "находится + включён + (артикль) завтрак — «завтрак включён?»; estar + причастие"
  },
  {
   "kind": "word",
@@ -1635,7 +1816,8 @@
   "ex": "Llego tarde, hay un atasco enorme.",
   "topic": "words",
   "level": "c1",
-  "tr": "эль ата́ско"
+  "tr": "эль ата́ско",
+  "lit": "(артикль м. р.) + пробка — от atascar «застревать»"
  },
  {
   "kind": "word",
@@ -1644,7 +1826,8 @@
   "ex": "Mañana tengo mucho curro.",
   "topic": "words",
   "level": "c1",
-  "tr": "эль ку́рро"
+  "tr": "эль ку́рро",
+  "lit": "(артикль м. р.) + работа — разговорное слово, от currar «вкалывать»"
  },
  {
   "kind": "word",
@@ -1653,7 +1836,8 @@
   "ex": "No me gusta nada madrugar.",
   "topic": "words",
   "level": "c1",
-  "tr": "мадруга́р"
+  "tr": "мадруга́р",
+  "lit": "рано вставать — глагол от madrugada «раннее утро»"
  },
  {
   "kind": "word",
@@ -1662,7 +1846,8 @@
   "ex": "Nos hemos pasado del presupuesto.",
   "topic": "words",
   "level": "c1",
-  "tr": "эль пресупуэ́сто"
+  "tr": "эль пресупуэ́сто",
+  "lit": "(артикль м. р.) + бюджет — буквально «предположенное» (pre + supuesto)"
  },
  {
   "kind": "word",
@@ -1671,7 +1856,8 @@
   "ex": "La mudanza es el sábado.",
   "topic": "words",
   "level": "c1",
-  "tr": "ла муда́нса"
+  "tr": "ла муда́нса",
+  "lit": "(артикль ж. р.) + переезд — от mudarse «переезжать»"
  },
  {
   "kind": "word",
@@ -1680,7 +1866,8 @@
   "ex": "No tardes, que empieza la peli.",
   "topic": "words",
   "level": "c1",
-  "tr": "тарда́р"
+  "tr": "тарда́р",
+  "lit": "занимать время — tardar + en + инфинитив: «долго делать»"
  },
  {
   "kind": "word",
@@ -1689,7 +1876,8 @@
   "ex": "Este bar tiene muy buen ambiente.",
   "topic": "words",
   "level": "c1",
-  "tr": "эль амбье́нте"
+  "tr": "эль амбье́нте",
+  "lit": "(артикль м. р.) + атмосфера, обстановка"
  },
  {
   "kind": "word",
@@ -1698,7 +1886,8 @@
   "ex": "Todavía no me he acostumbrado al horario español.",
   "topic": "words",
   "level": "c1",
-  "tr": "акостумбра́рсе"
+  "tr": "акостумбра́рсе",
+  "lit": "привыкать — возвратный глагол: me acostumbro a… «привыкаю к…»"
  },
  {
   "kind": "word",
@@ -1707,7 +1896,8 @@
   "ex": "La sobremesa duró dos horas.",
   "topic": "words",
   "level": "c1",
-  "tr": "ла собреме́са"
+  "tr": "ла собреме́са",
+  "lit": "(артикль ж. р.) + над + стол (sobre + mesa) — беседа после еды"
  },
  {
   "kind": "word",
@@ -1716,7 +1906,8 @@
   "ex": "No pillo el chiste.",
   "topic": "words",
   "level": "c1",
-  "tr": "пийя́р"
+  "tr": "пийя́р",
+  "lit": "ловить, понимать (разг.) — ¿lo pillas? «понял?»"
  },
  {
   "kind": "word",
@@ -1725,7 +1916,8 @@
   "ex": "Tengo que hacer unos recados antes de comer.",
   "topic": "words",
   "level": "c1",
-  "tr": "эль река́до"
+  "tr": "эль река́до",
+  "lit": "(артикль м. р.) + поручение — hacer recados «делать дела»"
  },
  {
   "kind": "word",
@@ -1734,7 +1926,8 @@
   "ex": "Hace una tarde muy agradable.",
   "topic": "words",
   "level": "c1",
-  "tr": "аграда́бле"
+  "tr": "аграда́бле",
+  "lit": "приятный — от agradar «нравиться» + -able"
  },
  {
   "kind": "word",
@@ -1743,6 +1936,7 @@
   "ex": "De hecho, ya lo he terminado.",
   "topic": "words",
   "level": "c1",
-  "tr": "де э́чо"
+  "tr": "де э́чо",
+  "lit": "из + сделанного (факта) — «на самом деле»"
  }
 ]

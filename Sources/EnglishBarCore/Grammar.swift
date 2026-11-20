@@ -16,11 +16,14 @@ public struct Drill: Codable, Identifiable, Hashable, Sendable {
     public var answer: String
     public var explain: String
     public var full: String
+    // Перевод полного предложения и разбор, как оно построено
+    public var ru: String?
+    public var how: String?
 }
 
 public enum Grammar {
     struct RawRule: Decodable { let key: String; let title: String; let summary: String; let examples: [String]? }
-    struct RawDrill: Decodable { let rule: String; let prompt: String; let options: [String]; let answer: String; let explain: String?; let full: String? }
+    struct RawDrill: Decodable { let rule: String; let prompt: String; let options: [String]; let answer: String; let explain: String?; let full: String?; let ru: String?; let how: String? }
 
     // Стабильный хеш (FNV-1a) — одинаковый на маке и iPhone
     static func stableHash(_ s: String) -> String {
@@ -34,7 +37,7 @@ public enum Grammar {
     static let format = """
     Reply ONLY with JSON:
     {"rules":[{"key":"short-id","title":"rule name","summary":"2-3 sentences in Russian: when and how to use","examples":["English example"]}],
-     "drills":[{"rule":"short-id","prompt":"exercise text (use ___ for a gap; Russian instruction if needed)","options":["3-4 options, one correct"],"answer":"exact correct option","explain":"one short sentence in Russian why","full":"the full correct English sentence"}]}
+     "drills":[{"rule":"short-id","prompt":"exercise text (use ___ for a gap; Russian instruction if needed)","options":["3-4 options, one correct"],"answer":"exact correct option","explain":"one short sentence in Russian why","full":"the full correct English sentence","ru":"natural Russian translation of the full sentence","how":"short Russian breakdown of how the sentence is built, e.g. I + have + already + sent (V3 от send) — «я уже отправил»"}]}
     Mix exercise types: fill the gap with the right form, choose the correct sentence, find the mistake, choose the right translation of a Russian sentence.
     Use natural everyday and work-call contexts. Options must be plausible mistakes a Russian speaker makes.
     """
@@ -73,7 +76,7 @@ public enum Grammar {
                   r.options.count >= 2, r.options.contains(r.answer) else { return nil }
             let id = "d:" + stableHash(r.rule + "|" + r.prompt)
             return Drill(id: id, ruleId: ruleId(r.rule), prompt: r.prompt, options: r.options, answer: r.answer,
-                         explain: r.explain ?? "", full: r.full ?? r.answer)
+                         explain: r.explain ?? "", full: r.full ?? r.answer, ru: r.ru, how: r.how)
         }
         return (rules, drills)
     }

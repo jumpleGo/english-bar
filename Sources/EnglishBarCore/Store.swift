@@ -151,8 +151,14 @@ public final class Store: @unchecked Sendable {
         for r in newRules {
             if let i = rules.firstIndex(where: { $0.id == r.id }) { rules[i] = r } else { rules.append(r) }
         }
-        let known = Set(drills.map(\.id))
-        drills += newDrills.filter { !known.contains($0.id) }
+        for d in newDrills {
+            if let i = drills.firstIndex(where: { $0.id == d.id }) {
+                // Дополняем перевод и разбор, если у нас их ещё нет
+                if drills[i].ru == nil, d.ru != nil { drills[i].ru = d.ru; drills[i].how = d.how }
+            } else {
+                drills.append(d)
+            }
+        }
     }
 
     public func removeRule(_ id: String) {
@@ -177,6 +183,9 @@ public final class Store: @unchecked Sendable {
         guard let remote = try? JSONDecoder().decode(Snapshot.self, from: data) else { return }
         let known = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         for it in remote.items where known[it.id] == nil { items.append(it) }
+        for it in remote.items where it.lit != nil {
+            if let i = items.firstIndex(where: { $0.id == it.id }), items[i].lit == nil { items[i].lit = it.lit }
+        }
         for (id, rm) in remote.memory {
             if let lm = memory[id] {
                 if rm.seen > lm.seen || (rm.seen == lm.seen && rm.due > lm.due) { memory[id] = rm }

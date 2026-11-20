@@ -26,9 +26,11 @@ public struct Item: Codable, Identifiable, Hashable, Sendable {
     public var level: Level
     // Транскрипция (пиньинь для китайского), если есть
     public var tr: String?
+    // Как построена фраза: дословный разбор по-русски
+    public var lit: String?
 
-    public init(id: String, kind: ItemKind, en: String, ru: String, example: String, topic: String, level: Level, tr: String? = nil) {
+    public init(id: String, kind: ItemKind, en: String, ru: String, example: String, topic: String, level: Level, tr: String? = nil, lit: String? = nil) {
         self.id = id; self.kind = kind; self.en = en; self.ru = ru
-        self.example = example; self.topic = topic; self.level = level; self.tr = tr
+        self.example = example; self.topic = topic; self.level = level; self.tr = tr; self.lit = lit
     }
 }

@@ -36,6 +36,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSLocalNetworkUsageDescription: Чтобы синхронизировать слова и прогресс с маком по Wi‑Fi.
         UIAppFonts: [Manrope-ExtraBold.ttf, Manrope-Medium.ttf, BIPs.ttf]
+        NSSupportsLiveActivities: true
         NSBonjourServices: [_englishbar._tcp]
     settings:
       base:
