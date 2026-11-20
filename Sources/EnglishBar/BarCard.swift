@@ -23,7 +23,7 @@ final class BarCardView: NSView {
     static var plateHeight: CGFloat { min(30, max(17, barHeight - 5)) }
     static var fontSize: CGFloat { (plateHeight * 0.74).rounded() }
     static var enFont: NSFont { NSFont(name: "Manrope-ExtraBold", size: fontSize) ?? NSFont.systemFont(ofSize: fontSize, weight: .heavy) }
-    static var ruFont: NSFont { NSFont(name: "Manrope-Medium", size: fontSize) ?? NSFont.systemFont(ofSize: fontSize, weight: .medium) }
+    static var ruFont: NSFont { NSFont(name: "Manrope-ExtraBold", size: fontSize) ?? NSFont.systemFont(ofSize: fontSize, weight: .heavy) }
     static let cream = NSColor(srgbRed: 0.992, green: 0.988, blue: 0.933, alpha: 1)
     static let navy = NSColor(srgbRed: 0.063, green: 0.149, blue: 0.278, alpha: 1)
     static let enSeconds: TimeInterval = 7
@@ -101,7 +101,7 @@ final class BarCardView: NSView {
     }
 
     private func textColor() -> NSColor {
-        let a: CGFloat = dimmed ? 0.55 : (showingRu ? 0.85 : 1)
+        let a: CGFloat = dimmed ? 0.55 : 1
         return BarCardView.navy.withAlphaComponent(a)
     }
 
