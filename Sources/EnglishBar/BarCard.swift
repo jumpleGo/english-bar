@@ -4,7 +4,7 @@ import QuartzCore
 // Карточка в статус-баре: английская сторона, переворот, перевод, обратно
 final class BarCardView: NSView {
     private let card = CALayer()
-    private let bg = CALayer()
+    private let bg = CAGradientLayer()
     private let text = CATextLayer()
     private var en = ""
     private var ru = ""
@@ -17,7 +17,7 @@ final class BarCardView: NSView {
     static let height: CGFloat = 22
     static let pad: CGFloat = 9
     static let enFont = NSFont.systemFont(ofSize: 12.5, weight: .semibold)
-    static let ruFont = NSFont.systemFont(ofSize: 12.5, weight: .regular)
+    static let ruFont = NSFont.systemFont(ofSize: 12.5, weight: .medium)
     static let enSeconds: TimeInterval = 7
     static let ruSeconds: TimeInterval = 3.5
 
@@ -30,6 +30,21 @@ final class BarCardView: NSView {
         layer?.sublayerTransform = persp
         bg.cornerRadius = 5
         bg.cornerCurve = .continuous
+        // Мягкий розовый градиент: светлый розовый → розово-малиновый
+        bg.colors = [
+            NSColor(srgbRed: 1.00, green: 0.62, blue: 0.74, alpha: 1).cgColor,
+            NSColor(srgbRed: 0.98, green: 0.45, blue: 0.64, alpha: 1).cgColor,
+            NSColor(srgbRed: 0.93, green: 0.42, blue: 0.75, alpha: 1).cgColor,
+        ]
+        bg.locations = [0, 0.55, 1]
+        bg.startPoint = CGPoint(x: 0, y: 0.5)
+        bg.endPoint = CGPoint(x: 1, y: 0.5)
+        bg.borderWidth = 0.5
+        bg.borderColor = NSColor.white.withAlphaComponent(0.35).cgColor
+        text.shadowColor = NSColor(srgbRed: 0.55, green: 0.1, blue: 0.3, alpha: 1).cgColor
+        text.shadowOpacity = 0.35
+        text.shadowRadius = 1
+        text.shadowOffset = CGSize(width: 0, height: -0.5)
         text.alignmentMode = .center
         text.truncationMode = .end
         text.contentsScale = NSScreen.main?.backingScaleFactor ?? 2
@@ -83,14 +98,14 @@ final class BarCardView: NSView {
     }
 
     private func textColor() -> NSColor {
-        let a: CGFloat = dimmed ? 0.5 : (showingRu ? 0.88 : 1)
+        let a: CGFloat = dimmed ? 0.7 : (showingRu ? 0.94 : 1)
         return NSColor.white.withAlphaComponent(a)
     }
 
     private func applyStyle() {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        bg.backgroundColor = NSColor.black.withAlphaComponent(dimmed ? 0.16 : 0.3).cgColor
+        bg.opacity = dimmed ? 0.45 : 1
         CATransaction.commit()
         setText()
     }
