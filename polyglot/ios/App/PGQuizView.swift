@@ -89,7 +89,25 @@ struct PGQuizView: View {
                 }
             }
         }
+        if picked == nil {
+            HStack(spacing: 12) {
+                Button("Не знаю") { choose("—", q) }.buttonStyle(GelButtonStyle())
+                if level != nil {
+                    // Новичку незачем угадывать: сразу начальный уровень
+                    Button("Начинаю с нуля") { startFromZero() }.buttonStyle(GelButtonStyle())
+                }
+            }
+        }
         if picked != nil { feedback(q) }
+    }
+
+    private func startFromZero() {
+        level = nil
+        result = .a2
+        state.store.profile.level = .a2
+        state.save()
+        finished = true
+        current = nil
     }
 
     private func buildBody(_ q: Question) -> some View {
@@ -114,7 +132,7 @@ struct PGQuizView: View {
 
     private func feedback(_ q: Question) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(picked == q.answer ? "Верно" : "Правильно: \(q.answer)").font(Gel.manrope(17))
+            Text(picked == q.answer ? "Верно" : (picked == "—" ? "Ответ: \(q.answer)" : "Правильно: \(q.answer)")).font(Gel.manrope(17))
                 .foregroundStyle(picked == q.answer ? Gel.green : Gel.navy)
             Text(q.item.en).font(Gel.manrope(16))
             if let tr = q.item.tr { Text(tr).font(Gel.manrope(14, heavy: false)).foregroundStyle(Gel.blue) }

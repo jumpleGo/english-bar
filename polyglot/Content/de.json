@@ -398,5 +398,1133 @@
   "ex": "Ich bin heute sehr müde.",
   "topic": "words",
   "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Wie war dein Tag?",
+  "ru": "Как прошёл твой день?",
+  "ex": "Na, wie war dein Tag heute?",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Was ist los?",
+  "ru": "Что случилось?",
+  "ex": "Du siehst traurig aus. Was ist los?",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das freut mich für dich!",
+  "ru": "Я за тебя рад!",
+  "ex": "Du hast den Job? Das freut mich für dich!",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Na, alles klar?",
+  "ru": "Ну как, всё нормально?",
+  "ex": "Hey Tom, na, alles klar?",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Lange nicht gesehen!",
+  "ru": "Сто лет не виделись!",
+  "ex": "Anna! Lange nicht gesehen! Wie geht's?",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Was machst du beruflich?",
+  "ru": "Кем ты работаешь?",
+  "ex": "Und was machst du beruflich?",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Da hast du recht.",
+  "ru": "Тут ты прав.",
+  "ex": "Da hast du recht, das war zu teuer.",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich bin gleich so weit.",
+  "ru": "Я почти готов.",
+  "ex": "Warte kurz, ich bin gleich so weit.",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Mach dir keine Sorgen.",
+  "ru": "Не переживай.",
+  "ex": "Mach dir keine Sorgen, das klappt schon.",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das ist doch nicht so schlimm.",
+  "ru": "Да это не так страшно.",
+  "ex": "Du hast den Bus verpasst? Das ist doch nicht so schlimm.",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich muss los.",
+  "ru": "Мне пора.",
+  "ex": "Oh, schon sechs! Ich muss los.",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Kannst du mir helfen?",
+  "ru": "Можешь мне помочь?",
+  "ex": "Kannst du mir kurz mit dem Koffer helfen?",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich habe es vergessen.",
+  "ru": "Я забыл.",
+  "ex": "Tut mir leid, ich habe es total vergessen.",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Es kommt darauf an.",
+  "ru": "Смотря как / зависит от обстоятельств.",
+  "ex": "Kommst du mit? – Es kommt darauf an.",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Lass uns mal sehen.",
+  "ru": "Давай посмотрим.",
+  "ex": "Lass uns mal sehen, was wir noch im Kühlschrank haben.",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich melde mich später.",
+  "ru": "Я позже напишу / позвоню.",
+  "ex": "Ich bin noch unterwegs, ich melde mich später.",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich nehme das Tagesgericht.",
+  "ru": "Я возьму блюдо дня.",
+  "ex": "Für mich bitte das Tagesgericht.",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Könnten wir bitte bestellen?",
+  "ru": "Можно нам сделать заказ?",
+  "ex": "Entschuldigung, könnten wir bitte bestellen?",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Noch etwas zu trinken?",
+  "ru": "Ещё что-нибудь выпить?",
+  "ex": "Darf es noch etwas zu trinken sein?",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das schmeckt echt lecker!",
+  "ru": "Очень вкусно!",
+  "ex": "Die Suppe schmeckt echt lecker!",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ohne Zucker, bitte.",
+  "ru": "Без сахара, пожалуйста.",
+  "ex": "Einen Tee ohne Zucker, bitte.",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Haben Sie einen Tisch für zwei?",
+  "ru": "У вас есть столик на двоих?",
+  "ex": "Guten Abend, haben Sie einen Tisch für zwei?",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Der Zug hat Verspätung.",
+  "ru": "Поезд опаздывает.",
+  "ex": "Der Zug hat leider zwanzig Minuten Verspätung.",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Wo muss ich umsteigen?",
+  "ru": "Где мне пересаживаться?",
+  "ex": "Entschuldigung, wo muss ich nach München umsteigen?",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ist das Frühstück inklusive?",
+  "ru": "Завтрак включён?",
+  "ex": "Ist das Frühstück im Preis inklusive?",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Wie komme ich zum Flughafen?",
+  "ru": "Как мне добраться до аэропорта?",
+  "ex": "Wie komme ich am schnellsten zum Flughafen?",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich möchte auschecken.",
+  "ru": "Я хочу выехать из номера.",
+  "ex": "Guten Morgen, ich möchte auschecken.",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich schicke dir die Unterlagen.",
+  "ru": "Я пришлю тебе документы.",
+  "ex": "Ich schicke dir die Unterlagen per Mail.",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich bin gerade im Homeoffice.",
+  "ru": "Я сейчас работаю из дома.",
+  "ex": "Heute bin ich im Homeoffice, ruf mich einfach an.",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Können wir das verschieben?",
+  "ru": "Можем это перенести?",
+  "ex": "Können wir das Gespräch auf morgen verschieben?",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich kümmere mich darum.",
+  "ru": "Я этим займусь.",
+  "ex": "Keine Sorge, ich kümmere mich darum.",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Bis wann brauchst du das?",
+  "ru": "К какому сроку тебе это нужно?",
+  "ex": "Bis wann brauchst du den Bericht?",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich bin heute total im Stress.",
+  "ru": "У меня сегодня полный завал.",
+  "ex": "Sorry, ich bin heute total im Stress.",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Halt mich auf dem Laufenden.",
+  "ru": "Держи меня в курсе.",
+  "ex": "Gute Idee, halt mich auf dem Laufenden.",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Wir sollten mal was trinken gehen.",
+  "ru": "Надо бы как-нибудь сходить выпить.",
+  "ex": "Wir sollten mal wieder was trinken gehen!",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "die Erfahrung",
+  "ru": "опыт",
+  "ex": "Ich habe viel Erfahrung im Verkauf.",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "sich beschweren",
+  "ru": "жаловаться",
+  "ex": "Er beschwert sich immer über das Wetter.",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "ausgebucht",
+  "ru": "всё забронировано, мест нет",
+  "ex": "Das Hotel ist leider ausgebucht.",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "der Kollege",
+  "ru": "коллега",
+  "ex": "Mein Kollege ist heute krank.",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "erledigen",
+  "ru": "сделать, уладить",
+  "ex": "Ich muss heute noch viel erledigen.",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "ziemlich",
+  "ru": "довольно, весьма",
+  "ex": "Das Essen war ziemlich teuer.",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "trotzdem",
+  "ru": "всё равно, тем не менее",
+  "ex": "Es regnet, aber wir gehen trotzdem raus.",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "sich entscheiden",
+  "ru": "решиться, выбрать",
+  "ex": "Ich kann mich nicht entscheiden.",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "die Wohnung",
+  "ru": "квартира",
+  "ex": "Unsere Wohnung ist klein, aber hell.",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "vorhaben",
+  "ru": "планировать",
+  "ex": "Was hast du heute Abend vor?",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "anstrengend",
+  "ru": "утомительный, тяжёлый",
+  "ex": "Die Woche war echt anstrengend.",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "sowieso",
+  "ru": "всё равно, так и так",
+  "ex": "Ich muss sowieso in die Stadt.",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "die Kündigung",
+  "ru": "увольнение; расторжение договора",
+  "ex": "Er hat seine Kündigung eingereicht.",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "unterwegs",
+  "ru": "в пути, в дороге",
+  "ex": "Ich bin schon unterwegs.",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "sich gewöhnen an",
+  "ru": "привыкать к",
+  "ex": "Ich habe mich an das Wetter gewöhnt.",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das passt mir gut.",
+  "ru": "Мне это подходит.",
+  "ex": "Morgen um zehn? Das passt mir gut.",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich bin spät dran.",
+  "ru": "Я опаздываю.",
+  "ex": "Sorry, ich bin heute spät dran.",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Wie war das noch mal?",
+  "ru": "Как там было?",
+  "ex": "Wie war das noch mal mit dem Termin?",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das kann doch nicht wahr sein!",
+  "ru": "Да не может быть!",
+  "ex": "Schon wieder Stau? Das kann doch nicht wahr sein!",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich bin dabei.",
+  "ru": "Я в деле.",
+  "ex": "Kino heute Abend? Ich bin dabei.",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Kannst du mir Bescheid sagen?",
+  "ru": "Можешь дать мне знать?",
+  "ex": "Kannst du mir Bescheid sagen, wenn du da bist?",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich hab's eilig.",
+  "ru": "Я спешу.",
+  "ex": "Lass uns später reden, ich hab's eilig.",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Was darf es sein?",
+  "ru": "Что желаете?",
+  "ex": "Guten Tag, was darf es sein?",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich bin satt.",
+  "ru": "Я наелся.",
+  "ex": "Danke, kein Dessert, ich bin satt.",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Kann ich das einpacken lassen?",
+  "ru": "Можно завернуть с собой?",
+  "ex": "Das war zu viel. Kann ich das einpacken lassen?",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ist der Platz besetzt?",
+  "ru": "Это место занято?",
+  "ex": "Entschuldigung, ist der Platz besetzt?",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich bin Vegetarier.",
+  "ru": "Я вегетарианец.",
+  "ex": "Gibt es etwas ohne Fleisch? Ich bin Vegetarier.",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Was ist da drin?",
+  "ru": "Что там внутри?",
+  "ex": "Der Salat sieht gut aus. Was ist da drin?",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Mein Koffer ist nicht angekommen.",
+  "ru": "Мой чемодан не прилетел.",
+  "ex": "Entschuldigung, mein Koffer ist nicht angekommen.",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ist das der Zug nach München?",
+  "ru": "Это поезд до Мюнхена?",
+  "ex": "Entschuldigung, ist das der Zug nach München?",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich habe den Anschluss verpasst.",
+  "ru": "Я опоздал на пересадку.",
+  "ex": "Wegen der Verspätung habe ich den Anschluss verpasst.",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Kann ich hier parken?",
+  "ru": "Здесь можно припарковаться?",
+  "ex": "Kann ich hier parken oder ist das privat?",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Wo kann ich mein Gepäck lassen?",
+  "ru": "Где можно оставить багаж?",
+  "ex": "Der Check-in ist erst um drei. Wo kann ich mein Gepäck lassen?",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das WLAN funktioniert nicht.",
+  "ru": "Вайфай не работает.",
+  "ex": "Entschuldigung, das WLAN funktioniert nicht im Zimmer.",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Wie lange dauert die Fahrt?",
+  "ru": "Сколько ехать?",
+  "ex": "Wie lange dauert die Fahrt bis Hamburg?",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich bin hier nur auf Durchreise.",
+  "ru": "Я здесь проездом.",
+  "ex": "Ich bleibe nicht lange, ich bin nur auf Durchreise.",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich bin gerade in einem Call.",
+  "ru": "Я сейчас на созвоне.",
+  "ex": "Kann ich zurückrufen? Ich bin gerade in einem Call.",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das schaffe ich bis Freitag.",
+  "ru": "Успею к пятнице.",
+  "ex": "Keine Sorge, das schaffe ich bis Freitag.",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Können wir kurz telefonieren?",
+  "ru": "Можем быстро созвониться?",
+  "ex": "Das ist kompliziert. Können wir kurz telefonieren?",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich sage dir Bescheid.",
+  "ru": "Я тебе сообщу.",
+  "ex": "Wenn ich mehr weiß, sage ich dir Bescheid.",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das ist nicht mein Bereich.",
+  "ru": "Это не моя зона ответственности.",
+  "ex": "Frag lieber Anna, das ist nicht mein Bereich.",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich nehme mir morgen frei.",
+  "ru": "Я завтра беру выходной.",
+  "ex": "Ich bin erschöpft, ich nehme mir morgen frei.",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Wer ist dafür zuständig?",
+  "ru": "Кто за это отвечает?",
+  "ex": "Die Rechnung ist falsch. Wer ist dafür zuständig?",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Wie lief's?",
+  "ru": "Ну как прошло?",
+  "ex": "Du hattest doch das Vorstellungsgespräch. Wie lief's?",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das glaube ich dir sofort.",
+  "ru": "Охотно верю.",
+  "ex": "Du bist müde? Das glaube ich dir sofort.",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Na ja, geht so.",
+  "ru": "Ну, так себе.",
+  "ex": "Wie war der Film? Na ja, geht so.",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Wohnst du hier in der Nähe?",
+  "ru": "Ты живёшь где-то рядом?",
+  "ex": "Wohnst du hier in der Nähe oder bist du zu Besuch?",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ach so, verstehe.",
+  "ru": "А, понятно.",
+  "ex": "Ach so, verstehe. Dann machen wir es anders.",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Grüß dich!",
+  "ru": "Привет!",
+  "ex": "Grüß dich! Schön, dich zu sehen.",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich bin pleite.",
+  "ru": "Я на мели.",
+  "ex": "Diesen Monat kann ich nicht, ich bin pleite.",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das lohnt sich nicht.",
+  "ru": "Оно того не стоит.",
+  "ex": "So weit fahren? Das lohnt sich nicht.",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "die Rücksicht",
+  "ru": "внимание, учёт интересов других",
+  "ex": "Nimm bitte Rücksicht auf die Nachbarn.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "ausgerechnet",
+  "ru": "именно, как назло",
+  "ex": "Ausgerechnet heute regnet es.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "umständlich",
+  "ru": "громоздкий, неудобный",
+  "ex": "Das Formular ist total umständlich.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "sich lohnen",
+  "ru": "окупаться, стоить того",
+  "ex": "Der Ausflug hat sich echt gelohnt.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "die Voraussetzung",
+  "ru": "условие, предпосылка",
+  "ex": "Deutsch ist eine Voraussetzung für den Job.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "rechtzeitig",
+  "ru": "вовремя, заблаговременно",
+  "ex": "Bitte melde dich rechtzeitig an.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "vermutlich",
+  "ru": "вероятно",
+  "ex": "Er kommt vermutlich später.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "die Abwechslung",
+  "ru": "разнообразие",
+  "ex": "Ein Spaziergang ist eine gute Abwechslung.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "zuverlässig",
+  "ru": "надёжный",
+  "ex": "Sie ist eine sehr zuverlässige Kollegin.",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "die Frist",
+  "ru": "срок, дедлайн",
+  "ex": "Die Frist endet am Montag.",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "auffallen",
+  "ru": "бросаться в глаза, замечать",
+  "ex": "Mir ist aufgefallen, dass du müde bist.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "der Aufwand",
+  "ru": "затраты сил, хлопоты",
+  "ex": "Das ist zu viel Aufwand.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "übrigens",
+  "ru": "кстати",
+  "ex": "Übrigens, ich habe dein Buch noch.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "die Pfandflasche",
+  "ru": "бутылка с залогом",
+  "ex": "Ich bringe die Pfandflaschen zum Supermarkt.",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das kommt drauf an.",
+  "ru": "Смотря по обстоятельствам.",
+  "ex": "Kommst du mit? – Das kommt drauf an.",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das ist nicht mein Ding.",
+  "ru": "Это не моё.",
+  "ex": "Joggen ist echt nicht mein Ding.",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich bin total fertig.",
+  "ru": "Я совсем вымотался.",
+  "ex": "Nach der Arbeit bin ich total fertig.",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das ergibt keinen Sinn.",
+  "ru": "Это бессмысленно.",
+  "ex": "Ehrlich gesagt ergibt das keinen Sinn.",
+  "topic": "work",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Lass uns das kurz abstimmen.",
+  "ru": "Давай быстро это согласуем.",
+  "ex": "Lass uns das kurz abstimmen, bevor wir starten.",
+  "topic": "work",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das steht noch nicht fest.",
+  "ru": "Это ещё не решено.",
+  "ex": "Der Termin steht noch nicht fest.",
+  "topic": "work",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich bin da ganz bei dir.",
+  "ru": "Полностью с тобой согласен.",
+  "ex": "Ich bin da ganz bei dir, das ist zu teuer.",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Wie läuft's bei der Arbeit?",
+  "ru": "Как дела на работе?",
+  "ex": "Und, wie läuft's bei der Arbeit?",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Was hast du so vor?",
+  "ru": "Какие у тебя планы?",
+  "ex": "Was hast du heute Abend so vor?",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das hat sich erledigt.",
+  "ru": "Вопрос уже решён.",
+  "ex": "Vergiss die Mail, das hat sich erledigt.",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich komme gerade nicht dazu.",
+  "ru": "У меня сейчас руки не доходят.",
+  "ex": "Ich komme gerade nicht dazu, sorry.",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Kannst du das nachvollziehen?",
+  "ru": "Ты понимаешь, о чём я?",
+  "ex": "Kannst du meine Entscheidung nachvollziehen?",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Kann ich bitte die Karte haben?",
+  "ru": "Можно меню, пожалуйста?",
+  "ex": "Entschuldigung, kann ich bitte die Karte haben?",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ist das scharf?",
+  "ru": "Это острое?",
+  "ex": "Ist das Curry sehr scharf?",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich warte noch auf jemanden.",
+  "ru": "Я ещё жду кое-кого.",
+  "ex": "Danke, ich warte noch auf jemanden.",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das habe ich nicht bestellt.",
+  "ru": "Я это не заказывал.",
+  "ex": "Entschuldigung, das habe ich nicht bestellt.",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Hat es Ihnen geschmeckt?",
+  "ru": "Вам понравилось?",
+  "ex": "Hat es Ihnen geschmeckt? – Ja, sehr!",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Mit Hafermilch, bitte.",
+  "ru": "С овсяным молоком, пожалуйста.",
+  "ex": "Einen Cappuccino mit Hafermilch, bitte.",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ist das der richtige Bahnsteig?",
+  "ru": "Это правильная платформа?",
+  "ex": "Entschuldigung, ist das der richtige Bahnsteig?",
+  "topic": "travel",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Kann ich mein Gepäck hier lassen?",
+  "ru": "Можно оставить здесь багаж?",
+  "ex": "Kann ich mein Gepäck bis drei hier lassen?",
+  "topic": "travel",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Der Zug fällt aus.",
+  "ru": "Поезд отменён.",
+  "ex": "Mist, der Zug fällt heute aus.",
+  "topic": "travel",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Wie weit ist es zu Fuß?",
+  "ru": "Сколько идти пешком?",
+  "ex": "Wie weit ist es zu Fuß zum Zentrum?",
+  "topic": "travel",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich gebe dir Bescheid.",
+  "ru": "Я дам тебе знать.",
+  "ex": "Ich gebe dir Bescheid, wenn ich da bin.",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich bin hin und weg.",
+  "ru": "Я в восторге.",
+  "ex": "Von der Stadt bin ich hin und weg.",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Mal schauen.",
+  "ru": "Посмотрим.",
+  "ex": "Ob ich komme? Mal schauen.",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das war knapp!",
+  "ru": "Чуть не опоздали! / Было близко!",
+  "ex": "Wir haben den Bus erwischt – das war knapp!",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ich bin raus.",
+  "ru": "Я пас.",
+  "ex": "Noch eine Runde? Nein, ich bin raus.",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Das ist Ansichtssache.",
+  "ru": "Это дело вкуса.",
+  "ex": "Ob das schön ist, ist Ansichtssache.",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "die Herausforderung",
+  "ru": "вызов, сложная задача",
+  "ex": "Das Projekt ist eine echte Herausforderung.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "anscheinend",
+  "ru": "по-видимому",
+  "ex": "Anscheinend ist er schon weg.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "die Zuverlässigkeit",
+  "ru": "надёжность",
+  "ex": "Zuverlässigkeit ist mir sehr wichtig.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "etwas nachholen",
+  "ru": "наверстать что-то",
+  "ex": "Wir müssen das Treffen nachholen.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "die Ausrede",
+  "ru": "отговорка",
+  "ex": "Das ist doch nur eine Ausrede.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "überfordert",
+  "ru": "перегруженный, не справляющийся",
+  "ex": "Ich bin gerade etwas überfordert.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "der Zeitdruck",
+  "ru": "нехватка времени, цейтнот",
+  "ex": "Wir stehen unter großem Zeitdruck.",
+  "topic": "work",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "die Rückmeldung",
+  "ru": "обратная связь, ответ",
+  "ex": "Danke für die schnelle Rückmeldung.",
+  "topic": "work",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "verzichten auf",
+  "ru": "отказываться от",
+  "ex": "Ich verzichte heute auf Alkohol.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "angeblich",
+  "ru": "якобы",
+  "ex": "Er ist angeblich krank.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "die Gelegenheit",
+  "ru": "возможность, случай",
+  "ex": "Nutz die Gelegenheit!",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "nachvollziehbar",
+  "ru": "понятный, объяснимый",
+  "ex": "Deine Kritik ist absolut nachvollziehbar.",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "der Umweg",
+  "ru": "крюк, объезд",
+  "ex": "Wir mussten einen Umweg fahren.",
+  "topic": "travel",
+  "level": "c1"
  }
 ]

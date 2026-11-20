@@ -82,10 +82,20 @@ struct PGHome: View {
                     }
                     Button { startQuiz() } label: { Label("Микротест", systemImage: "play.fill") }
                         .buttonStyle(GelButtonStyle(primary: true, big: true))
-                    Button { startLevel() } label: {
-                        Text(state.store.profile.level.map { "Уровень \($0.title) · проверить снова" } ?? "Определить уровень")
+                    HStack(spacing: 12) {
+                        Button { startLevel() } label: {
+                            Text(state.store.profile.level.map { "Уровень \(levelName($0)) · проверить" } ?? "Определить уровень")
+                        }
+                        .buttonStyle(GelButtonStyle())
+                        if state.store.profile.level == nil || state.store.profile.level != .a2 {
+                            Button("Начинаю с нуля") {
+                                state.store.profile.level = .a2
+                                state.save()
+                                state.next()
+                            }
+                            .buttonStyle(GelButtonStyle())
+                        }
                     }
-                    .buttonStyle(GelButtonStyle())
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 40)
@@ -118,6 +128,10 @@ struct PGHome: View {
             }
             .padding(.vertical, 4).padding(.horizontal, 2)
         }
+    }
+
+    private func levelName(_ l: Level) -> String {
+        switch l { case .a2: "A1–A2"; case .b1: "B1"; case .b2: "B2"; case .c1: "B2+" }
     }
 
     private func startQuiz() {
