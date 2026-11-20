@@ -12,6 +12,8 @@ final class SyncClient: ObservableObject {
     @Published var voiceProgress: String?
     private var browser: NWBrowser?
     private var downloading = false
+    // Последний найденный мак — чтобы дозаказать озвучку прямо во время теста
+    nonisolated(unsafe) static var lastEndpoint: NWEndpoint?
 
     var code: String {
         get { Shared.defaults.string(forKey: "syncCode") ?? "" }
@@ -92,22 +94,23 @@ final class SyncClient: ObservableObject {
 
     // Озвучка: сначала то, что скоро покажем, потом всё остальное
     private func downloadVoices(_ endpoint: NWEndpoint, store: Store) async {
+        SyncClient.lastEndpoint = endpoint
         guard !downloading else { return }
         downloading = true
         defer { downloading = false; voiceProgress = nil }
         let first = Shared.upcoming(store, count: 60)
-        let rest = store.items.filter { store.profile.enabledSets.contains($0.topic) }
+        // Всё, что может прозвучать: фразы всех наборов, примеры и предложения из упражнений
+        let rest = store.items.filter { store.profile.enabledSets.contains($0.topic) } + store.items
         var texts: [String] = []
         var seen = Set<String>()
-        for it in first + rest {
-            for t in [it.en, it.example] where !t.isEmpty && seen.insert(t).inserted && PhoneVoice.file(t) == nil { texts.append(t) }
-        }
+        for t in (first + rest).flatMap({ [$0.en, $0.example] }) + store.drills.map(\.full)
+        where !t.isEmpty && seen.insert(t).inserted && PhoneVoice.file(t) == nil { texts.append(t) }
         var done = 0
-        for t in texts.prefix(800) {
+        for t in texts.prefix(3000) {
             guard let r = await HTTP.request(endpoint, path: "/voice", code: code, body: Data(t.utf8)), r.status == 200, !r.body.isEmpty else { continue }
             PhoneVoice.save(r.body, for: t)
             done += 1
-            if done % 20 == 0 { voiceProgress = "Озвучка: \(done) из \(min(texts.count, 800))" }
+            if done % 20 == 0 { voiceProgress = "Озвучка: \(done) из \(min(texts.count, 3000))" }
         }
     }
 }

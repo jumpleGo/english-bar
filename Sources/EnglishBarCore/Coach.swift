@@ -1,0 +1,240 @@
+import Foundation
+
+// Один ответ ученика: из него тренер понимает слабые темы и навыки
+public struct Answer: Codable, Hashable, Sendable {
+    public var t: Date
+    public var id: String
+    // Навык: listening/meaning/reverse/build/speaking/grammar или card (карточка «знаю/сложно»)
+    public var skill: String
+    public var ok: Bool
+    public var picked: String?
+
+    public init(t: Date, id: String, skill: String, ok: Bool, picked: String? = nil) {
+        self.t = t; self.id = id; self.skill = skill; self.ok = ok; self.picked = picked
+    }
+}
+
+// Цель, которую ученик ставит сам: тема с занятия, набор слов или правило
+public struct Goal: Codable, Equatable, Sendable {
+    public var title: String
+    public var topics: [String]
+    public var rules: [String]
+    public var start: Date
+    public var end: Date
+    // Доля цели в карточках и тестах
+    public var share: Double
+    public var active: Bool
+    public var updated: Date
+
+    public init(title: String, topics: [String], rules: [String], days: Int = 7, share: Double = 0.6, now: Date = Date()) {
+        self.title = title; self.topics = topics; self.rules = rules
+        start = now; end = now.addingTimeInterval(Double(days) * 86_400)
+        self.share = share; active = true; updated = now
+    }
+}
+
+// Ежедневный разбор от Claude
+public struct CoachPlan: Codable, Equatable, Sendable {
+    public var date: Date
+    public var summary: String
+    public var focus: [String]
+
+    public init(date: Date, summary: String, focus: [String]) {
+        self.date = date; self.summary = summary; self.focus = focus
+    }
+}
+
+public struct Stat: Sendable {
+    public var ok = 0
+    public var total = 0
+    public var accuracy: Double { total == 0 ? 1 : Double(ok) / Double(total) }
+}
+
+// Тренер: анализ журнала и решения, что качать, а что пропускать
+public struct Coach {
+    public let store: Store
+    public init(store: Store) { self.store = store }
+
+    public static let logLimit = 2000
+    static let window = 400
+
+    // Тема ответа: тема фразы или правило упражнения
+    public func topic(of id: String) -> String? {
+        if let d = store.drills.first(where: { $0.id == id }) { return "rule:" + d.ruleId }
+        return store.item(id)?.topic
+    }
+
+    var recent: ArraySlice<Answer> { store.log.suffix(Coach.window) }
+
+    // Точность по темам — по последним 20 ответам в каждой
+    public func topicStats() -> [String: Stat] {
+        var byTopic: [String: [Bool]] = [:]
+        let topics = Dictionary(store.items.map { ($0.id, $0.topic) }, uniquingKeysWith: { a, _ in a })
+        let rules = Dictionary(store.drills.map { ($0.id, "rule:" + $0.ruleId) }, uniquingKeysWith: { a, _ in a })
+        for a in recent {
+            guard let t = topics[a.id] ?? rules[a.id] else { continue }
+            byTopic[t, default: []].append(a.ok)
+        }
+        return byTopic.mapValues { list in
+            let l = list.suffix(20)
+            return Stat(ok: l.filter { $0 }.count, total: l.count)
+        }
+    }
+
+    public func skillStats() -> [String: Stat] {
+        var out: [String: Stat] = [:]
+        for a in recent where a.skill != "card" {
+            out[a.skill, default: Stat()].total += 1
+            if a.ok { out[a.skill, default: Stat()].ok += 1 }
+        }
+        return out
+    }
+
+    // Уверенно знает тему: её можно почти пропускать
+    public func strongTopics() -> Set<String> {
+        Set(topicStats().filter { $0.value.total >= 10 && $0.value.accuracy >= 0.9 }.keys)
+    }
+
+    public func weakTopics() -> [String] {
+        topicStats().filter { $0.value.total >= 4 && $0.value.accuracy < 0.7 }
+            .sorted { $0.value.accuracy < $1.value.accuracy }.map(\.key)
+    }
+
+    public func weakSkills() -> [QuestionKind] {
+        skillStats().filter { $0.value.total >= 5 && $0.value.accuracy < 0.7 }
+            .sorted { $0.value.accuracy < $1.value.accuracy }
+            .compactMap { QuestionKind(rawValue: $0.key) }
+    }
+
+    // MARK: цель
+
+    public func activeGoal(now: Date = Date()) -> Goal? {
+        guard let g = store.goal, g.active, now < g.end else { return nil }
+        return g
+    }
+
+    public func inGoal(_ item: Item, _ g: Goal) -> Bool { g.topics.contains(item.topic) }
+
+    public func goalItems(_ g: Goal) -> [Item] { store.items.filter { g.topics.contains($0.topic) } }
+    public func goalDrills(_ g: Goal) -> [Drill] { store.drills.filter { g.rules.contains($0.ruleId) } }
+
+    // Прогресс цели 0…1: половина — сколько выучено, половина — точность последних ответов по цели
+    public func goalProgress(_ g: Goal) -> Double {
+        let ids = Set(goalItems(g).map(\.id) + goalDrills(g).map(\.id))
+        guard !ids.isEmpty else { return 0 }
+        let learned = ids.filter { (store.memory[$0]?.reps ?? 0) >= 2 || (store.memory[$0]?.isMastered ?? false) }.count
+        let answers = store.log.filter { ids.contains($0.id) && $0.t >= g.start }.suffix(20)
+        let acc = answers.isEmpty ? 0 : Double(answers.filter(\.ok).count) / Double(answers.count)
+        let coverage = Double(learned) / Double(ids.count)
+        return min(1, 0.5 * coverage + 0.5 * acc * min(1, Double(answers.count) / 10))
+    }
+
+    public func daysLeft(_ g: Goal, now: Date = Date()) -> Int {
+        max(0, Int(ceil(g.end.timeIntervalSince(now) / 86_400)))
+    }
+
+    // MARK: подсказка без ИИ
+
+    public func title(ofTopic t: String) -> String {
+        if t.hasPrefix("rule:") {
+            let id = String(t.dropFirst(5))
+            return store.rules.first { $0.id == id }?.title ?? "правило"
+        }
+        return store.topics[t] ?? Coach.extraTitles[t] ?? t
+    }
+
+    // Темы «Полиглота», которых нет в английской базе
+    public static let extraTitles = ["cafe": "Кафе и еда", "travel": "Путешествия", "everyday": "Повседневное"]
+
+    public static func skillTitle(_ k: QuestionKind) -> String {
+        switch k {
+        case .listening: "на слух"
+        case .meaning: "понимание фраз"
+        case .reverse: "как сказать"
+        case .build: "сборка фраз"
+        case .speaking: "говорение"
+        case .grammar: "грамматика"
+        }
+    }
+
+    // Короткий вывод о том, куда сейчас двигаться
+    public func insight() -> String {
+        var parts: [String] = []
+        if let s = weakSkills().first {
+            let acc = Int((skillStats()[s.rawValue]?.accuracy ?? 0) * 100)
+            parts.append("Слабее всего \(Coach.skillTitle(s)) (\(acc)%) — таких заданий будет больше.")
+        }
+        if let w = weakTopics().first { parts.append("Подтянуть: «\(title(ofTopic: w))».") }
+        if let s = strongTopics().first { parts.append("«\(title(ofTopic: s))» почти освоено — показываю реже.") }
+        if parts.isEmpty {
+            return store.log.count < 10 ? "Пройдите пару тестов — подстрою под вас." : "Идёт ровно — продолжаем в том же темпе."
+        }
+        return parts.joined(separator: " ")
+    }
+
+    // MARK: разбор от Claude (только на маке)
+
+    public func reviewPrompt(language: String = "English", now: Date = Date()) -> String {
+        let stats = topicStats().sorted { $0.value.accuracy < $1.value.accuracy }.prefix(12)
+            .map { "\(title(ofTopic: $0.key)): \(Int($0.value.accuracy * 100))% of \($0.value.total)" }
+        let skills = skillStats().map { "\($0.key): \(Int($0.value.accuracy * 100))% of \($0.value.total)" }
+        let mistakes = store.log.suffix(300).filter { !$0.ok }.suffix(40).compactMap { a -> String? in
+            if let d = store.drills.first(where: { $0.id == a.id }) {
+                return "grammar \"\(d.prompt)\" answered \"\(a.picked ?? "?")\", correct \"\(d.answer)\""
+            }
+            guard let it = store.item(a.id) else { return nil }
+            return "\(a.skill) \"\(it.en)\" (\(it.ru))" + (a.picked.map { " answered \"\($0)\"" } ?? "")
+        }
+        var goalText = "No goal set."
+        if let g = activeGoal(now: now) {
+            let sample = goalItems(g).prefix(25).map(\.en) + goalDrills(g).prefix(10).map(\.full)
+            let rules = store.rules.filter { g.rules.contains($0.id) }.map { "\($0.title) (key \($0.id.dropFirst(2)))" }
+            goalText = "Learner's own goal for this week: \"\(g.title)\", \(daysLeft(g, now: now)) days left, progress \(Int(goalProgress(g) * 100))%. Rules: \(rules.joined(separator: "; ")). Sample material: \(sample.joined(separator: " | "))"
+        }
+        return """
+        You are a personal \(language) tutor for a Russian speaker (level \((store.profile.level ?? .b1).title)) whose aim is to speak freely on work calls and understand videos without subtitles.
+        Analyse their recent results and decide what to drill next.
+        Accuracy by topic: \(stats.joined(separator: "; "))
+        Accuracy by skill: \(skills.joined(separator: "; "))
+        Recent mistakes: \(mistakes.joined(separator: "; "))
+        \(goalText)
+        Reply ONLY with JSON:
+        {"summary":"2-3 short sentences in Russian addressed to the learner: what is weak, what to focus on today, what can be skipped",
+         "focus":["2-4 short focus labels in Russian"],
+         "items":[{"kind":"phrase"|"word","en":"...","ru":"...","ex":"example sentence"}],
+         "rules":[...], "drills":[...]}
+        items: 10-15 NEW items that target exactly the weak spots and the goal (not repeating material above).
+        rules/drills: for weak grammar or the goal rules write 8-12 new drills, reusing existing rule keys where they fit; may be empty.
+        \(Grammar.format.replacingOccurrences(of: "Reply ONLY with JSON:", with: "Format for rules and drills:"))
+        """
+    }
+
+    // Применяет ответ Claude: план, новые фразы в набор «Фокус», упражнения к правилам
+    @discardableResult
+    public func apply(_ raw: String, now: Date = Date()) -> Bool {
+        guard let data = Claude.extractJSON(raw),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let summary = obj["summary"] as? String else { return false }
+        store.plan = CoachPlan(date: now, summary: summary, focus: (obj["focus"] as? [String]) ?? [])
+        if let rows = obj["items"], let rd = try? JSONSerialization.data(withJSONObject: rows) {
+            let level = store.profile.level ?? .b1
+            let items = ContentGenerator.parse(String(decoding: rd, as: UTF8.self), level: level, topic: "")
+            if !items.isEmpty { store.addSet(title: "Фокус от тренера", items: items) }
+        }
+        let g = Grammar.parse(String(decoding: data, as: UTF8.self))
+        let known = Set(store.rules.map(\.id) + g.rules.map(\.id))
+        store.addGrammar(rules: g.rules, drills: g.drills.filter { known.contains($0.ruleId) })
+        return true
+    }
+
+    public func needsReview(now: Date = Date()) -> Bool {
+        let since = store.plan?.date ?? .distantPast
+        let fresh = store.log.filter { $0.t > since }.count
+        return fresh >= 10 && now.timeIntervalSince(since) > 20 * 3600
+    }
+
+    public func review(language: String = "English") async -> Bool {
+        guard let raw = try? await Claude.ask(reviewPrompt(language: language), timeout: 300) else { return false }
+        return apply(raw)
+    }
+}

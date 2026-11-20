@@ -107,7 +107,7 @@ public enum SpeechJudge {
 
 // Пополнение базы новыми фразами под уровень и темы
 public enum ContentGenerator {
-    struct Row: Decodable { let kind: ItemKind; let en: String; let ru: String; let ex: String; let topic: String }
+    struct Row: Decodable { let kind: ItemKind; let en: String; let ru: String; let ex: String; let topic: String? }
 
     public static func generate(level: Level, topic: String, avoid: [String], count: Int = 15) async -> [Item] {
         let prompt = """

@@ -88,11 +88,7 @@ final class Voice {
             p.play()
             return
         }
-        let u = AVSpeechUtterance(string: text)
-        let voices = AVSpeechSynthesisVoice.speechVoices().filter { $0.language == PG.lang.speechCode }
-        u.voice = voices.first { $0.quality == .premium } ?? voices.first { $0.quality == .enhanced } ?? AVSpeechSynthesisVoice(language: PG.lang.speechCode)
-        u.rate = slow ? 0.36 : 0.45
-        synth.speak(u)
+        // Робот-голос системы не включаем: все фразы озвучены заранее нейроголосом
     }
 }
 

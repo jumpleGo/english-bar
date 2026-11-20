@@ -148,7 +148,7 @@ final class QuizModel: ObservableObject {
         if correct { correctCount += 1 } else { mistakes.append(item) }
         switch mode {
         case .quiz:
-            Tutor(store: store).record(itemId: item.id, correct: correct)
+            Tutor(store: store).record(itemId: item.id, correct: correct, skill: question?.kind.rawValue ?? "card", picked: picked)
         case .level(var t):
             t.answer(correct: correct)
             mode = .level(t)

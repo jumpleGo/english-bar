@@ -32,11 +32,33 @@ public struct QuizBuilder {
 
     public func quiz(scope: QuizScope, count: Int, now: Date = Date()) -> [Question] {
         let tutor = Tutor(store: store)
+        let coach = Coach(store: store)
+        let goal = scope == .learned ? coach.activeGoal(now: now) : nil
         var items: [Item]
+        var goalDrills: [Question] = []
         switch scope {
         case .learned:
-            items = tutor.due(now: now) + tutor.weakest(limit: count) + tutor.learned().shuffled()
-            if items.count < count { items += tutor.fresh() }
+            // Освоенные темы почти не спрашиваем, слабые — первыми
+            let strong = coach.strongTopics(), weak = Set(coach.weakTopics())
+            let weakItems = tutor.learned().filter { weak.contains($0.topic) }.shuffled()
+            let rest = tutor.learned().filter { !strong.contains($0.topic) }.shuffled()
+            items = tutor.due(now: now) + weakItems + tutor.weakest(limit: count) + rest
+            if items.count < count { items += tutor.fresh() + tutor.learned().shuffled() }
+            if let g = goal {
+                // Доля цели: её фразы и упражнения на её правила
+                let n = Int((Double(count) * g.share).rounded())
+                let gd = coach.goalDrills(g)
+                let gi = coach.goalItems(g)
+                let nd = gd.isEmpty ? 0 : (gi.isEmpty ? n : n / 2)
+                if nd > 0 { goalDrills = grammarQuiz(ruleId: nil, count: nd, now: now, only: Set(g.rules)) }
+                let mem = store.memory
+                let goalPick = gi.sorted { a, b in
+                    let ka = mem[a.id].map { $0.isMastered ? 2 : ($0.due <= now ? 0 : 1) } ?? 0
+                    let kb = mem[b.id].map { $0.isMastered ? 2 : ($0.due <= now ? 0 : 1) } ?? 0
+                    return ka < kb
+                }.prefix(n - goalDrills.count)
+                items = Array(goalPick) + items.filter { !coach.inGoal($0, g) }
+            }
         case .topic(let t):
             let all = store.items.filter { $0.topic == t }
             items = all.filter { store.memory[$0.id] != nil }.shuffled() + all.shuffled()
@@ -44,23 +66,31 @@ public struct QuizBuilder {
         var seen = Set<String>()
         items = items.filter { seen.insert($0.id).inserted }
         let picked = Array(items.prefix(count))
-        // Чередуем виды вопросов, упор на слух и речь
-        let cycle: [QuestionKind] = speakingEnabled
+        // Чередуем виды вопросов, упор на слух и речь; слабые навыки — чаще
+        var cycle: [QuestionKind] = speakingEnabled
             ? [.listening, .meaning, .build, .speaking, .reverse, .listening]
             : [.listening, .meaning, .build, .reverse, .listening]
-        let grammar = scope == .learned ? grammarQuiz(ruleId: nil, count: 2, now: now) : []
-        return picked.prefix(max(0, count - grammar.count)).enumerated().map { i, item in
+        if scope == .learned {
+            for k in coach.weakSkills().prefix(2) where k != .grammar && (k != .speaking || speakingEnabled) {
+                cycle.insert(k, at: 1); cycle.append(k)
+            }
+        }
+        let extraGrammar = scope == .learned && goalDrills.isEmpty
+            ? grammarQuiz(ruleId: nil, count: coach.weakSkills().contains(.grammar) ? 3 : 2, now: now) : []
+        let grammar = goalDrills + extraGrammar
+        let qs = picked.prefix(max(0, count - grammar.count)).enumerated().map { i, item in
             var kind = cycle[i % cycle.count]
             if kind == .build && item.en.split(separator: " ").count < 3 { kind = .meaning }
             if kind == .speaking && item.kind == .word { kind = .reverse }
             if kind == .listening && !listeningEnabled { kind = .meaning }
             return question(kind, for: item)
         } + grammar
+        return goal == nil ? qs : qs.shuffled()
     }
 
     // Тест по правилам: просроченные и с ошибками — первыми, потом новые
-    public func grammarQuiz(ruleId: String?, count: Int, now: Date = Date()) -> [Question] {
-        let pool = store.drills.filter { ruleId == nil || $0.ruleId == ruleId }
+    public func grammarQuiz(ruleId: String?, count: Int, now: Date = Date(), only: Set<String>? = nil) -> [Question] {
+        let pool = store.drills.filter { (ruleId == nil || $0.ruleId == ruleId) && (only?.contains($0.ruleId) ?? true) }
         let mem = store.memory
         let due = pool.filter { (mem[$0.id]?.due ?? .distantFuture) <= now }.shuffled()
         let fresh = pool.filter { mem[$0.id] == nil }.shuffled()

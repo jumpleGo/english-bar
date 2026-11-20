@@ -76,6 +76,7 @@ struct HomeView: View {
     }
 
     @ViewBuilder private var phrases: some View {
+        coachCard
         if let item = state.current { card(item) }
         HStack(spacing: 10) {
             Button { state.know() } label: { Label("Уже знаю", systemImage: "checkmark") }
@@ -85,6 +86,46 @@ struct HomeView: View {
         }
         Button { startQuiz() } label: { Label("Пройти тест", systemImage: "play.fill") }
             .buttonStyle(GelButtonStyle(primary: true, big: true))
+    }
+
+    // Цель недели и вывод тренера
+    @ViewBuilder private var coachCard: some View {
+        let coach = Coach(store: state.store)
+        GelCard {
+            VStack(alignment: .leading, spacing: 8) {
+                if let g = coach.activeGoal() {
+                    let p = coach.goalProgress(g)
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Цель: \(g.title)").font(Gel.manrope(16)).lineLimit(2)
+                        Spacer(minLength: 8)
+                        Text("\(Int(p * 100))%").font(Gel.manrope(16)).monospacedDigit()
+                    }
+                    ProgressView(value: p).tint(Gel.navy)
+                    Text("осталось \(coach.daysLeft(g)) дн. · в тестах \(Int(g.share * 100))% по цели").font(Gel.manrope(12, heavy: false)).opacity(0.6)
+                }
+                Text(state.store.plan?.summary ?? coach.insight()).font(Gel.manrope(14, heavy: false))
+                    .fixedSize(horizontal: false, vertical: true)
+                if let f = state.store.plan?.focus, !f.isEmpty {
+                    Text(f.joined(separator: " · ")).font(Gel.hand(19)).foregroundStyle(Gel.blue)
+                }
+            }
+        }
+    }
+
+    private func goalButton(title: String, topics: [String], rules: [String]) -> some View {
+        let isGoal = Coach(store: state.store).activeGoal().map { $0.topics == topics && $0.rules == rules } ?? false
+        return Button(isGoal ? "Цель ✓" : "Цель") {
+            if isGoal {
+                state.store.goal?.active = false
+                state.store.goal?.updated = Date()
+            } else {
+                state.store.goal = Goal(title: title, topics: topics, rules: rules)
+            }
+            state.save()
+            // Цель сразу уходит на мак, чтобы его разбор учитывал её
+            if sync.code.count == 6 { sync.sync { state.reload() } }
+        }
+        .buttonStyle(GelButtonStyle(primary: isGoal, compact: true))
     }
 
     private func startRulesQuiz(_ ruleId: String? = nil, title: String = "Правила") {
@@ -115,6 +156,10 @@ struct HomeView: View {
             }
         }
         if let note = uploadNote { Text(note).font(Gel.manrope(13, heavy: false)).opacity(0.8) }
+        if !sets.isEmpty || !rules.isEmpty {
+            Text("«Цель» — тема недели: она займёт 60% карточек и тестов, остальное — слова и повторение.")
+                .font(Gel.manrope(13, heavy: false)).opacity(0.75)
+        }
         if sets.isEmpty && rules.isEmpty {
             Text("Скиньте скриншоты упражнений с занятий или добавьте слова на маке — здесь появятся тесты по ним.")
                 .font(Gel.manrope(15, heavy: false))
@@ -131,6 +176,7 @@ struct HomeView: View {
                             Text("выучено \(learned) из \(items.count)").font(Gel.manrope(13, heavy: false)).opacity(0.7)
                         }
                         Spacer(minLength: 8)
+                        goalButton(title: title, topics: [key], rules: [])
                         Button("Тест") { startSetQuiz(key, title: title) }.buttonStyle(GelButtonStyle(primary: true, compact: true))
                     }
                 }
@@ -146,6 +192,7 @@ struct HomeView: View {
                         HStack(alignment: .top, spacing: 12) {
                             Text(rule.title).font(Gel.manrope(17)).fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 8)
+                            goalButton(title: rule.title, topics: [], rules: [rule.id])
                             Button("Тест") { startRulesQuiz(rule.id, title: rule.title) }.buttonStyle(GelButtonStyle(primary: true, compact: true))
                         }
                         Text(rule.summary).font(Gel.manrope(14, heavy: false)).fixedSize(horizontal: false, vertical: true)

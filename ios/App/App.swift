@@ -35,6 +35,7 @@ final class AppState: ObservableObject {
     }
 
     func save() {
+        objectWillChange.send()
         store.save()
         WidgetCenter.shared.reloadAllTimelines()
     }
@@ -55,6 +56,7 @@ final class PhoneSpeaker {
         try? AVAudioSession.sharedInstance().setCategory(.playback, options: [.duckOthers])
         synth.stopSpeaking(at: .immediate)
         player?.stop()
+        pending = nil
         // Голос с мака (Kokoro), если уже скачан; иначе системный
         if let url = PhoneVoice.file(text), let p = try? AVAudioPlayer(contentsOf: url) {
             p.enableRate = true
@@ -63,11 +65,19 @@ final class PhoneSpeaker {
             p.play()
             return
         }
-        let u = AVSpeechUtterance(string: text)
-        u.voice = voice
-        u.rate = slow ? 0.38 : 0.47
-        synth.speak(u)
+        // Нет в кеше — просим мак озвучить сейчас; системный робот-голос не включаем
+        guard let ep = SyncClient.lastEndpoint else { return }
+        let code = Shared.defaults.string(forKey: "syncCode") ?? ""
+        let wanted = text
+        pending = wanted
+        Task {
+            guard let r = await HTTP.request(ep, path: "/voice", code: code, body: Data(wanted.utf8)), r.status == 200, !r.body.isEmpty else { return }
+            PhoneVoice.save(r.body, for: wanted)
+            await MainActor.run { if self.pending == wanted { self.say(wanted, slow: slow) } }
+        }
     }
+
+    private var pending: String?
 }
 
 @main

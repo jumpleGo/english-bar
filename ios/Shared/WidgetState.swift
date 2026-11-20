@@ -106,7 +106,7 @@ struct AnswerQuizIntent: AppIntent {
         let picked = s.quizOptions[index]
         s.quizPicked = picked
         let store = Shared.store()
-        Tutor(store: store).record(itemId: id, correct: picked == s.quizAnswer)
+        Tutor(store: store).record(itemId: id, correct: picked == s.quizAnswer, skill: "meaning", picked: picked)
         store.save()
         Stats.bump(correct: picked == s.quizAnswer)
         s.save()
@@ -212,7 +212,7 @@ struct AnswerSituationIntent: AppIntent {
         s.picked = s.options[index]
         let ok = s.picked == s.answer
         let store = Shared.store()
-        Tutor(store: store).record(itemId: id, correct: ok)
+        Tutor(store: store).record(itemId: id, correct: ok, skill: "reverse", picked: s.picked)
         store.save()
         Stats.bump(correct: ok)
         s.save()

@@ -3,8 +3,12 @@ import Foundation
 // Выбор того, что показывать и спрашивать, по памяти и уровню
 public struct Tutor {
     public let store: Store
+    // Случай для доли цели; в тестах подменяется
+    public var roll: () -> Double = { Double.random(in: 0..<1) }
 
     public init(store: Store) { self.store = store }
+
+    var coach: Coach { Coach(store: store) }
 
     var level: Level { store.profile.level ?? .b1 }
 
@@ -21,17 +25,30 @@ public struct Tutor {
         }.sorted { (store.memory[$0.id]!.due) < (store.memory[$1.id]!.due) }
     }
 
-    // Новые элементы: сначала свой уровень, потом соседние
+    // Новые элементы: сначала слабые темы и свой уровень, освоенные темы — в конце
     public func fresh() -> [Item] {
         let unseen = pool.filter { store.memory[$0.id] == nil }
         let order: [Level] = [level, level.up, level.down] + Level.allCases
         var out: [Item] = []
         for l in order { out += unseen.filter { $0.level == l && !out.contains($0) } }
-        return out
+        let weak = Set(coach.weakTopics()), strong = coach.strongTopics()
+        let rank: (Item) -> Int = { weak.contains($0.topic) ? 0 : (strong.contains($0.topic) ? 2 : 1) }
+        return out.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
+    }
+
+    // Что показать из цели: просроченное, новое, затем ещё не выученное
+    func goalCandidate(now: Date, excluding: Set<String>) -> Item? {
+        guard let g = coach.activeGoal(now: now) else { return nil }
+        let items = coach.goalItems(g).filter { !excluding.contains($0.id) }
+        if let d = items.filter({ (store.memory[$0.id]?.due ?? .distantFuture) <= now }).min(by: { store.memory[$0.id]!.due < store.memory[$1.id]!.due }) { return d }
+        if let f = items.first(where: { store.memory[$0.id] == nil }) { return f }
+        return items.filter { !(store.memory[$0.id]?.isMastered ?? false) }.randomElement()
     }
 
     // excluding — недавно показанные, чтобы «Дальше» не возвращала ту же фразу
     public func nextForBar(now: Date, excluding: Set<String> = []) -> Item {
+        // Цель недели занимает свою долю показов (по умолчанию 60%)
+        if let g = coach.activeGoal(now: now), roll() < g.share, let it = goalCandidate(now: now, excluding: excluding) { return it }
         let dueList = due(now: now).filter { !excluding.contains($0.id) }
         if let d = dueList.first(where: { pool.contains($0) }) ?? dueList.first { return d }
         if let f = fresh().first(where: { !excluding.contains($0.id) }) { return f }
@@ -50,9 +67,18 @@ public struct Tutor {
         }
     }
 
-    public func record(itemId: String, correct: Bool, now: Date = Date()) {
+    // skill — вид задания, picked — что выбрал (для разбора ошибок)
+    public func record(itemId: String, correct: Bool, skill: String = "card", picked: String? = nil, now: Date = Date()) {
         let m = store.memory[itemId] ?? Memory.new(now: now)
-        store.memory[itemId] = SRS.review(m, quality: correct ? 4 : 1, now: now)
+        // Тема уже освоена — верный ответ отодвигает повтор сильнее
+        let strong = coach.topic(of: itemId).map { coach.strongTopics().contains($0) } ?? false
+        store.memory[itemId] = SRS.review(m, quality: correct ? (strong ? 5 : 4) : 1, now: now)
+        log(itemId, skill: skill, ok: correct, picked: picked, now: now)
+    }
+
+    func log(_ id: String, skill: String, ok: Bool, picked: String? = nil, now: Date) {
+        store.log.append(Answer(t: now, id: id, skill: skill, ok: ok, picked: picked))
+        if store.log.count > Coach.logLimit { store.log.removeFirst(store.log.count - Coach.logLimit) }
     }
 
     // Активные: встречались и ещё не выучены (или выученные, но подошёл срок проверки)
@@ -69,6 +95,7 @@ public struct Tutor {
 
     public func markKnown(_ itemId: String, now: Date = Date()) {
         store.memory[itemId] = SRS.markKnown(store.memory[itemId] ?? Memory.new(now: now), now: now)
+        log(itemId, skill: "card", ok: true, now: now)
         adapt(known: true)
     }
 
@@ -76,6 +103,7 @@ public struct Tutor {
     public func markHard(_ itemId: String, now: Date = Date()) {
         let m = store.memory[itemId] ?? Memory.new(now: now)
         store.memory[itemId] = SRS.review(m, quality: 1, now: now)
+        log(itemId, skill: "card", ok: false, now: now)
         adapt(known: false)
     }
 

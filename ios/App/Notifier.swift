@@ -87,7 +87,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         if response.actionIdentifier.hasPrefix("opt."), let i = Int(response.actionIdentifier.dropFirst(4)), i < options.count {
             let correct = options[i] == answer
             let store = Shared.store()
-            Tutor(store: store).record(itemId: itemId, correct: correct)
+            Tutor(store: store).record(itemId: itemId, correct: correct, skill: "meaning", picked: options[i])
             store.save()
             Stats.bump(correct: correct)
             WidgetCenter.shared.reloadAllTimelines()

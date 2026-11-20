@@ -49,6 +49,7 @@ final class PGState: ObservableObject {
     }
 
     func save() {
+        objectWillChange.send()
         store.save()
         WidgetCenter.shared.reloadAllTimelines()
     }
@@ -77,6 +78,7 @@ struct PGHome: View {
                     if state.store.items.isEmpty {
                         Text("Фразы для этого языка ещё готовятся — загляните чуть позже.").font(Gel.manrope(16, heavy: false))
                     }
+                    coachCard
                     if let item = state.current { card(item) }
                     HStack(spacing: 8) {
                         Button { state.know() } label: { iconLabel("Знаю", "checkmark") }
@@ -132,6 +134,51 @@ struct PGHome: View {
                 .buttonStyle(GelButtonStyle(selected: state.lang == l, fill: true, compact: true))
             }
         }
+    }
+
+    // Цель недели и подсказка тренера
+    private var coachCard: some View {
+        let coach = Coach(store: state.store)
+        let topics = Array(Set(state.store.items.map(\.topic))).sorted()
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                if let g = coach.activeGoal() {
+                    Text("Цель: \(g.title)").font(Gel.manrope(16)).lineLimit(1).minimumScaleFactor(0.8)
+                    Spacer(minLength: 8)
+                    Text("\(Int(coach.goalProgress(g) * 100))%").font(Gel.manrope(16)).monospacedDigit()
+                } else {
+                    Text("Цель на неделю").font(Gel.manrope(16))
+                    Spacer(minLength: 8)
+                }
+                Menu {
+                    ForEach(topics, id: \.self) { t in
+                        Button(coach.title(ofTopic: t)) {
+                            state.store.goal = Goal(title: coach.title(ofTopic: t), topics: [t], rules: [])
+                            state.save()
+                            state.next()
+                        }
+                    }
+                    if coach.activeGoal() != nil {
+                        Button("Снять цель", role: .destructive) {
+                            state.store.goal?.active = false
+                            state.store.goal?.updated = Date()
+                            state.save()
+                        }
+                    }
+                } label: { Text(coach.activeGoal() == nil ? "Выбрать" : "Сменить") }
+                .buttonStyle(GelButtonStyle(compact: true))
+            }
+            if let g = coach.activeGoal() {
+                ProgressView(value: coach.goalProgress(g)).tint(Gel.navy)
+                Text("осталось \(coach.daysLeft(g)) дн. · 60% карточек и тестов по цели").font(Gel.manrope(12, heavy: false)).opacity(0.6)
+            }
+            Text(coach.insight()).font(Gel.manrope(14, heavy: false)).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Gel.cream))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Gel.navy, lineWidth: 2))
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Gel.navy).offset(y: 4))
     }
 
     private func iconLabel(_ t: String, _ icon: String) -> some View {

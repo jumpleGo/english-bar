@@ -1,0 +1,102 @@
+import Foundation
+import Testing
+@testable import EnglishBarCore
+
+private func tmpStore() -> Store {
+    Store(url: FileManager.default.temporaryDirectory.appendingPathComponent("eb-\(UUID().uuidString)/s.json"))
+}
+
+private func goalSet(_ s: Store) -> String {
+    let items = (0..<12).map { Item(id: "goal:\($0)", kind: .phrase, en: "goal phrase number \($0)", ru: "цель \($0)", example: "", topic: "", level: .b1) }
+    return s.addSet(title: "Урок: условные", items: items)
+}
+
+@Test func answersAreLoggedWithSkill() {
+    let s = tmpStore()
+    let id = s.items[0].id
+    Tutor(store: s).record(itemId: id, correct: false, skill: "listening", picked: "x")
+    Tutor(store: s).markHard(id)
+    #expect(s.log.count == 2)
+    #expect(s.log[0].skill == "listening" && s.log[0].picked == "x" && !s.log[0].ok)
+    #expect(s.log[1].skill == "card")
+}
+
+@Test func weakSkillAndTopicsDetected() {
+    let s = tmpStore()
+    let t = Tutor(store: s)
+    let a = s.items.filter { $0.topic == s.items[0].topic }.prefix(12)
+    for it in a { t.record(itemId: it.id, correct: false, skill: "listening") }
+    for it in a { t.record(itemId: it.id, correct: true, skill: "meaning") }
+    let c = Coach(store: s)
+    #expect(c.weakSkills().first == .listening)
+    #expect(c.insight().contains("на слух"))
+    // Сильная тема: 10+ верных подряд
+    let other = s.items.first { $0.topic != s.items[0].topic }!.topic
+    for _ in 0..<3 { for it in s.items.filter({ $0.topic == other }).prefix(5) { t.record(itemId: it.id, correct: true, skill: "meaning") } }
+    #expect(c.strongTopics().contains(other))
+}
+
+@Test func weakSkillAppearsMoreInQuiz() {
+    let s = tmpStore()
+    let t = Tutor(store: s)
+    for it in s.items.prefix(20) { t.record(itemId: it.id, correct: false, skill: "build") }
+    var b = QuizBuilder(store: s)
+    b.speakingEnabled = false
+    let kinds = b.quiz(scope: .learned, count: 10).map(\.kind)
+    #expect(kinds.filter { $0 == .build || $0 == .meaning }.count >= 3)
+}
+
+@Test func goalTakesShareOfQuizAndBar() {
+    let s = tmpStore()
+    let key = goalSet(s)
+    s.goal = Goal(title: "Условные", topics: [key], rules: [])
+    let t = Tutor(store: s)
+    for it in s.items.filter({ $0.topic != key }).prefix(30) { t.record(itemId: it.id, correct: true, skill: "meaning") }
+    let qs = QuizBuilder(store: s).quiz(scope: .learned, count: 10)
+    let goalCount = qs.filter { $0.item.topic == key }.count
+    #expect(goalCount == 6)
+    var always = Tutor(store: s); always.roll = { 0 }
+    #expect(always.nextForBar(now: Date()).topic == key)
+    var never = Tutor(store: s); never.roll = { 0.99 }
+    #expect(never.nextForBar(now: Date()).topic != key)
+}
+
+@Test func goalWithRuleUsesDrills() {
+    let s = tmpStore()
+    let key = goalSet(s)
+    s.addGrammar(rules: [GrammarRule(id: "r:cond", title: "Conditionals", summary: "", examples: [])],
+                 drills: (0..<8).map { Drill(id: "d:\($0)", ruleId: "r:cond", prompt: "If I ___ \($0)", options: ["were", "was"], answer: "were", explain: "", full: "If I were") })
+    s.goal = Goal(title: "Условные", topics: [key], rules: ["r:cond"])
+    let qs = QuizBuilder(store: s).quiz(scope: .learned, count: 10)
+    #expect(qs.filter { $0.kind == .grammar }.count == 3)
+    #expect(qs.filter { $0.item.topic == key }.count == 3)
+    #expect(Coach(store: s).goalProgress(s.goal!) == 0)
+}
+
+@Test func coachApplyAddsPlanItemsDrills() {
+    let s = tmpStore()
+    s.addGrammar(rules: [GrammarRule(id: "r:pp", title: "Present perfect", summary: "", examples: [])], drills: [])
+    let raw = #"""
+    {"summary":"Слабо на слух.","focus":["слух"],
+     "items":[{"kind":"phrase","en":"I've just jumped on the call","ru":"Я только подключился","ex":"Sorry, I've just jumped on the call."}],
+     "rules":[],"drills":[{"rule":"pp","prompt":"I ___ already sent it","options":["have","has"],"answer":"have","explain":"I have","full":"I have already sent it"},
+                          {"rule":"unknown","prompt":"x ___","options":["a","b"],"answer":"a"}]}
+    """#
+    #expect(Coach(store: s).apply(raw))
+    #expect(s.plan?.summary == "Слабо на слух.")
+    #expect(s.items.contains { $0.en == "I've just jumped on the call" && s.topics[$0.topic] == "Фокус от тренера" })
+    #expect(s.drills.count == 1)
+}
+
+@Test func logGoalPlanSurviveSyncAndSave() {
+    let a = tmpStore(), b = tmpStore()
+    Tutor(store: a).record(itemId: a.items[0].id, correct: true, skill: "meaning")
+    a.goal = Goal(title: "G", topics: ["calls"], rules: [])
+    a.plan = CoachPlan(date: Date(), summary: "ok", focus: [])
+    b.merge(a.exportData()!)
+    b.merge(a.exportData()!)
+    #expect(b.log.count == 1 && b.goal?.title == "G" && b.plan?.summary == "ok")
+    b.save()
+    let c = Store(url: b.url)
+    #expect(c.log.count == 1 && c.goal?.title == "G")
+}

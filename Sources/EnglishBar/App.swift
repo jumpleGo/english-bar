@@ -16,6 +16,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var quizWindow: NSWindow?
     var generating = false
     var downloading = false
+    var reviewing = false
 
     var tutor: Tutor { Tutor(store: store) }
 
@@ -38,7 +39,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.onboardIfNeeded() }
         // Раз в 30 с: цвет строки после созвона и отложенный онбординг
         Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.updateTitle(); self?.onboardIfNeeded() }
+            Task { @MainActor in self?.updateTitle(); self?.onboardIfNeeded(); self?.reviewIfNeeded() }
         }
         refillIfNeeded()
     }
@@ -143,6 +144,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(action("Не помню — следующую", #selector(forgotCurrent), key: "n"))
             menu.addItem(.separator())
         }
+
+        addCoachItems(to: menu)
 
         let learnedCount = tutor.learned().count
         menu.addItem(action("Пройти тест (активных: \(learnedCount))", #selector(quickQuiz), key: "t"))
@@ -465,6 +468,95 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         return m
     }()
+
+    // MARK: тренер и цель
+
+    private func addCoachItems(to menu: NSMenu) {
+        let coach = Coach(store: store)
+        let goalItem: NSMenuItem
+        let goalMenu = NSMenu()
+        if let g = coach.activeGoal() {
+            goalItem = NSMenuItem(title: "Цель: \(BarCardView.clip(g.title)) — \(Int(coach.goalProgress(g) * 100))%, осталось \(coach.daysLeft(g)) дн.", action: nil, keyEquivalent: "")
+            goalMenu.addItem(action("Снять цель", #selector(clearGoal)))
+            goalMenu.addItem(.separator())
+            goalMenu.addItem(disabled("Сменить на:"))
+        } else {
+            goalItem = NSMenuItem(title: "Поставить цель на неделю", action: nil, keyEquivalent: "")
+        }
+        for (key, title) in store.profile.customSets.sorted(by: { $0.value < $1.value }) {
+            let it = action("Набор: \(title)", #selector(setGoal(_:)))
+            it.representedObject = "set\t" + key
+            goalMenu.addItem(it)
+        }
+        for r in store.rules {
+            let it = action("Правило: \(r.title)", #selector(setGoal(_:)))
+            it.representedObject = "rule\t" + r.id
+            goalMenu.addItem(it)
+        }
+        if store.profile.customSets.isEmpty && store.rules.isEmpty {
+            goalMenu.addItem(disabled("Сначала добавьте материалы или правила"))
+        }
+        goalItem.submenu = goalMenu
+        menu.addItem(goalItem)
+        let text = store.plan.map { $0.summary } ?? coach.insight()
+        for line in wrap(text, width: 60) { menu.addItem(disabled(line)) }
+        menu.addItem(action(reviewing ? "Тренер разбирает ваши ответы…" : "Разбор от тренера сейчас", #selector(reviewNow)))
+        menu.addItem(.separator())
+    }
+
+    private func disabled(_ t: String) -> NSMenuItem {
+        let it = NSMenuItem(title: t, action: nil, keyEquivalent: "")
+        it.isEnabled = false
+        return it
+    }
+
+    private func wrap(_ s: String, width: Int) -> [String] {
+        var lines: [String] = [], cur = ""
+        for w in s.split(separator: " ") {
+            if cur.count + w.count + 1 > width, !cur.isEmpty { lines.append(cur); cur = "" }
+            cur += (cur.isEmpty ? "" : " ") + w
+        }
+        if !cur.isEmpty { lines.append(cur) }
+        return lines
+    }
+
+    @objc func setGoal(_ sender: NSMenuItem) {
+        guard let parts = (sender.representedObject as? String)?.split(separator: "\t").map(String.init), parts.count == 2 else { return }
+        if parts[0] == "set" {
+            store.goal = Goal(title: store.profile.customSets[parts[1]] ?? "Цель", topics: [parts[1]], rules: [])
+        } else {
+            store.goal = Goal(title: store.rules.first { $0.id == parts[1] }?.title ?? "Правило", topics: [], rules: [parts[1]])
+        }
+        store.save()
+        rotate(force: true)
+    }
+
+    @objc func clearGoal() {
+        store.goal?.active = false
+        store.goal?.updated = Date()
+        store.save()
+    }
+
+    @objc func reviewNow() { runReview() }
+
+    func reviewIfNeeded() {
+        // Неудачную попытку повторяем не чаще раза в 2 часа
+        let last = UserDefaults.standard.object(forKey: "lastReviewTry") as? Date ?? .distantPast
+        if Coach(store: store).needsReview(), Date().timeIntervalSince(last) > 7200 { runReview() }
+    }
+
+    private func runReview() {
+        guard !reviewing, Claude.isAvailable else { return }
+        reviewing = true
+        UserDefaults.standard.set(Date(), forKey: "lastReviewTry")
+        Task {
+            if await Coach(store: store).review() {
+                store.save()
+                NeuralVoice.enqueue(store.items.filter { store.topics[$0.topic] == "Фокус от тренера" }.map(\.en))
+            }
+            reviewing = false
+        }
+    }
 
     @objc func openLibrary() { showLibrary(tab: 0) }
     @objc func openRules() { showLibrary(tab: 2) }

@@ -80,12 +80,21 @@ struct PhoneQuizView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(built.isEmpty ? "Нажимайте слова по порядку" : built.map { q.options[$0] }.joined(separator: " "))
                 .font(Gel.manrope(18, heavy: !built.isEmpty)).opacity(built.isEmpty ? 0.5 : 1)
-                .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading).padding(.horizontal, 12)
+                .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading).padding(.leading, 12).padding(.trailing, built.isEmpty ? 12 : 60)
+                .overlay(alignment: .trailing) {
+                    // Стереть последнее слово
+                    if !built.isEmpty && picked == nil {
+                        Button { built.removeLast() } label: { Image(systemName: "delete.left.fill") }
+                            .buttonStyle(GelButtonStyle(compact: true)).padding(.trailing, 6)
+                    }
+                }
                 .background(RoundedRectangle(cornerRadius: 12).stroke(Gel.navy.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [5])))
             FlowLayout {
                 ForEach(Array(q.options.enumerated()), id: \.offset) { i, w in
                     Button {
-                        guard picked == nil, !built.contains(i) else { return }
+                        guard picked == nil else { return }
+                        // Повторный тап по выбранному слову убирает его
+                        if let at = built.firstIndex(of: i) { built.remove(at: at); return }
                         built.append(i)
                         if built.count == q.options.count { choose(built.map { q.options[$0] }.joined(separator: " "), q) }
                     } label: { Text(w) }
@@ -136,7 +145,7 @@ struct PhoneQuizView: View {
         picked = opt
         let ok = opt == q.answer
         if ok { correct += 1 }
-        state.tutor.record(itemId: q.item.id, correct: ok)
+        state.tutor.record(itemId: q.item.id, correct: ok, skill: q.kind.rawValue, picked: opt)
         Stats.bump(correct: ok)
         state.save()
         PhoneSpeaker.shared.say(q.item.en)
