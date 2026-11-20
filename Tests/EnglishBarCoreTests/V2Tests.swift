@@ -121,3 +121,22 @@ private func freshStore() -> Store {
     let second = t.nextForBar(now: Date(), excluding: [first.id])
     #expect(second.id != first.id)
 }
+
+@Test func hardFeedbackLowersLevelAndRepeatsSoon() {
+    let s = freshStore()
+    s.profile.level = .b2
+    let t = Tutor(store: s)
+    let ids = s.items.prefix(3).map(\.id)
+    for id in ids { t.markHard(id) }
+    #expect(s.profile.level == .b1)
+    #expect(s.memory[ids[0]]!.due < Date().addingTimeInterval(3600))
+    #expect(s.profile.feedback.isEmpty)
+}
+
+@Test func manyKnownRaisesLevel() {
+    let s = freshStore()
+    s.profile.level = .a2
+    let t = Tutor(store: s)
+    for id in s.items.prefix(7).map(\.id) { t.markKnown(id) }
+    #expect(s.profile.level == .b1)
+}

@@ -69,6 +69,29 @@ public struct Tutor {
 
     public func markKnown(_ itemId: String, now: Date = Date()) {
         store.memory[itemId] = SRS.markKnown(store.memory[itemId] ?? Memory.new(now: now), now: now)
+        adapt(known: true)
+    }
+
+    // «Сложно»: фраза скоро вернётся, а частые «сложно» понижают уровень
+    public func markHard(_ itemId: String, now: Date = Date()) {
+        let m = store.memory[itemId] ?? Memory.new(now: now)
+        store.memory[itemId] = SRS.review(m, quality: 1, now: now)
+        adapt(known: false)
+    }
+
+    // Подстройка по последним 10 оценкам: 3+ «сложно» — уровень ниже, 7+ «знаю» — выше
+    func adapt(known: Bool) {
+        var f = store.profile.feedback + [known]
+        if f.count > 10 { f.removeFirst(f.count - 10) }
+        let level = store.profile.level ?? .b1
+        if f.filter({ !$0 }).count >= 3, level != .a2 {
+            store.profile.level = level.down
+            f = []
+        } else if f.filter({ $0 }).count >= 7, level != .c1 {
+            store.profile.level = level.up
+            f = []
+        }
+        store.profile.feedback = f
     }
 
     // Слабые места: больше всего ошибок

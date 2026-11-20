@@ -73,6 +73,16 @@ struct KnowIntent: AppIntent {
     }
 }
 
+struct HardIntent: AppIntent {
+    static var title: LocalizedStringResource = "Сложно"
+    func perform() async throws -> some IntentResult {
+        let store = PG.store()
+        var s = PGWidgetState.load()
+        if let id = s.cardId { Tutor(store: store).markHard(id); store.save() }
+        _ = s.nextCard(store); s.save(); return .result()
+    }
+}
+
 struct AnswerIntent: AppIntent {
     static var title: LocalizedStringResource = "Ответ"
     @Parameter(title: "Вариант") var index: Int
@@ -188,6 +198,7 @@ struct CardView: View {
                 Spacer(minLength: 0)
                 HStack(spacing: 8) {
                     Button(intent: KnowIntent()) { Chip(icon: "checkmark", title: small ? nil : "Знаю", primary: true) }.buttonStyle(.plain)
+                    Button(intent: HardIntent()) { Chip(icon: "tortoise", title: small ? nil : "Сложно") }.buttonStyle(.plain)
                     Spacer(minLength: 0)
                     Button(intent: NextIntent()) { Chip(icon: "arrow.right", title: small ? nil : "Дальше") }.buttonStyle(.plain)
                 }

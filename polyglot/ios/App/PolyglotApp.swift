@@ -38,6 +38,11 @@ final class PGState: ObservableObject {
         save()
     }
 
+    func hard() {
+        if let c = current { tutor.markHard(c.id) }
+        next()
+    }
+
     func know() {
         if let c = current { tutor.markKnown(c.id) }
         next()
@@ -76,6 +81,8 @@ struct PGHome: View {
                     HStack(spacing: 12) {
                         Button { state.know() } label: { Label("Уже знаю", systemImage: "checkmark") }
                             .buttonStyle(GelButtonStyle(primary: true))
+                        Button { state.hard() } label: { Label("Сложно", systemImage: "tortoise") }
+                            .buttonStyle(GelButtonStyle())
                         Button { state.next() } label: { Label("Дальше", systemImage: "arrow.right") }
                             .buttonStyle(GelButtonStyle())
                         Spacer(minLength: 0)

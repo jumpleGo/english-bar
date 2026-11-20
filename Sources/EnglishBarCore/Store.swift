@@ -9,10 +9,12 @@ public struct Profile: Codable, Sendable {
     public var voice: String = "af_heart"
     public var customSets: [String: String] = [:]
     public var sources: [VideoSource] = []
+    // Последние оценки «знаю» (true) / «сложно» (false) — для подстройки уровня
+    public var feedback: [Bool] = []
 
     public init() {}
 
-    enum CodingKeys: String, CodingKey { case level, enabledSets, rotationMinutes, silenceUntil, showTranslationInBar, voice, customSets, sources }
+    enum CodingKeys: String, CodingKey { case level, enabledSets, rotationMinutes, silenceUntil, showTranslationInBar, voice, customSets, sources, feedback }
 
     // Отсутствующие ключи берут значения по умолчанию, чтобы обновления не стирали прогресс
     public init(from decoder: Decoder) throws {
@@ -25,6 +27,7 @@ public struct Profile: Codable, Sendable {
         voice = try c.decodeIfPresent(String.self, forKey: .voice) ?? "af_heart"
         customSets = try c.decodeIfPresent([String: String].self, forKey: .customSets) ?? [:]
         sources = try c.decodeIfPresent([VideoSource].self, forKey: .sources) ?? []
+        feedback = try c.decodeIfPresent([Bool].self, forKey: .feedback) ?? []
     }
 }
 
