@@ -97,6 +97,7 @@ struct PhoneQuizView: View {
         let ok = opt == q.answer
         if ok { correct += 1 }
         state.tutor.record(itemId: q.item.id, correct: ok)
+        Stats.bump(correct: ok)
         state.save()
         PhoneSpeaker.shared.say(q.item.en)
     }

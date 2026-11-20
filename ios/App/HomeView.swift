@@ -46,6 +46,8 @@ struct HomeView: View {
                 if v { state.pendingQuiz = false; startQuiz() }
             }
             .onAppear { state.reload() }
+            // Ссылка из виджета «Прогресс»: englishbar://quiz
+            .onOpenURL { url in if url.host == "quiz" { startQuiz() } }
         }
     }
 

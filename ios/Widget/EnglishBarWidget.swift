@@ -377,5 +377,8 @@ struct EnglishBarWidgets: WidgetBundle {
     var body: some Widget {
         CardWidget()
         QuizWidget()
+        SituationWidget()
+        ListWidget()
+        ProgressWidget()
     }
 }

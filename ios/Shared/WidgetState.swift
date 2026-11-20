@@ -106,6 +106,7 @@ struct AnswerQuizIntent: AppIntent {
         let store = Shared.store()
         Tutor(store: store).record(itemId: id, correct: picked == s.quizAnswer)
         store.save()
+        Stats.bump(correct: picked == s.quizAnswer)
         s.save()
         return .result()
     }
@@ -134,4 +135,105 @@ enum WidgetTheme: String, AppEnum {
 struct ThemeConfig: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "Оформление"
     @Parameter(title: "Тема", default: .gelato) var theme: WidgetTheme
+}
+
+// Статистика для виджета «Прогресс»: ответы за сегодня и серия дней подряд
+enum Stats {
+    private static var d: UserDefaults { Shared.defaults }
+    private static func key(_ date: Date) -> String {
+        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; return f.string(from: date)
+    }
+
+    static func bump(correct: Bool) {
+        let today = key(Date())
+        if d.string(forKey: "statsDay") != today {
+            d.set(today, forKey: "statsDay"); d.set(0, forKey: "answersToday"); d.set(0, forKey: "correctToday")
+        }
+        d.set(d.integer(forKey: "answersToday") + 1, forKey: "answersToday")
+        if correct { d.set(d.integer(forKey: "correctToday") + 1, forKey: "correctToday") }
+        var days = Set(d.stringArray(forKey: "activeDays") ?? [])
+        days.insert(today)
+        d.set(Array(days).sorted().suffix(400), forKey: "activeDays")
+    }
+
+    static var answersToday: Int { d.string(forKey: "statsDay") == key(Date()) ? d.integer(forKey: "answersToday") : 0 }
+    static var correctToday: Int { d.string(forKey: "statsDay") == key(Date()) ? d.integer(forKey: "correctToday") : 0 }
+
+    // Дней подряд с ответами (сегодня можно ещё не отвечать — серия не сгорает до конца дня)
+    static var streak: Int {
+        let days = Set(d.stringArray(forKey: "activeDays") ?? [])
+        var n = 0
+        var day = Date()
+        if !days.contains(key(day)) { day = day.addingTimeInterval(-86_400) }
+        while days.contains(key(day)) { n += 1; day = day.addingTimeInterval(-86_400) }
+        return n
+    }
+}
+
+// Ситуация: по-русски → выбрать английскую фразу
+struct SituationState: Codable {
+    var itemId: String?
+    var options: [String] = []
+    var answer = ""
+    var picked: String?
+    static let key = "situationState"
+
+    static func load() -> SituationState {
+        guard let d = Shared.defaults.data(forKey: key), let s = try? JSONDecoder().decode(SituationState.self, from: d) else { return SituationState() }
+        return s
+    }
+    func save() { if let d = try? JSONEncoder().encode(self) { Shared.defaults.set(d, forKey: SituationState.key) } }
+
+    mutating func current(in store: Store) -> Item? {
+        if let id = itemId, let it = store.item(id) { return it }
+        return next(in: store)
+    }
+
+    mutating func next(in store: Store) -> Item? {
+        let phrases = Shared.upcoming(store, count: 10).filter { $0.kind == .phrase }
+        guard let it = phrases.randomElement() ?? Shared.upcoming(store, count: 5).first else { return nil }
+        let others = store.items.filter { $0.kind == it.kind && $0.id != it.id && $0.en.count < 40 }.shuffled().prefix(2).map(\.en)
+        itemId = it.id; answer = it.en; options = ([it.en] + others).shuffled(); picked = nil
+        return it
+    }
+}
+
+struct AnswerSituationIntent: AppIntent {
+    static var title: LocalizedStringResource = "Ответить на ситуацию"
+    @Parameter(title: "Вариант") var index: Int
+    init() {}
+    init(index: Int) { self.index = index }
+
+    func perform() async throws -> some IntentResult {
+        var s = SituationState.load()
+        guard s.picked == nil, index < s.options.count, let id = s.itemId else { return .result() }
+        s.picked = s.options[index]
+        let ok = s.picked == s.answer
+        let store = Shared.store()
+        Tutor(store: store).record(itemId: id, correct: ok)
+        store.save()
+        Stats.bump(correct: ok)
+        s.save()
+        return .result()
+    }
+}
+
+struct NextSituationIntent: AppIntent {
+    static var title: LocalizedStringResource = "Следующая ситуация"
+    func perform() async throws -> some IntentResult {
+        var s = SituationState.load()
+        _ = s.next(in: Shared.store())
+        s.save()
+        return .result()
+    }
+}
+
+// Подборка фраз
+struct RefreshListIntent: AppIntent {
+    static var title: LocalizedStringResource = "Обновить подборку"
+    func perform() async throws -> some IntentResult {
+        let ids = Shared.upcoming(Shared.store(), count: 12).shuffled().prefix(5).map(\.id)
+        Shared.defaults.set(ids, forKey: "listIds")
+        return .result()
+    }
 }

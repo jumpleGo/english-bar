@@ -89,6 +89,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
             let store = Shared.store()
             Tutor(store: store).record(itemId: itemId, correct: correct)
             store.save()
+            Stats.bump(correct: correct)
             WidgetCenter.shared.reloadAllTimelines()
             let c = UNMutableNotificationContent()
             c.title = correct ? "Верно" : "Почти"

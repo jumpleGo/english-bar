@@ -10,6 +10,8 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: "1"
     DEVELOPMENT_TEAM: AM52W8UUM7
 targets:
   EnglishBarPhone:
@@ -27,6 +29,9 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: EnglishBar
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleURLTypes: [{CFBundleURLSchemes: [englishbar]}]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSLocalNetworkUsageDescription: Чтобы синхронизировать слова и прогресс с маком по Wi‑Fi.
@@ -50,6 +55,8 @@ targets:
       path: Widget/Info.plist
       properties:
         CFBundleDisplayName: EnglishBar
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UIAppFonts: [Manrope-ExtraBold.ttf, Manrope-Medium.ttf, BIPs.ttf]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
