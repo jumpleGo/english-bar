@@ -9,6 +9,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/EnglishBar" "$APP/Contents/MacOS/"
 cp Icon.icns "$APP/Contents/Resources/AppIcon.icns"
+cp ios/Shared/Fonts/*.ttf "$APP/Contents/Resources/"
 cp -R "$BIN/EnglishBar_EnglishBarCore.bundle" "$APP/Contents/Resources/"
 cp Sources/EnglishBar/Resources/kokoro_tts.py Sources/EnglishBar/Resources/chrome_cookies.py "$APP/Contents/Resources/"
 cat > "$APP/Contents/Info.plist" <<PLIST

@@ -20,6 +20,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ note: Notification) {
         installEditMenu()
+        registerFonts()
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         let menu = NSMenu()
         menu.delegate = self
@@ -44,6 +45,15 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func onboardIfNeeded() {
         guard store.profile.level == nil, quizWindow?.isVisible != true, !Silence.isSilentNow() else { return }
         startLevelTest()
+    }
+
+    // Шрифты Gelato из ресурсов приложения
+    func registerFonts() {
+        guard let dir = Bundle.main.resourceURL,
+              let files = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return }
+        for f in files where f.pathExtension == "ttf" {
+            CTFontManagerRegisterFontsForURL(f as CFURL, .process, nil)
+        }
     }
 
     // Без главного меню в приложении-агенте не работают ⌘V/⌘C/⌘A/⌘Z в полях ввода
@@ -633,6 +643,7 @@ enum Main {
     }
 
     @MainActor static func snapshot(to dir: String) {
+        AppController().registerFonts()
         let store = Store(url: FileManager.default.temporaryDirectory.appendingPathComponent("eb-snap/store.json"))
         let b = QuizBuilder(store: store)
         let item = store.items.first { $0.en.hasPrefix("Sorry to interrupt") }!
