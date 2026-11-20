@@ -150,6 +150,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if Player.shared.isActive {
             videoMenu.addItem(action(Player.shared.isVisible ? "Скрыть плеер (звук остаётся)" : "Показать плеер", #selector(togglePlayer), key: "v"))
             videoMenu.addItem(action("Следующее видео", #selector(nextVideo)))
+            videoMenu.addItem(action("Взять фразы из этого видео", #selector(phrasesFromVideo)))
             videoMenu.addItem(action("Открыть на YouTube", #selector(openVideo)))
             videoMenu.addItem(action("Выключить видео", #selector(stopVideo), key: "x"))
             videoMenu.addItem(.separator())
@@ -457,6 +458,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if !Player.shared.playNext(from: store.profile.sources) { openVideos() }
     }
     @objc func openVideo() { Player.shared.openInBrowser() }
+    @objc func phrasesFromVideo() {
+        guard let v = Player.shared.current else { return }
+        showLibrary(tab: 0)
+        library.buildFromVideo(id: v.id, title: v.title)
+    }
     @objc func stopVideo() { Player.shared.stop() }
     @objc func playVideo(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String else { return }
@@ -540,6 +546,17 @@ enum Main {
             Task.detached {
                 let r = await YouTube.resolve(CommandLine.arguments[i + 1])
                 print(r.map { "\($0.title): \($0.videos.count) — \($0.videos.first?.title ?? "")" } ?? "nil")
+                sem.signal()
+            }
+            sem.wait(); return
+        }
+        if let i = CommandLine.arguments.firstIndex(of: "--video"), i + 1 < CommandLine.arguments.count {
+            let sem = DispatchSemaphore(value: 0)
+            Task.detached {
+                guard let t = await SubtitleFetcher.transcript(videoID: CommandLine.arguments[i + 1]) else { print("нет субтитров"); sem.signal(); return }
+                print("субтитры: \(t.count) симв.")
+                let raw = try? await Claude.ask(Subtitles.prompt(title: "test", transcript: t, level: .b1), timeout: 240)
+                for it in raw.map({ Materials.parse($0, setKey: "v") }) ?? [] { print("[\(it.level.title)] \(it.en) — \(it.ru)") }
                 sem.signal()
             }
             sem.wait(); return

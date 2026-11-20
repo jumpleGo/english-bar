@@ -91,3 +91,22 @@ private func freshStore() -> Store {
     #expect(!s.memory[item.id]!.isMastered)
     #expect(t.learned().contains(item))
 }
+
+@Test func vttToPlainTextDedupesRollingCaptions() {
+    let vtt = """
+    WEBVTT
+    Kind: captions
+
+    00:00:01.000 --> 00:00:02.000 align:start position:0%
+    so<00:00:01.200><c> let's</c><c> circle</c>
+
+    00:00:02.000 --> 00:00:03.000
+    so let's circle
+    back to that
+
+    00:00:03.000 --> 00:00:04.000
+    back to that
+    [Music]
+    """
+    #expect(Subtitles.plainText(fromVTT: vtt) == "so let's circle back to that")
+}

@@ -126,3 +126,38 @@ public enum YouTube {
         return String(decoding: data, as: UTF8.self)
     }
 }
+
+// Субтитры видео → сплошной текст для разбора фраз
+public enum Subtitles {
+    public static func plainText(fromVTT vtt: String) -> String {
+        var lines: [String] = []
+        for raw in vtt.components(separatedBy: .newlines) {
+            let l = raw.trimmingCharacters(in: .whitespaces)
+            if l.isEmpty || l.hasPrefix("WEBVTT") || l.hasPrefix("Kind:") || l.hasPrefix("Language:") || l.contains("-->") { continue }
+            // Убираем теги таймингов и стилей, звуковые пометки
+            var t = l.replacingOccurrences(of: #"<[^>]+>"#, with: "", options: .regularExpression)
+            t = t.replacingOccurrences(of: #"\[[^\]]*\]"#, with: "", options: .regularExpression)
+            t = t.replacingOccurrences(of: "&amp;", with: "&").replacingOccurrences(of: "&gt;", with: ">").replacingOccurrences(of: "&lt;", with: "<")
+            t = t.trimmingCharacters(in: .whitespaces)
+            // Автосубтитры повторяют строку в следующем блоке — пропускаем повторы
+            if t.isEmpty || lines.last == t { continue }
+            lines.append(t)
+        }
+        return lines.joined(separator: " ")
+    }
+
+    public static func prompt(title: String, transcript: String, level: Level) -> String {
+        """
+        A Russian speaker (English level about \(level.title)) wants to understand videos without subtitles and speak naturally on work calls.
+        Below is the transcript of the YouTube video "\(title)".
+        Pick 15-25 of the most useful items that are ACTUALLY said in it: natural spoken phrases, idioms, phrasal verbs and collocations
+        a learner would reuse in conversation (skip names, numbers and trivial words). Keep the wording as said in the video.
+        Reply ONLY with a JSON array of objects:
+        {"kind":"word"|"phrase","en":"...","ru":"natural Russian translation","ex":"the sentence from the video where it appears","level":"a2"|"b1"|"b2"|"c1"}
+        Transcript:
+        ---
+        \(transcript.prefix(14000))
+        ---
+        """
+    }
+}

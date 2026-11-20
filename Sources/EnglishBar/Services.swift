@@ -293,3 +293,44 @@ enum Whisper {
         return (try? FileManager.default.moveItem(at: tmp, to: modelURL)) != nil
     }
 }
+
+// Английские субтитры ролика через yt-dlp
+enum SubtitleFetcher {
+    static let binary = ["\(NSHomeDirectory())/.local/bin/yt-dlp", "/opt/homebrew/bin/yt-dlp", "/usr/local/bin/yt-dlp"]
+        .first { FileManager.default.isExecutableFile(atPath: $0) }
+
+    static var isAvailable: Bool { binary != nil }
+
+    static func transcript(videoID: String) async -> String? {
+        guard let bin = binary else { return nil }
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("eb-subs-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let ok: Bool = await withCheckedContinuation { cont in
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: bin)
+            // Только оригинальные английские дорожки: переводные языки YouTube режет по лимиту
+            p.arguments = ["-q", "--no-warnings", "--skip-download", "--write-subs", "--write-auto-subs",
+                           "--sub-langs", "en,en-orig,en-US,en-GB", "--sub-format", "vtt",
+                           "-o", dir.appendingPathComponent("%(id)s").path, "https://www.youtube.com/watch?v=\(videoID)"]
+            p.standardOutput = Pipe()
+            p.standardError = Pipe()
+            p.terminationHandler = { _ in cont.resume(returning: true) }
+            do { try p.run() } catch { cont.resume(returning: false); return }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 90) { if p.isRunning { p.terminate() } }
+        }
+        guard ok, let files = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return nil }
+        // Ручные субтитры точнее автоматических: en.vtt раньше en-orig
+        let vtts = files.filter { $0.pathExtension == "vtt" }.sorted { a, b in
+            let rank: (URL) -> Int = { $0.lastPathComponent.contains(".en.") ? 0 : ($0.lastPathComponent.contains("orig") ? 2 : 1) }
+            return rank(a) < rank(b)
+        }
+        for f in vtts {
+            if let raw = try? String(contentsOf: f, encoding: .utf8) {
+                let text = Subtitles.plainText(fromVTT: raw)
+                if text.count > 80 { return text }
+            }
+        }
+        return nil
+    }
+}

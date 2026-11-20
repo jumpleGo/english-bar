@@ -27,9 +27,47 @@ final class LibraryModel: ObservableObject {
         .sorted { $0.title < $1.title }
     }
 
+    // Фразы из ролика: субтитры → Claude выбирает то, что реально звучит
+    func buildFromVideo(id: String, title: String) {
+        guard !busy else { return }
+        guard SubtitleFetcher.isAvailable else { status = "Не найден yt-dlp — без него субтитры не скачать."; return }
+        guard Claude.isAvailable else { status = "Не найден claude."; return }
+        busy = true
+        status = "Скачиваю субтитры «\(title)»…"
+        let level = store.profile.level ?? .b1
+        Task {
+            guard let transcript = await SubtitleFetcher.transcript(videoID: id) else {
+                busy = false
+                status = "У этого видео нет английских субтитров."
+                return
+            }
+            status = "Claude выбирает полезные фразы из видео…"
+            let raw = try? await Claude.ask(Subtitles.prompt(title: title, transcript: transcript, level: level), timeout: 240)
+            let items = raw.map { Materials.parse($0, setKey: "tmp") } ?? []
+            busy = false
+            guard !items.isEmpty else { status = "Не получилось выбрать фразы — попробуйте ещё раз."; return }
+            let name = "Видео: " + String(title.prefix(40))
+            store.addSet(title: name, items: items)
+            store.save()
+            NeuralVoice.enqueue(items.map(\.en) + items.map(\.example))
+            status = "Готово: \(items.count) фраз в наборе «\(name)»."
+            tick += 1
+            onChange()
+        }
+    }
+
     func build() {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty, !busy else { return }
+        // Ссылка на видео в поле — берём фразы из его субтитров
+        if !t.contains(" "), let vid = YouTube.videoID(t) {
+            text = ""
+            Task {
+                let title = await YouTube.resolve(t)?.title ?? "Видео"
+                buildFromVideo(id: vid, title: title.isEmpty ? "Видео" : title)
+            }
+            return
+        }
         guard Claude.isAvailable else { status = "Не найден claude — без него разобрать материал нельзя."; return }
         busy = true
         status = "Claude разбирает материал и подбирает фразы… (до пары минут)"
@@ -113,7 +151,7 @@ struct LibraryView: View {
 
     private var materials: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Вставьте слова, фразы или любой текст — урок, статью, переписку. Claude вытащит полезное и добавит живые фразы с этими словами.")
+            Text("Вставьте слова, фразы или любой текст — урок, статью, переписку. Claude вытащит полезное и добавит живые фразы с этими словами. Можно вставить ссылку на видео YouTube — возьму фразы из его субтитров.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             TextField("Название набора, например «Урок 3» или «Слова с созвона»", text: $model.title)
                 .textFieldStyle(.roundedBorder)
@@ -167,6 +205,12 @@ struct LibraryView: View {
                 Button("Добавить", action: model.addVideo).disabled(model.addingVideo)
             }
             if let s = model.videoStatus { Text(s).font(.callout).foregroundStyle(.secondary) }
+            if model.busy || model.status != nil {
+                HStack {
+                    if model.busy { ProgressView().controlSize(.small) }
+                    if let s = model.status { Text(s).font(.callout).foregroundStyle(.secondary).lineLimit(2) }
+                }
+            }
             Divider()
             ScrollView {
                 VStack(spacing: 6) {
@@ -179,6 +223,10 @@ struct LibraryView: View {
                                 Text("роликов: \(src.videos.count)").font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
+                            if let v = src.videos.first {
+                                Button { model.buildFromVideo(id: v.id, title: v.title) } label: { Image(systemName: "text.badge.plus") }
+                                    .buttonStyle(.borderless).help("Взять фразы из последнего ролика")
+                            }
                             Button { model.onPlay(src) } label: { Image(systemName: "play.fill") }
                                 .buttonStyle(.borderless).help("Включить")
                             Button { model.removeSource(src) } label: { Image(systemName: "trash") }
