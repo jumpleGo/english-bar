@@ -18,6 +18,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var tutor: Tutor { Tutor(store: store) }
 
     func applicationDidFinishLaunching(_ note: Notification) {
+        installEditMenu()
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         let menu = NSMenu()
         menu.delegate = self
@@ -40,6 +41,29 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func onboardIfNeeded() {
         guard store.profile.level == nil, quizWindow?.isVisible != true, !Silence.isSilentNow() else { return }
         startLevelTest()
+    }
+
+    // Без главного меню в приложении-агенте не работают ⌘V/⌘C/⌘A/⌘Z в полях ввода
+    func installEditMenu() {
+        let main = NSMenu()
+        let editItem = NSMenuItem()
+        let edit = NSMenu(title: "Правка")
+        edit.addItem(withTitle: "Отменить", action: Selector(("undo:")), keyEquivalent: "z")
+        let redo = edit.addItem(withTitle: "Повторить", action: Selector(("redo:")), keyEquivalent: "z")
+        redo.keyEquivalentModifierMask = [.command, .shift]
+        edit.addItem(.separator())
+        edit.addItem(withTitle: "Вырезать", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
+        edit.addItem(withTitle: "Копировать", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
+        edit.addItem(withTitle: "Вставить", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
+        edit.addItem(withTitle: "Выбрать всё", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        editItem.submenu = edit
+        main.addItem(editItem)
+        let winItem = NSMenuItem()
+        let win = NSMenu(title: "Окно")
+        win.addItem(withTitle: "Закрыть", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
+        winItem.submenu = win
+        main.addItem(winItem)
+        NSApp.mainMenu = main
     }
 
     // MARK: статус-бар
