@@ -92,7 +92,6 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
         if let item = current {
             menu.addItem(headerItem(item))
-            menu.addItem(action("Произнести", #selector(speakCurrent), key: "s"))
             menu.addItem(action("Знаю — следующую", #selector(knowCurrent), key: "k"))
             menu.addItem(action("Не помню — следующую", #selector(forgotCurrent), key: "n"))
             menu.addItem(.separator())
@@ -183,9 +182,25 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         label.maximumNumberOfLines = 0
         label.preferredMaxLayoutWidth = 300
         let size = label.fittingSize
-        let view = NSView(frame: NSRect(x: 0, y: 0, width: max(size.width, 220) + 28, height: size.height + 12))
-        label.frame = NSRect(x: 14, y: 6, width: size.width, height: size.height)
+        // Кнопки внутри меню не закрывают его: можно слушать сколько угодно раз
+        let buttons: [(String, String, Selector)] = [
+            ("speaker.wave.2.fill", "Произнести", #selector(speakCurrent)),
+            ("tortoise.fill", "Медленно", #selector(speakSlow)),
+            ("text.quote", "Пример целиком", #selector(speakExample)),
+        ]
+        let side: CGFloat = 26
+        let view = NSView(frame: NSRect(x: 0, y: 0, width: max(size.width, 220) + 28 + side + 8, height: max(size.height, side * 3 + 4) + 12))
+        label.frame = NSRect(x: 14, y: view.frame.height - 6 - size.height, width: size.width, height: size.height)
         view.addSubview(label)
+        for (i, b) in buttons.enumerated() {
+            let btn = NSButton(image: NSImage(systemSymbolName: b.0, accessibilityDescription: b.1)!, target: self, action: b.2)
+            btn.bezelStyle = .accessoryBarAction
+            btn.isBordered = false
+            btn.toolTip = b.1
+            btn.contentTintColor = i == 0 ? .controlAccentColor : .secondaryLabelColor
+            btn.frame = NSRect(x: view.frame.width - side - 10, y: view.frame.height - 6 - side * CGFloat(i + 1) - CGFloat(i) * 2, width: side, height: side)
+            view.addSubview(btn)
+        }
         mi.view = view
         return mi
     }
@@ -207,6 +222,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     // MARK: действия
 
     @objc func speakCurrent() { if let i = current { Speaker.shared.say(i.en, force: true) } }
+    @objc func speakSlow() { if let i = current { Speaker.shared.say(i.en, slow: true, force: true) } }
+    @objc func speakExample() { if let i = current, !i.example.isEmpty { Speaker.shared.say(i.example, force: true) } }
 
     @objc func knowCurrent() {
         if let i = current { tutor.record(itemId: i.id, correct: true); store.save() }
@@ -332,7 +349,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let idx: (Level) -> Int = { Level.allCases.firstIndex(of: $0)! }
         let mine = idx(store.profile.level ?? .b1)
         let sorted = store.items.sorted { abs(idx($0.level) - mine) < abs(idx($1.level) - mine) }
-        NeuralVoice.enqueue((current.map { [$0.en] } ?? []) + sorted.map(\.en))
+        NeuralVoice.enqueue((current.map { [$0.en] } ?? []) + sorted.map(\.en) + sorted.map(\.example).filter { !$0.isEmpty })
     }
 
     @objc func selectVoice(_ sender: NSMenuItem) {
