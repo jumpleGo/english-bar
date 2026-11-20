@@ -22,6 +22,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleVersion</key><string>1</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
+  <key>NSLocalNetworkUsageDescription</key><string>Чтобы синхронизировать слова и прогресс с iPhone по Wi‑Fi.</string>
+  <key>NSBonjourServices</key><array><string>_englishbar._tcp</string></array>
   <key>NSMicrophoneUsageDescription</key><string>Чтобы проверять ответы голосом в тестах.</string>
 </dict></plist>
 PLIST
