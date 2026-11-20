@@ -115,6 +115,31 @@ public final class Store: @unchecked Sendable {
         items.removeAll { $0.topic == key }
     }
 
+    // MARK: синхронизация мак ↔ iPhone
+
+    public func exportData() -> Data? {
+        try? JSONEncoder().encode(Snapshot(items: items, memory: memory, profile: profile))
+    }
+
+    // Объединение: элементы и наборы — союз, прогресс — у того, кто повторял больше
+    public func merge(_ data: Data) {
+        guard let remote = try? JSONDecoder().decode(Snapshot.self, from: data) else { return }
+        let known = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        for it in remote.items where known[it.id] == nil { items.append(it) }
+        for (id, rm) in remote.memory {
+            if let lm = memory[id] {
+                if rm.seen > lm.seen || (rm.seen == lm.seen && rm.due > lm.due) { memory[id] = rm }
+            } else {
+                memory[id] = rm
+            }
+        }
+        for (k, t) in remote.profile.customSets where profile.customSets[k] == nil {
+            profile.customSets[k] = t
+            profile.enabledSets.insert(k)
+        }
+        if profile.level == nil { profile.level = remote.profile.level }
+    }
+
     public func item(_ id: String) -> Item? { items.first { $0.id == id } }
 
     public func save() {

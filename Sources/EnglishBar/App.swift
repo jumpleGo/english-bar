@@ -7,6 +7,7 @@ import EnglishBarCore
 final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let store = Store()
     var statusItem: NSStatusItem!
+    lazy var sync = SyncServer(store: store)
     var cardView: BarCardView?
     var shownId: String?
     var current: Item?
@@ -27,6 +28,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         scheduleTimer()
         Silence.manualUntil = store.profile.silenceUntil
         NeuralVoice.voice = store.profile.voice
+        sync.onMerged = { [weak self] in self?.rotate(force: false) }
+        sync.start()
         refreshSources()
         prefetchVoice()
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.onboardIfNeeded() }
@@ -233,6 +236,14 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(silence)
         menu.addItem(.separator())
 
+        let syncTitle: String = {
+            let f = DateFormatter(); f.dateFormat = "d MMM HH:mm"
+            let last = sync.lastSync.map { " · синхр. \(f.string(from: $0))" } ?? ""
+            return "iPhone: код \(sync.code)\(last)"
+        }()
+        let syncItem = NSMenuItem(title: syncTitle, action: nil, keyEquivalent: "")
+        syncItem.isEnabled = false
+        menu.addItem(syncItem)
         let lvl = store.profile.level.map { " (сейчас \($0.title))" } ?? ""
         menu.addItem(action("Тест уровня\(lvl)", #selector(startLevelTest)))
         menu.addItem(action(generating ? "Пополняю фразы…" : "Пополнить фразы (Claude)", #selector(refillNow)))
