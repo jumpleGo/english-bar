@@ -68,6 +68,12 @@ struct HomeView: View {
         .onAppear {
             state.reload()
             if sync.code.count == 6 { sync.sync { state.reload(); Notifier.shared.reschedule() } }
+            // Скриншоты для статьи: -shotTab 0…2, -shotFlip 1, -shotInfo 1, -shotQuiz 1
+            let d = UserDefaults.standard
+            if d.object(forKey: "shotTab") != nil { tab = d.integer(forKey: "shotTab") }
+            if d.bool(forKey: "shotFlip") { state.flipped = true }
+            if d.bool(forKey: "shotInfo") { showCoach = true }
+            if d.bool(forKey: "shotQuiz") { startQuiz() }
         }
         // Ссылки из виджетов: englishbar://quiz, englishbar://video?id=…
         .onOpenURL { url in

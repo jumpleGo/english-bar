@@ -93,7 +93,8 @@ struct EnglishBarPhoneApp: App {
             HomeView()
                 .environmentObject(state)
                 .task {
-                    _ = await Notifier.shared.requestAccess()
+                    // В режиме скриншотов системный запрос не нужен
+                    if UserDefaults.standard.object(forKey: "shotTab") == nil { _ = await Notifier.shared.requestAccess() }
                     Notifier.shared.reschedule()
                 }
         }
