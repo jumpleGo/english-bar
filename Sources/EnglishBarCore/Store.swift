@@ -51,12 +51,15 @@ private struct Snapshot: Codable {
     var rules: [GrammarRule] = []
     var drills: [Drill] = []
     var log: [Answer] = []
+    // goal — старый формат (одна цель), goals — до трёх активных и история
     var goal: Goal?
+    var goals: [Goal] = []
     var plan: CoachPlan?
+    var stats: [String: [String: Int]] = [:]
 
-    init(items: [Item], memory: [String: Memory], profile: Profile, rules: [GrammarRule], drills: [Drill], log: [Answer], goal: Goal?, plan: CoachPlan?) {
+    init(items: [Item], memory: [String: Memory], profile: Profile, rules: [GrammarRule], drills: [Drill], log: [Answer], goals: [Goal], plan: CoachPlan?, stats: [String: [String: Int]]) {
         self.items = items; self.memory = memory; self.profile = profile; self.rules = rules; self.drills = drills
-        self.log = log; self.goal = goal; self.plan = plan
+        self.log = log; self.goals = goals; self.plan = plan; self.stats = stats
     }
 
     // Старые файлы без правил тоже читаются
@@ -69,7 +72,10 @@ private struct Snapshot: Codable {
         drills = try c.decodeIfPresent([Drill].self, forKey: .drills) ?? []
         log = try c.decodeIfPresent([Answer].self, forKey: .log) ?? []
         goal = try c.decodeIfPresent(Goal.self, forKey: .goal)
+        goals = try c.decodeIfPresent([Goal].self, forKey: .goals) ?? goal.map { [$0] } ?? []
+        goal = nil
         plan = try c.decodeIfPresent(CoachPlan.self, forKey: .plan)
+        stats = try c.decodeIfPresent([String: [String: Int]].self, forKey: .stats) ?? [:]
     }
 }
 
@@ -82,8 +88,38 @@ public final class Store: @unchecked Sendable {
     public var drills: [Drill] = []
     // Журнал ответов, цель и разбор тренера
     public var log: [Answer] = []
-    public var goal: Goal?
+    // Все цели: активные (до трёх) и прошлые — прошлые не удаляются
+    public var goals: [Goal] = []
+    public static let maxGoals = 3
+
+    public var activeGoals: [Goal] { goals.filter { $0.active && $0.end > Date() } }
+
+    // Совместимость: первая активная цель; присвоение заменяет активные
+    public var goal: Goal? {
+        get { activeGoals.first }
+        set { if let g = newValue { addGoal(g, replace: true) } else { endGoals() } }
+    }
+
+    public func addGoal(_ g: Goal, replace: Bool) {
+        if replace { endGoals() }
+        goals.append(g)
+        // Больше трёх активных — старейшая уходит в историю
+        while activeGoals.count > Store.maxGoals, let old = activeGoals.first { endGoal(old.id) }
+    }
+
+    public func endGoal(_ id: String) {
+        for i in goals.indices where goals[i].id == id && goals[i].active {
+            goals[i].active = false
+            goals[i].updated = Date()
+        }
+    }
+
+    public func endGoals() { for g in activeGoals { endGoal(g.id) } }
     public var plan: CoachPlan?
+    // Статистика по дням навсегда: ключ «устройство|день» → счётчики (ответы, карточки, видео…)
+    public var stats: [String: [String: Int]] = [:]
+    // Чьи счётчики пишем: мак и телефон считают отдельно, при синхронизации не задваиваются
+    nonisolated(unsafe) public static var device = "mac"
 
     public static var defaultURL: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -101,7 +137,7 @@ public final class Store: @unchecked Sendable {
         if let data = try? Data(contentsOf: url) {
             if let snap = try? JSONDecoder().decode(Snapshot.self, from: data) {
                 items = snap.items; memory = snap.memory; profile = snap.profile; rules = snap.rules; drills = snap.drills
-                log = snap.log; goal = snap.goal; plan = snap.plan
+                log = snap.log; goals = snap.goals; plan = snap.plan; stats = snap.stats
                 mergeStarter()
                 return
             }
@@ -175,23 +211,17 @@ public final class Store: @unchecked Sendable {
     // MARK: синхронизация мак ↔ iPhone
 
     public func exportData() -> Data? {
-        try? JSONEncoder().encode(Snapshot(items: items, memory: memory, profile: profile, rules: rules, drills: drills, log: log, goal: goal, plan: plan))
+        try? JSONEncoder().encode(Snapshot(items: items, memory: memory, profile: profile, rules: rules, drills: drills, log: log, goals: goals, plan: plan, stats: stats))
     }
 
     // Объединение: элементы и наборы — союз, прогресс — у того, кто повторял больше
     public func merge(_ data: Data) {
         guard let remote = try? JSONDecoder().decode(Snapshot.self, from: data) else { return }
+        mergeVolatile(remote)
         let known = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         for it in remote.items where known[it.id] == nil { items.append(it) }
         for it in remote.items where it.lit != nil {
             if let i = items.firstIndex(where: { $0.id == it.id }), items[i].lit == nil { items[i].lit = it.lit }
-        }
-        for (id, rm) in remote.memory {
-            if let lm = memory[id] {
-                if rm.seen > lm.seen || (rm.seen == lm.seen && rm.due > lm.due) { memory[id] = rm }
-            } else {
-                memory[id] = rm
-            }
         }
         for (k, t) in remote.profile.customSets where profile.customSets[k] == nil {
             profile.customSets[k] = t
@@ -199,13 +229,6 @@ public final class Store: @unchecked Sendable {
         }
         if profile.level == nil { profile.level = remote.profile.level }
         addGrammar(rules: remote.rules, drills: remote.drills)
-        // Журнал — союз без дублей, цель и разбор — более свежие
-        var seenLog = Set(log.map { "\($0.t.timeIntervalSince1970)|\($0.id)" })
-        log += remote.log.filter { seenLog.insert("\($0.t.timeIntervalSince1970)|\($0.id)").inserted }
-        log.sort { $0.t < $1.t }
-        if log.count > Coach.logLimit { log.removeFirst(log.count - Coach.logLimit) }
-        if let g = remote.goal, g.updated > (goal?.updated ?? .distantPast) { goal = g }
-        if let p = remote.plan, p.date > (plan?.date ?? .distantPast) { plan = p }
         // Каналы и видео: союз по ссылке, у совпадающих — более свежий список роликов
         for src in remote.profile.sources {
             if let i = profile.sources.firstIndex(where: { $0.url == src.url }) {
@@ -216,10 +239,55 @@ public final class Store: @unchecked Sendable {
         }
     }
 
+    // Прогресс, журнал, цель, разбор и статистика: объединяем, ничего не теряя
+    private func mergeVolatile(_ remote: Snapshot) {
+        for (id, rm) in remote.memory {
+            if let lm = memory[id] {
+                if rm.seen > lm.seen || (rm.seen == lm.seen && rm.due > lm.due) { memory[id] = rm }
+            } else {
+                memory[id] = rm
+            }
+        }
+        var seenLog = Set(log.map { "\($0.t.timeIntervalSince1970)|\($0.id)" })
+        log += remote.log.filter { seenLog.insert("\($0.t.timeIntervalSince1970)|\($0.id)").inserted }
+        log.sort { $0.t < $1.t }
+        if log.count > Coach.logLimit { log.removeFirst(log.count - Coach.logLimit) }
+        for g in remote.goals {
+            if let i = goals.firstIndex(where: { $0.id == g.id }) {
+                if g.updated > goals[i].updated { goals[i] = g }
+            } else {
+                goals.append(g)
+            }
+        }
+        if let p = remote.plan, p.date > (plan?.date ?? .distantPast) { plan = p }
+        for (k, counters) in remote.stats {
+            for (name, v) in counters where v > (stats[k]?[name] ?? 0) { stats[k, default: [:]][name] = v }
+        }
+    }
+
+    public static func dayKey(_ d: Date) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: d)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    public func bump(_ name: String, by n: Int = 1, now: Date = Date()) {
+        stats["\(Store.device)|\(Store.dayKey(now))", default: [:]][name, default: 0] += n
+    }
+
+    // Сумма по всем устройствам за день
+    public func day(_ d: Date) -> [String: Int] {
+        let key = Store.dayKey(d)
+        var out: [String: Int] = [:]
+        for (k, c) in stats where k.hasSuffix("|" + key) { for (n, v) in c { out[n, default: 0] += v } }
+        return out
+    }
+
     public func item(_ id: String) -> Item? { items.first { $0.id == id } }
 
     public func save() {
-        let snap = Snapshot(items: items, memory: memory, profile: profile, rules: rules, drills: drills, log: log, goal: goal, plan: plan)
+        // Файл мог изменить кто-то ещё (виджет, остров, синхронизация) — сначала подмешиваем его
+        if let data = try? Data(contentsOf: url), let disk = try? JSONDecoder().decode(Snapshot.self, from: data) { mergeVolatile(disk) }
+        let snap = Snapshot(items: items, memory: memory, profile: profile, rules: rules, drills: drills, log: log, goals: goals, plan: plan, stats: stats)
         let enc = JSONEncoder()
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         if let data = try? enc.encode(snap) { try? data.write(to: url, options: .atomic) }

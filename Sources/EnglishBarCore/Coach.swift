@@ -26,6 +26,8 @@ public struct Goal: Codable, Equatable, Sendable {
     public var active: Bool
     public var updated: Date
 
+    public var id: String { "\(title)|\(Int(start.timeIntervalSince1970))" }
+
     public init(title: String, topics: [String], rules: [String], days: Int = 7, share: Double = 0.6, now: Date = Date()) {
         self.title = title; self.topics = topics; self.rules = rules
         start = now; end = now.addingTimeInterval(Double(days) * 86_400)
@@ -55,7 +57,7 @@ public struct Coach {
     public let store: Store
     public init(store: Store) { self.store = store }
 
-    public static let logLimit = 2000
+    public static let logLimit = 20000
     static let window = 400
 
     // Тема ответа: тема фразы или правило упражнения
@@ -108,9 +110,30 @@ public struct Coach {
 
     // MARK: цель
 
+    public func activeGoals(now: Date = Date()) -> [Goal] {
+        store.goals.filter { $0.active && now < $0.end }
+    }
+
+    // Все активные цели одной общей целью: темы и правила вместе, общая доля 60%
     public func activeGoal(now: Date = Date()) -> Goal? {
-        guard let g = store.goal, g.active, now < g.end else { return nil }
+        let list = activeGoals(now: now)
+        guard let first = list.first else { return nil }
+        if list.count == 1 { return first }
+        var g = first
+        g.title = list.map(\.title).joined(separator: " + ")
+        g.topics = Array(Set(list.flatMap(\.topics)))
+        g.rules = Array(Set(list.flatMap(\.rules)))
+        g.share = list.map(\.share).max() ?? 0.6
+        g.start = list.map(\.start).min() ?? first.start
+        g.end = list.map(\.end).max() ?? first.end
         return g
+    }
+
+    // Похожи ли цели: общие темы/правила или общие слова в названии
+    public func related(_ a: Goal, _ b: Goal) -> Bool {
+        if !Set(a.topics).isDisjoint(with: b.topics) || !Set(a.rules).isDisjoint(with: b.rules) { return true }
+        let words: (String) -> Set<String> = { Set($0.lowercased().split { !$0.isLetter }.map(String.init).filter { $0.count > 3 }) }
+        return !words(a.title).isDisjoint(with: words(b.title))
     }
 
     public func inGoal(_ item: Item, _ g: Goal) -> Bool { g.topics.contains(item.topic) }

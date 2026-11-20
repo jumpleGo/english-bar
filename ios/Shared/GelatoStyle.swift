@@ -104,6 +104,7 @@ enum Videos {
     @available(iOSApplicationExtension, unavailable)
     static func open(_ id: String) {
         var w = watched; w.insert(id); watched = w
+        let s = Shared.store(); s.bump("videos"); s.save()
         let app = URL(string: "youtube://watch?v=\(id)")!
         let web = URL(string: "https://www.youtube.com/watch?v=\(id)")!
         UIApplication.shared.open(app) { ok in if !ok { UIApplication.shared.open(web) } }

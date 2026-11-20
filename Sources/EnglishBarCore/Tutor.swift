@@ -60,6 +60,7 @@ public struct Tutor {
 
     // Элемент показан в статус-баре: попадает в «пройденное»
     public func markShown(_ item: Item, now: Date) {
+        store.bump("cards", now: now)
         if store.memory[item.id] == nil {
             var m = Memory.new(now: now)
             m.due = now.addingTimeInterval(3600)
@@ -78,6 +79,13 @@ public struct Tutor {
 
     func log(_ id: String, skill: String, ok: Bool, picked: String? = nil, now: Date) {
         store.log.append(Answer(t: now, id: id, skill: skill, ok: ok, picked: picked))
+        if skill == "card" {
+            store.bump(ok ? "known" : "hard", now: now)
+        } else {
+            store.bump("answers", now: now)
+            if ok { store.bump("correct", now: now) }
+            store.bump("skill:" + skill, now: now)
+        }
         if store.log.count > Coach.logLimit { store.log.removeFirst(store.log.count - Coach.logLimit) }
     }
 

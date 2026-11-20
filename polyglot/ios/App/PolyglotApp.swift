@@ -69,6 +69,7 @@ struct PolyglotApp: App {
 struct PGHome: View {
     @EnvironmentObject var state: PGState
     @State private var quiz: QuizRun?
+    @State private var pendingGoal: Goal?
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -118,6 +119,15 @@ struct PGHome: View {
             state.reload()
             if state.needsLevel { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { startLevel() } }
         }
+        .confirmationDialog("Уже есть цель", isPresented: Binding(get: { pendingGoal != nil }, set: { if !$0 { pendingGoal = nil } }), titleVisibility: .visible, presenting: pendingGoal) { g in
+            if Coach(store: state.store).activeGoals().count < Store.maxGoals {
+                Button("Добавить ещё одной целью") { state.store.addGoal(g, replace: false); state.save(); state.next() }
+            }
+            Button("Заменить текущие", role: .destructive) { state.store.addGoal(g, replace: true); state.save(); state.next() }
+            Button("Отмена", role: .cancel) {}
+        } message: { _ in
+            Text("Сейчас: " + Coach(store: state.store).activeGoals().map(\.title).joined(separator: ", ") + ". Прогресс сохранится. Разные темы делят 60% тестов и качаются медленнее — лучше брать похожие.")
+        }
         .fullScreenCover(item: $quiz) { run in
             PGQuizView(run: run) { quiz = nil; state.reload() }.environmentObject(state)
         }
@@ -153,17 +163,12 @@ struct PGHome: View {
                 Menu {
                     ForEach(topics, id: \.self) { t in
                         Button(coach.title(ofTopic: t)) {
-                            state.store.goal = Goal(title: coach.title(ofTopic: t), topics: [t], rules: [])
-                            state.save()
-                            state.next()
+                            let g = Goal(title: coach.title(ofTopic: t), topics: [t], rules: [])
+                            if coach.activeGoals().isEmpty { state.store.addGoal(g, replace: false); state.save(); state.next() } else { pendingGoal = g }
                         }
                     }
-                    if coach.activeGoal() != nil {
-                        Button("Снять цель", role: .destructive) {
-                            state.store.goal?.active = false
-                            state.store.goal?.updated = Date()
-                            state.save()
-                        }
+                    ForEach(coach.activeGoals(), id: \.id) { g in
+                        Button("Завершить: \(g.title)", role: .destructive) { state.store.endGoal(g.id); state.save() }
                     }
                 } label: { Text(coach.activeGoal() == nil ? "Выбрать" : "Сменить") }
                 .buttonStyle(GelButtonStyle(compact: true))

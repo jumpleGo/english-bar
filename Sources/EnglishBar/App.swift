@@ -475,15 +475,23 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func addCoachItems(to menu: NSMenu) {
         let coach = Coach(store: store)
+        let goals = coach.activeGoals()
         let goalItem: NSMenuItem
         let goalMenu = NSMenu()
-        if let g = coach.activeGoal() {
-            goalItem = NSMenuItem(title: "Цель: \(short(g.title, 24)) — \(Int(coach.goalProgress(g) * 100))%, \(coach.daysLeft(g)) дн.", action: nil, keyEquivalent: "")
-            goalMenu.addItem(action("Снять цель", #selector(clearGoal)))
-            goalMenu.addItem(.separator())
-            goalMenu.addItem(disabled("Сменить на:"))
-        } else {
+        if goals.isEmpty {
             goalItem = NSMenuItem(title: "Поставить цель на неделю", action: nil, keyEquivalent: "")
+        } else {
+            let p = coach.activeGoal().map { Int(coach.goalProgress($0) * 100) } ?? 0
+            goalItem = NSMenuItem(title: goals.count == 1 ? "Цель: \(short(goals[0].title, 24)) — \(p)%" : "Цели (\(goals.count)) — \(p)%", action: nil, keyEquivalent: "")
+            for g in goals {
+                let it = action("Завершить: \(g.title) — \(Int(coach.goalProgress(g) * 100))%", #selector(endGoal(_:)))
+                it.representedObject = g.id
+                goalMenu.addItem(it)
+            }
+            goalMenu.addItem(.separator())
+        }
+        if goals.count < Store.maxGoals || !goals.isEmpty {
+            goalMenu.addItem(disabled(goals.isEmpty ? "Выбрать:" : "Добавить или заменить:"))
         }
         for (key, title) in store.profile.customSets.sorted(by: { $0.value < $1.value }) {
             let it = action("Набор: \(title)", #selector(setGoal(_:)))
@@ -500,11 +508,21 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         goalItem.submenu = goalMenu
         menu.addItem(goalItem)
-        let text = store.plan.map { $0.summary } ?? coach.insight()
-        for line in wrap(text, width: 44) { menu.addItem(disabled(line)) }
+
+        // Разбор и статистика — в подменю, чтобы меню оставалось коротким
         let n = coach.answersSinceReview, need = Coach.reviewThreshold
-        menu.addItem(disabled(n >= need ? "Разбор ночью в 3:00 — ответов достаточно" : "До ночного разбора: \(n) из \(need) ответов"))
-        menu.addItem(action(reviewing ? "Тренер разбирает ваши ответы…" : "Разбор от тренера сейчас", #selector(reviewNow)))
+        let coachItem = NSMenuItem(title: n >= need ? "Тренер: \(n) из \(need) ✓" : "Тренер: \(n) из \(need) до разбора", action: nil, keyEquivalent: "")
+        let coachMenu = NSMenu()
+        let text = store.plan.map { $0.summary } ?? coach.insight()
+        for line in wrap(text, width: 44) { coachMenu.addItem(disabled(line)) }
+        coachMenu.addItem(.separator())
+        let today = store.day(Date())
+        coachMenu.addItem(disabled("Сегодня: ответов \(today["answers"] ?? 0), верно \(today["correct"] ?? 0)"))
+        coachMenu.addItem(disabled("Карточек \(today["cards"] ?? 0), видео \(today["videos"] ?? 0)"))
+        coachMenu.addItem(disabled(n > need ? "+\(n - need) сверх нормы — разбор будет точнее" : "Разбор ночью в 3:00"))
+        coachMenu.addItem(action(reviewing ? "Тренер разбирает ваши ответы…" : "Разбор сейчас", #selector(reviewNow)))
+        coachItem.submenu = coachMenu
+        menu.addItem(coachItem)
         menu.addItem(.separator())
     }
 
@@ -539,18 +557,40 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc func setGoal(_ sender: NSMenuItem) {
         guard let parts = (sender.representedObject as? String)?.split(separator: "\t").map(String.init), parts.count == 2 else { return }
-        if parts[0] == "set" {
-            store.goal = Goal(title: store.profile.customSets[parts[1]] ?? "Цель", topics: [parts[1]], rules: [])
+        let g = parts[0] == "set"
+            ? Goal(title: store.profile.customSets[parts[1]] ?? "Цель", topics: [parts[1]], rules: [])
+            : Goal(title: store.rules.first { $0.id == parts[1] }?.title ?? "Правило", topics: [], rules: [parts[1]])
+        let coach = Coach(store: store)
+        let current = coach.activeGoals()
+        if current.isEmpty {
+            store.addGoal(g, replace: false)
         } else {
-            store.goal = Goal(title: store.rules.first { $0.id == parts[1] }?.title ?? "Правило", topics: [], rules: [parts[1]])
+            // Подтверждение: что уже есть, и совет брать связанные цели
+            let a = NSAlert()
+            a.messageText = "Уже есть цель"
+            let list = current.map { "• \($0.title) — \(Int(coach.goalProgress($0) * 100))%" }.joined(separator: "\n")
+            let unrelated = current.contains { !coach.related($0, g) }
+            a.informativeText = list + "\n\nПрогресс прошлых целей сохранится.\n" + (unrelated
+                ? "Новая цель не похожа на текущие: 60% тестов поделятся между ними, и каждая будет качаться медленнее. Лучше брать связанные темы."
+                : "Цели похожи — их можно качать вместе.")
+            if current.count < Store.maxGoals { a.addButton(withTitle: "Добавить второй целью") }
+            a.addButton(withTitle: "Заменить")
+            a.addButton(withTitle: "Отмена")
+            NSApp.activate(ignoringOtherApps: true)
+            let r = a.runModal()
+            let addIdx: NSApplication.ModalResponse = current.count < Store.maxGoals ? .alertFirstButtonReturn : NSApplication.ModalResponse(rawValue: -1)
+            let replaceIdx: NSApplication.ModalResponse = current.count < Store.maxGoals ? .alertSecondButtonReturn : .alertFirstButtonReturn
+            if r == addIdx { store.addGoal(g, replace: false) }
+            else if r == replaceIdx { store.addGoal(g, replace: true) }
+            else { return }
         }
         store.save()
         rotate(force: true)
     }
 
-    @objc func clearGoal() {
-        store.goal?.active = false
-        store.goal?.updated = Date()
+    @objc func endGoal(_ sender: NSMenuItem) {
+        guard let id = sender.representedObject as? String else { return }
+        store.endGoal(id)
         store.save()
     }
 
@@ -619,10 +659,12 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc func togglePlayer() { Player.shared.toggleVisible() }
     @objc func nextVideo() {
+        store.bump("videos"); store.save()
         Player.shared.setAudioOnly(false)
         if !Player.shared.playNext(from: store.profile.sources) { openVideos() }
     }
     @objc func nextAudio() {
+        store.bump("videos"); store.save()
         Player.shared.setAudioOnly(true)
         if !Player.shared.playNext(from: store.profile.sources) { openVideos() }
     }
@@ -649,6 +691,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     @objc func stopVideo() { Player.shared.stop() }
     @objc func playVideo(_ sender: NSMenuItem) {
+        store.bump("videos"); store.save()
         guard let raw = sender.representedObject as? String else { return }
         let parts = raw.split(separator: "\t", maxSplits: 1).map(String.init)
         Player.shared.play(YouTube.Video(id: parts[0], title: parts.count > 1 ? parts[1] : ""))

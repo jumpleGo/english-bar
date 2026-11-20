@@ -10,6 +10,7 @@ struct HomeView: View {
     @State private var showSettings = false
     @State private var tab = 0
     @State private var showCoach = false
+    @State private var pendingGoal: Goal?
     @State private var photoItems: [PhotosPickerItem] = []
     @State private var uploadNote: String?
     @Environment(\.scenePhase) private var phase
@@ -41,6 +42,13 @@ struct HomeView: View {
         .background { paper.ignoresSafeArea() }
         .foregroundStyle(Gel.navy)
         .sheet(isPresented: $showSettings) { SettingsView(sync: sync).environmentObject(state) }
+        .confirmationDialog("Уже есть цель", isPresented: Binding(get: { pendingGoal != nil }, set: { if !$0 { pendingGoal = nil } }), titleVisibility: .visible, presenting: pendingGoal) { g in
+            if Coach(store: state.store).activeGoals().count < Store.maxGoals {
+                Button("Добавить ещё одной целью") { state.store.addGoal(g, replace: false); saveGoals() }
+            }
+            Button("Заменить текущие", role: .destructive) { state.store.addGoal(g, replace: true); saveGoals() }
+            Button("Отмена", role: .cancel) {}
+        } message: { g in Text(goalWarning(g)) }
         .sheet(isPresented: $showCoach) { CoachInfoView().environmentObject(state).presentationDetents([.medium, .large]) }
         .fullScreenCover(isPresented: Binding(get: { quiz != nil }, set: { if !$0 { quiz = nil } })) {
             if let q = quiz {
@@ -104,8 +112,8 @@ struct HomeView: View {
         let freshPlan = state.store.plan.map { Date().timeIntervalSince($0.date) < 20 * 3600 } ?? false
         return HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(g.map { "Цель: \($0.title)" } ?? "Цель не выбрана").font(Gel.manrope(14)).lineLimit(1)
-                Text(freshPlan ? "Разбор готов ✓" : "До разбора \(min(n, need)) из \(need)")
+                Text(g.map { coach.activeGoals().count > 1 ? "Цели: \($0.title)" : "Цель: \($0.title)" } ?? "Цель не выбрана").font(Gel.manrope(14)).lineLimit(1)
+                Text(n > need ? "Разбор: \(n) из \(need) · +\(n - need) сверх нормы" : (n == need ? "Разбор: норма есть ✓" : (freshPlan && n == 0 ? "Разбор готов ✓" : "До разбора \(n) из \(need)")))
                     .font(Gel.manrope(12, heavy: false)).opacity(0.65)
             }
             Spacer(minLength: 6)
@@ -118,19 +126,34 @@ struct HomeView: View {
     }
 
     private func goalButton(title: String, topics: [String], rules: [String]) -> some View {
-        let isGoal = Coach(store: state.store).activeGoal().map { $0.topics == topics && $0.rules == rules } ?? false
-        return Button(isGoal ? "Цель ✓" : "Цель") {
-            if isGoal {
-                state.store.goal?.active = false
-                state.store.goal?.updated = Date()
+        let active = Coach(store: state.store).activeGoals()
+        let mine = active.first { $0.topics == topics && $0.rules == rules }
+        return Button(mine != nil ? "Цель ✓" : "Цель") {
+            if let m = mine {
+                state.store.endGoal(m.id)
+                saveGoals()
             } else {
-                state.store.goal = Goal(title: title, topics: topics, rules: rules)
+                let g = Goal(title: title, topics: topics, rules: rules)
+                if active.isEmpty { state.store.addGoal(g, replace: false); saveGoals() } else { pendingGoal = g }
             }
-            state.save()
-            // Цель сразу уходит на мак, чтобы его разбор учитывал её
-            if sync.code.count == 6 { sync.sync { state.reload() } }
         }
-        .buttonStyle(GelButtonStyle(primary: isGoal, compact: true))
+        .buttonStyle(GelButtonStyle(primary: mine != nil, compact: true))
+    }
+
+    private func saveGoals() {
+        state.save()
+        // Цели сразу уходят на мак, чтобы его разбор учитывал их
+        if sync.code.count == 6 { sync.sync { state.reload() } }
+    }
+
+    private func goalWarning(_ g: Goal) -> String {
+        let coach = Coach(store: state.store)
+        let current = coach.activeGoals()
+        let list = current.map { "• \($0.title) — \(Int(coach.goalProgress($0) * 100))%" }.joined(separator: "\n")
+        let unrelated = current.contains { !coach.related($0, g) }
+        return list + "\n\nПрогресс прошлых целей сохранится. " + (unrelated
+            ? "Новая цель не похожа на текущие: 60% тестов поделятся между ними, и каждая будет качаться медленнее. Лучше брать связанные темы."
+            : "Цели похожи — их удобно качать вместе.")
     }
 
     private func startRulesQuiz(_ ruleId: String? = nil, title: String = "Правила") {
@@ -366,12 +389,23 @@ struct CoachInfoView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Тренер").font(Gel.hand(30)).foregroundStyle(Gel.blue)
-                if let g = coach.activeGoal() {
-                    let p = coach.goalProgress(g)
-                    Text("Цель: \(g.title)").font(Gel.manrope(18)).fixedSize(horizontal: false, vertical: true)
-                    ProgressView(value: p).tint(Gel.navy)
-                    Text("\(Int(p * 100))% · осталось \(coach.daysLeft(g)) дн. · в тестах \(Int(g.share * 100))% по цели, остальное — слова и повторение")
+                let goals = coach.activeGoals()
+                if !goals.isEmpty {
+                    ForEach(goals, id: \.id) { g in
+                        let p = coach.goalProgress(g)
+                        Text("Цель: \(g.title)").font(Gel.manrope(17)).fixedSize(horizontal: false, vertical: true)
+                        ProgressView(value: p).tint(Gel.navy)
+                        Text("\(Int(p * 100))% · осталось \(coach.daysLeft(g)) дн.").font(Gel.manrope(13, heavy: false)).opacity(0.7)
+                    }
+                    Text("Цели вместе занимают 60% тестов, остальное — слова и повторение.")
                         .font(Gel.manrope(13, heavy: false)).opacity(0.7).fixedSize(horizontal: false, vertical: true)
+                    let past = state.store.goals.filter { !$0.active || $0.end <= Date() }.suffix(5)
+                    if !past.isEmpty {
+                        Text("Прошлые цели").font(Gel.manrope(15)).padding(.top, 4)
+                        ForEach(Array(past), id: \.id) { g in
+                            Text("\(g.title) — \(Int(coach.goalProgress(g) * 100))%").font(Gel.manrope(13, heavy: false)).opacity(0.7)
+                        }
+                    }
                 } else {
                     Text("Цель не выбрана — поставьте её в «Материалах» кнопкой «Цель».").font(Gel.manrope(15, heavy: false))
                 }
@@ -382,8 +416,10 @@ struct CoachInfoView: View {
                     if !plan.focus.isEmpty { Text(plan.focus.joined(separator: " · ")).font(Gel.hand(20)).foregroundStyle(Gel.blue) }
                     Text(plan.date.formatted(date: .abbreviated, time: .shortened)).font(Gel.manrope(12, heavy: false)).opacity(0.5)
                 }
-                Text("Следующий разбор: \(min(n, need)) из \(need) ответов, ночью в 3:00 на маке")
-                    .font(Gel.manrope(13, heavy: false)).opacity(0.7)
+                Text("К следующему разбору: \(n) ответов (норма \(need)) — чем больше, тем точнее подстройка. Ночью в 3:00 на маке.")
+                    .font(Gel.manrope(13, heavy: false)).opacity(0.7).fixedSize(horizontal: false, vertical: true)
+                Divider()
+                StatsWeek(store: state.store)
                 Divider()
                 Text("Сейчас").font(Gel.manrope(18))
                 Text(coach.insight()).font(Gel.manrope(15, heavy: false)).fixedSize(horizontal: false, vertical: true)
@@ -392,5 +428,40 @@ struct CoachInfoView: View {
         }
         .foregroundStyle(Gel.navy)
         .background(Gel.cream.ignoresSafeArea())
+    }
+}
+
+// Статистика за 7 дней: ответы (верные — жёлтым), карточки и видео
+struct StatsWeek: View {
+    let store: Store
+
+    var body: some View {
+        let days = (0..<7).reversed().map { Calendar.current.date(byAdding: .day, value: -$0, to: Date())! }
+        let data = days.map { store.day($0) }
+        let maxA = max(1, data.map { $0["answers"] ?? 0 }.max() ?? 1)
+        let total = store.stats.values.reduce(into: [String: Int]()) { acc, c in for (k, v) in c { acc[k, default: 0] += v } }
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Статистика").font(Gel.manrope(18))
+            HStack(alignment: .bottom, spacing: 8) {
+                ForEach(Array(days.enumerated()), id: \.offset) { i, d in
+                    let a = data[i]["answers"] ?? 0, c = data[i]["correct"] ?? 0
+                    VStack(spacing: 4) {
+                        Text("\(a)").font(Gel.manrope(11)).monospacedDigit()
+                        ZStack(alignment: .bottom) {
+                            RoundedRectangle(cornerRadius: 5).fill(Gel.navy.opacity(0.15))
+                                .frame(height: max(4, 90 * CGFloat(a) / CGFloat(maxA)))
+                            RoundedRectangle(cornerRadius: 5).fill(Gel.yellow)
+                                .overlay(RoundedRectangle(cornerRadius: 5).stroke(Gel.navy, lineWidth: 1.2))
+                                .frame(height: a == 0 ? 0 : max(4, 90 * CGFloat(c) / CGFloat(maxA)))
+                        }
+                        .frame(height: 90, alignment: .bottom)
+                        Text(d.formatted(.dateTime.weekday(.short))).font(Gel.manrope(11, heavy: false)).opacity(0.6)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            Text("Всего: ответов \(total["answers"] ?? 0), верно \(total["correct"] ?? 0), карточек \(total["cards"] ?? 0), «знаю» \(total["known"] ?? 0), видео \(total["videos"] ?? 0)")
+                .font(Gel.manrope(13, heavy: false)).opacity(0.75).fixedSize(horizontal: false, vertical: true)
+        }
     }
 }

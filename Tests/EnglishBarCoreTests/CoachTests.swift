@@ -100,3 +100,37 @@ private func goalSet(_ s: Store) -> String {
     let c = Store(url: b.url)
     #expect(c.log.count == 1 && c.goal?.title == "G")
 }
+
+@Test func saveKeepsOtherWritersProgress() {
+    let a = tmpStore()
+    a.save()
+    let b = Store(url: a.url)
+    Tutor(store: a).record(itemId: a.items[0].id, correct: true, skill: "meaning")
+    a.goal = Goal(title: "G", topics: [], rules: [])
+    a.save()
+    // b загружен до изменений a и сохраняется позже — ничего из a не должно пропасть
+    Tutor(store: b).record(itemId: b.items[1].id, correct: false, skill: "build")
+    b.save()
+    let c = Store(url: a.url)
+    #expect(c.log.count == 2)
+    #expect(c.goal?.title == "G")
+    #expect(c.day(Date())["answers"] == 1)
+}
+
+@Test func multipleGoalsAndHistory() {
+    let s = tmpStore()
+    let k1 = goalSet(s)
+    let k2 = s.addSet(title: "Урок 2", items: (0..<6).map { Item(id: "two:\($0)", kind: .phrase, en: "second goal phrase \($0)", ru: "в \($0)", example: "", topic: "", level: .b1) })
+    s.addGoal(Goal(title: "A", topics: [k1], rules: []), replace: false)
+    s.addGoal(Goal(title: "B", topics: [k2], rules: [], now: Date().addingTimeInterval(1)), replace: false)
+    let c = Coach(store: s)
+    #expect(c.activeGoals().count == 2)
+    #expect(Set(c.activeGoal()!.topics) == [k1, k2])
+    let qs = QuizBuilder(store: s).quiz(scope: .learned, count: 10)
+    #expect(qs.filter { $0.item.topic == k1 || $0.item.topic == k2 }.count == 6)
+    s.addGoal(Goal(title: "C", topics: [k1], rules: [], now: Date().addingTimeInterval(2)), replace: true)
+    #expect(c.activeGoals().map(\.title) == ["C"])
+    #expect(s.goals.count == 3)
+    s.save()
+    #expect(Store(url: s.url).goals.count == 3)
+}

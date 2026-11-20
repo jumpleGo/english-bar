@@ -13,7 +13,10 @@ enum Shared {
 
     static var defaults: UserDefaults { UserDefaults(suiteName: group) ?? .standard }
 
-    static func store() -> Store { Store(url: storeURL) }
+    static func store() -> Store {
+        Store.device = "phone"
+        return Store(url: storeURL)
+    }
 
     // Розовый градиент, как у карточки в статус-баре мака
     static let gradient = LinearGradient(
