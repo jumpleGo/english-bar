@@ -220,8 +220,10 @@ public final class Store: @unchecked Sendable {
         mergeVolatile(remote)
         let known = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         for it in remote.items where known[it.id] == nil { items.append(it) }
-        for it in remote.items where it.lit != nil {
-            if let i = items.firstIndex(where: { $0.id == it.id }), items[i].lit == nil { items[i].lit = it.lit }
+        for it in remote.items where it.lit != nil || it.exRu != nil {
+            guard let i = items.firstIndex(where: { $0.id == it.id }) else { continue }
+            if items[i].lit == nil { items[i].lit = it.lit }
+            if items[i].exRu == nil { items[i].exRu = it.exRu }
         }
         for (k, t) in remote.profile.customSets where profile.customSets[k] == nil {
             profile.customSets[k] = t

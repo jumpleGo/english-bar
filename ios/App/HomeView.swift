@@ -316,10 +316,15 @@ struct HomeView: View {
         let flip = state.flipped
         return VStack(alignment: .leading, spacing: 12) {
             Text(flip ? item.ru : item.en)
-                .font(Gel.manrope(28, heavy: !flip))
+                .font(Gel.manrope(28))
                 .fixedSize(horizontal: false, vertical: true)
-            if !item.example.isEmpty {
-                Text(item.example).font(Gel.hand(21)).foregroundStyle(Gel.blue)
+            // Оборот: перевод слова и перевод примера; лицо — пример
+            let ex = flip ? (item.exRu ?? "") : item.example
+            if !ex.isEmpty {
+                Text(ex).font(Gel.manrope(18)).foregroundStyle(Gel.blue).fixedSize(horizontal: false, vertical: true)
+            }
+            if flip, let lit = item.lit {
+                Text(lit).font(Gel.manrope(14, heavy: false)).opacity(0.7).fixedSize(horizontal: false, vertical: true)
             }
             Button { PhoneSpeaker.shared.say(item.en) } label: { Image(systemName: "speaker.wave.2.fill") }
                 .buttonStyle(GelButtonStyle(primary: true))

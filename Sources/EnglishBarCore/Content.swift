@@ -30,10 +30,10 @@ public enum Content {
 
     // База другого языка из JSON (формат как в polyglot/Content/<lang>.json)
     public static func load(_ data: Data, prefix: String) -> [Item] {
-        struct Row: Decodable { let kind: ItemKind; let en: String; let ru: String; let ex: String?; let topic: String; let level: Level; let tr: String?; let lit: String? }
+        struct Row: Decodable { let kind: ItemKind; let en: String; let ru: String; let ex: String?; let topic: String; let level: Level; let tr: String?; let lit: String?; let exRu: String? }
         guard let rows = try? JSONDecoder().decode([Row].self, from: data) else { return [] }
         return rows.map { Item(id: "\(prefix):" + $0.en.lowercased(), kind: $0.kind, en: $0.en, ru: $0.ru,
-                               example: $0.ex ?? "", topic: $0.topic, level: $0.level, tr: $0.tr, lit: $0.lit) }
+                               example: $0.ex ?? "", topic: $0.topic, level: $0.level, tr: $0.tr, lit: $0.lit, exRu: $0.exRu) }
     }
 
     public static func starter() -> [Item] {

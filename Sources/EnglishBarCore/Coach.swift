@@ -289,12 +289,13 @@ public enum Explainer {
     }
 
     public static func itemsPrompt(_ items: [Item], language: String = "English") -> String {
-        let rows = items.map { "{\"id\":\"\($0.id)\",\"text\":\"\($0.en)\",\"ru\":\"\($0.ru)\"}" }.joined(separator: ",\n")
+        let rows = items.map { "{\"id\":\"\($0.id)\",\"text\":\"\($0.en)\",\"ru\":\"\($0.ru)\",\"example\":\"\($0.example)\"}" }.joined(separator: ",\n")
         return """
         For each \(language) phrase write a very short Russian breakdown of how it is built: word-by-word literal meaning
         and the key grammar, e.g. "I'm running late" → "я + бегу + поздно (am running — Present Continuous): «я опаздываю»".
-        Keep each under 120 characters. Phrases: [\(rows)]
-        Reply ONLY with a JSON array of {"id":"...","lit":"..."}.
+        Keep each under 120 characters. Also translate the example sentence into natural Russian (exRu; empty if no example).
+        Phrases: [\(rows)]
+        Reply ONLY with a JSON array of {"id":"...","lit":"...","exRu":"..."}.
         """
     }
 
@@ -320,6 +321,7 @@ public enum Explainer {
         for r in rows(raw) {
             guard let id = r["id"], let lit = r["lit"], let i = store.items.firstIndex(where: { $0.id == id }) else { continue }
             store.items[i].lit = lit
+            if let ex = r["exRu"], !ex.isEmpty { store.items[i].exRu = ex }
             n += 1
         }
         return n
@@ -332,8 +334,9 @@ public enum Explainer {
             guard let raw = try? await Claude.ask(drillsPrompt(Array(ds)), timeout: 240) else { return 0 }
             return applyDrills(raw, to: store)
         }
-        let seen = store.items.filter { $0.lit == nil && store.memory[$0.id] != nil }
-        let rest = store.items.filter { $0.lit == nil && store.memory[$0.id] == nil }
+        let need: (Item) -> Bool = { $0.lit == nil || ($0.exRu == nil && !$0.example.isEmpty) }
+        let seen = store.items.filter { need($0) && store.memory[$0.id] != nil }
+        let rest = store.items.filter { need($0) && store.memory[$0.id] == nil }
         let batch = Array((seen + rest).prefix(40))
         guard !batch.isEmpty, let raw = try? await Claude.ask(itemsPrompt(batch), timeout: 240) else { return 0 }
         return applyItems(raw, to: store)

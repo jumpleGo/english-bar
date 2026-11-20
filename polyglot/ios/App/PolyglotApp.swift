@@ -209,13 +209,18 @@ struct PGHome: View {
         let flip = state.flipped
         return VStack(alignment: .leading, spacing: 10) {
             Text(flip ? item.ru : item.en)
-                .font(state.lang == .zh && !flip ? .system(size: 34, weight: .bold) : Gel.manrope(28, heavy: !flip))
+                .font(state.lang == .zh && !flip ? .system(size: 34, weight: .bold) : Gel.manrope(28))
                 .fixedSize(horizontal: false, vertical: true)
-            if let lit = item.lit, flip { Text(lit).font(Gel.manrope(15, heavy: false)).foregroundStyle(Gel.blue).fixedSize(horizontal: false, vertical: true) }
             if let tr = item.tr, !flip { Text(tr).font(Gel.manrope(17, heavy: false)).foregroundStyle(Gel.blue) }
             if !item.example.isEmpty, !flip {
-                Text(item.example).font(state.lang == .zh ? .system(size: 18) : Gel.hand(21)).foregroundStyle(Gel.blue)
+                Text(item.example).font(state.lang == .zh ? .system(size: 18, weight: .bold) : Gel.manrope(18)).foregroundStyle(Gel.blue)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            // Оборот: перевод, перевод примера и как построено
+            if flip, let ex = item.exRu, !ex.isEmpty {
+                Text(ex).font(Gel.manrope(18)).foregroundStyle(Gel.blue).fixedSize(horizontal: false, vertical: true)
+            }
+            if let lit = item.lit, flip { Text(lit).font(Gel.manrope(14, heavy: false)).opacity(0.7).fixedSize(horizontal: false, vertical: true) }
             HStack(spacing: 10) {
                 Button { Voice.shared.say(item.en) } label: { Image(systemName: "speaker.wave.2.fill") }
                     .buttonStyle(GelButtonStyle(primary: true))
