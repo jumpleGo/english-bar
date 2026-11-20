@@ -1,0 +1,21 @@
+// swift-tools-version: 6.0
+import PackageDescription
+
+let package = Package(
+    name: "EnglishBar",
+    platforms: [.macOS(.v14)],
+    targets: [
+        .target(
+            name: "EnglishBarCore",
+            resources: [.process("Resources")]
+        ),
+        .executableTarget(
+            name: "EnglishBar",
+            dependencies: ["EnglishBarCore"]
+        ),
+        .testTarget(
+            name: "EnglishBarCoreTests",
+            dependencies: ["EnglishBarCore"]
+        ),
+    ]
+)

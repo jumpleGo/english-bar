@@ -1,0 +1,658 @@
+[
+ {
+  "kind": "phrase",
+  "level": "a2",
+  "topic": "calls",
+  "en": "Can you hear me?",
+  "ru": "Вы меня слышите?",
+  "ex": "Hi everyone, can you hear me?"
+ },
+ {
+  "kind": "phrase",
+  "level": "a2",
+  "topic": "calls",
+  "en": "Sorry, I'm late.",
+  "ru": "Извините, я опоздал.",
+  "ex": "Sorry, I'm late, the previous call ran over."
+ },
+ {
+  "kind": "phrase",
+  "level": "a2",
+  "topic": "calls",
+  "en": "You're on mute.",
+  "ru": "У вас выключен микрофон.",
+  "ex": "I think you're on mute, John."
+ },
+ {
+  "kind": "phrase",
+  "level": "a2",
+  "topic": "calls",
+  "en": "Can you see my screen?",
+  "ru": "Вы видите мой экран?",
+  "ex": "Okay, can you see my screen now?"
+ },
+ {
+  "kind": "phrase",
+  "level": "a2",
+  "topic": "calls",
+  "en": "Could you repeat that, please?",
+  "ru": "Повторите, пожалуйста.",
+  "ex": "Sorry, could you repeat that, please?"
+ },
+ {
+  "kind": "phrase",
+  "level": "a2",
+  "topic": "calls",
+  "en": "Let's get started.",
+  "ru": "Давайте начнём.",
+  "ex": "Everyone's here, so let's get started."
+ },
+ {
+  "kind": "phrase",
+  "level": "a2",
+  "topic": "calls",
+  "en": "See you next week.",
+  "ru": "Увидимся на следующей неделе.",
+  "ex": "Thanks, everyone. See you next week."
+ },
+ {
+  "kind": "phrase",
+  "level": "a2",
+  "topic": "smalltalk",
+  "en": "How was your weekend?",
+  "ru": "Как прошли выходные?",
+  "ex": "Hey, how was your weekend?"
+ },
+ {
+  "kind": "phrase",
+  "level": "a2",
+  "topic": "smalltalk",
+  "en": "Not bad, thanks.",
+  "ru": "Неплохо, спасибо.",
+  "ex": "Not bad, thanks. And you?"
+ },
+ {
+  "kind": "phrase",
+  "level": "a2",
+  "topic": "work",
+  "en": "I'll send it today.",
+  "ru": "Я отправлю это сегодня.",
+  "ex": "I'll send it today, before six."
+ },
+ {
+  "kind": "phrase",
+  "level": "a2",
+  "topic": "work",
+  "en": "I'm working on it.",
+  "ru": "Я над этим работаю.",
+  "ex": "Don't worry, I'm working on it."
+ },
+ {
+  "kind": "phrase",
+  "level": "a2",
+  "topic": "work",
+  "en": "It's almost done.",
+  "ru": "Почти готово.",
+  "ex": "The report? It's almost done."
+ },
+ {
+  "kind": "phrase",
+  "level": "a2",
+  "topic": "opinion",
+  "en": "I think so too.",
+  "ru": "Я тоже так думаю.",
+  "ex": "I think so too, it makes sense."
+ },
+ {
+  "kind": "phrase",
+  "level": "a2",
+  "topic": "opinion",
+  "en": "I'm not sure.",
+  "ru": "Я не уверен.",
+  "ex": "I'm not sure that's the right way."
+ },
+ {
+  "kind": "word",
+  "level": "a2",
+  "topic": "words",
+  "en": "deadline",
+  "ru": "срок, дедлайн",
+  "ex": "The deadline is on Friday."
+ },
+ {
+  "kind": "word",
+  "level": "a2",
+  "topic": "words",
+  "en": "meeting",
+  "ru": "встреча, созвон",
+  "ex": "I have a meeting at three."
+ },
+ {
+  "kind": "word",
+  "level": "a2",
+  "topic": "words",
+  "en": "busy",
+  "ru": "занятой",
+  "ex": "Sorry, I'm busy right now."
+ },
+ {
+  "kind": "word",
+  "level": "a2",
+  "topic": "words",
+  "en": "ready",
+  "ru": "готовый",
+  "ex": "Are you ready to start?"
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "calls",
+  "en": "You broke up a bit.",
+  "ru": "Вас было плохо слышно, связь прерывалась.",
+  "ex": "Sorry, you broke up a bit. Could you say that again?"
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "calls",
+  "en": "Let me share my screen.",
+  "ru": "Дайте я покажу экран.",
+  "ex": "Let me share my screen so you can see the numbers."
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "calls",
+  "en": "I'll keep it short.",
+  "ru": "Я коротко.",
+  "ex": "I'll keep it short, I know we're out of time."
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "calls",
+  "en": "Can we go back to the previous slide?",
+  "ru": "Можем вернуться к предыдущему слайду?",
+  "ex": "Sorry, can we go back to the previous slide?"
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "calls",
+  "en": "I have a quick question.",
+  "ru": "У меня короткий вопрос.",
+  "ex": "Before we move on, I have a quick question."
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "calls",
+  "en": "Let's wrap up.",
+  "ru": "Давайте закругляться.",
+  "ex": "We're almost out of time, so let's wrap up."
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "calls",
+  "en": "I'll drop off now.",
+  "ru": "Я отключаюсь.",
+  "ex": "I have another call, so I'll drop off now."
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "calls",
+  "en": "What do you mean by that?",
+  "ru": "Что вы имеете в виду?",
+  "ex": "Sorry, what do you mean by that?"
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "work",
+  "en": "Let me check and get back to you.",
+  "ru": "Я проверю и вернусь к вам с ответом.",
+  "ex": "Good question. Let me check and get back to you."
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "work",
+  "en": "It's on my list.",
+  "ru": "Это у меня в списке дел.",
+  "ex": "Yes, it's on my list for this week."
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "work",
+  "en": "I ran into a problem.",
+  "ru": "Я столкнулся с проблемой.",
+  "ex": "I ran into a problem with the build yesterday."
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "work",
+  "en": "Does that work for you?",
+  "ru": "Вам так подходит?",
+  "ex": "Let's meet on Tuesday. Does that work for you?"
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "work",
+  "en": "Can you walk me through it?",
+  "ru": "Можете провести меня по этому шаг за шагом?",
+  "ex": "I don't get the flow. Can you walk me through it?"
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "smalltalk",
+  "en": "What have you been up to?",
+  "ru": "Чем занимался в последнее время?",
+  "ex": "Long time no see! What have you been up to?"
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "smalltalk",
+  "en": "Same here.",
+  "ru": "У меня так же.",
+  "ex": "Busy week? Same here."
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "opinion",
+  "en": "That makes sense.",
+  "ru": "Это логично.",
+  "ex": "Okay, that makes sense to me."
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "opinion",
+  "en": "I see your point, but...",
+  "ru": "Я понимаю вашу мысль, но...",
+  "ex": "I see your point, but I think it's too risky."
+ },
+ {
+  "kind": "phrase",
+  "level": "b1",
+  "topic": "opinion",
+  "en": "I'm not sure I agree.",
+  "ru": "Не уверен, что согласен.",
+  "ex": "Hmm, I'm not sure I agree with that."
+ },
+ {
+  "kind": "word",
+  "level": "b1",
+  "topic": "words",
+  "en": "figure out",
+  "ru": "разобраться, понять",
+  "ex": "I need to figure out why it's broken."
+ },
+ {
+  "kind": "word",
+  "level": "b1",
+  "topic": "words",
+  "en": "issue",
+  "ru": "проблема, вопрос",
+  "ex": "We have an issue with the payment page."
+ },
+ {
+  "kind": "word",
+  "level": "b1",
+  "topic": "words",
+  "en": "update",
+  "ru": "обновление, новость",
+  "ex": "Any updates on the release?"
+ },
+ {
+  "kind": "word",
+  "level": "b1",
+  "topic": "words",
+  "en": "reschedule",
+  "ru": "перенести",
+  "ex": "Can we reschedule our call to Monday?"
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "calls",
+  "en": "Sorry to interrupt, but...",
+  "ru": "Извините, что перебиваю, но...",
+  "ex": "Sorry to interrupt, but we need to decide this today."
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "calls",
+  "en": "Just to clarify...",
+  "ru": "Просто уточню...",
+  "ex": "Just to clarify, are we launching next week?"
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "calls",
+  "en": "Let me just finish my thought.",
+  "ru": "Дайте я закончу мысль.",
+  "ex": "Let me just finish my thought, and then you go."
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "calls",
+  "en": "Let's take this offline.",
+  "ru": "Давайте обсудим это отдельно.",
+  "ex": "This is getting detailed, let's take this offline."
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "calls",
+  "en": "Could you put that in the chat?",
+  "ru": "Можете написать это в чат?",
+  "ex": "Could you put the link in the chat?"
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "calls",
+  "en": "I didn't quite catch that.",
+  "ru": "Я не совсем расслышал.",
+  "ex": "Sorry, I didn't quite catch that last part."
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "calls",
+  "en": "We're running out of time.",
+  "ru": "У нас заканчивается время.",
+  "ex": "We're running out of time, let's prioritize."
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "calls",
+  "en": "Let me think about it for a second.",
+  "ru": "Дайте секунду подумать.",
+  "ex": "Good question. Let me think about it for a second."
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "work",
+  "en": "It's not a big deal.",
+  "ru": "Ничего страшного.",
+  "ex": "It's not a big deal, we can fix it tomorrow."
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "work",
+  "en": "We're on the same page.",
+  "ru": "Мы понимаем друг друга одинаково.",
+  "ex": "Great, so we're on the same page."
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "work",
+  "en": "Let's play it by ear.",
+  "ru": "Давайте по ситуации.",
+  "ex": "We don't know the dates yet, let's play it by ear."
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "work",
+  "en": "I'll keep you posted.",
+  "ru": "Буду держать в курсе.",
+  "ex": "I'll keep you posted on the progress."
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "work",
+  "en": "That's a good point.",
+  "ru": "Хорошее замечание.",
+  "ex": "That's a good point, I hadn't thought of that."
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "smalltalk",
+  "en": "Tell me about it.",
+  "ru": "И не говори.",
+  "ex": "Mondays are tough. — Tell me about it."
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "smalltalk",
+  "en": "It's been a crazy week.",
+  "ru": "Неделя была сумасшедшая.",
+  "ex": "Honestly, it's been a crazy week."
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "opinion",
+  "en": "To be honest...",
+  "ru": "Если честно...",
+  "ex": "To be honest, I don't like this design."
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "opinion",
+  "en": "I see where you're coming from.",
+  "ru": "Я понимаю, почему ты так думаешь.",
+  "ex": "I see where you're coming from, but the numbers say otherwise."
+ },
+ {
+  "kind": "phrase",
+  "level": "b2",
+  "topic": "opinion",
+  "en": "That's not exactly what I meant.",
+  "ru": "Я имел в виду не совсем это.",
+  "ex": "That's not exactly what I meant. Let me rephrase."
+ },
+ {
+  "kind": "word",
+  "level": "b2",
+  "topic": "words",
+  "en": "bottleneck",
+  "ru": "узкое место",
+  "ex": "The database is the real bottleneck."
+ },
+ {
+  "kind": "word",
+  "level": "b2",
+  "topic": "words",
+  "en": "trade-off",
+  "ru": "компромисс",
+  "ex": "It's a trade-off between speed and quality."
+ },
+ {
+  "kind": "word",
+  "level": "b2",
+  "topic": "words",
+  "en": "follow up",
+  "ru": "напомнить, вернуться к вопросу",
+  "ex": "I'll follow up with an email."
+ },
+ {
+  "kind": "word",
+  "level": "b2",
+  "topic": "words",
+  "en": "straightforward",
+  "ru": "простой, понятный",
+  "ex": "The fix is pretty straightforward."
+ },
+ {
+  "kind": "phrase",
+  "level": "c1",
+  "topic": "calls",
+  "en": "Can I jump in here?",
+  "ru": "Можно я вставлю слово?",
+  "ex": "Can I jump in here for a second?"
+ },
+ {
+  "kind": "phrase",
+  "level": "c1",
+  "topic": "calls",
+  "en": "Let's circle back to that.",
+  "ru": "Давайте вернёмся к этому позже.",
+  "ex": "Good idea, let's circle back to that next week."
+ },
+ {
+  "kind": "phrase",
+  "level": "c1",
+  "topic": "calls",
+  "en": "Off the top of my head...",
+  "ru": "Навскидку...",
+  "ex": "Off the top of my head, about two weeks."
+ },
+ {
+  "kind": "phrase",
+  "level": "c1",
+  "topic": "calls",
+  "en": "I'll let you go.",
+  "ru": "Не буду вас задерживать.",
+  "ex": "Anyway, I'll let you go. Talk soon."
+ },
+ {
+  "kind": "phrase",
+  "level": "c1",
+  "topic": "calls",
+  "en": "Going back to what you said...",
+  "ru": "Возвращаясь к тому, что вы сказали...",
+  "ex": "Going back to what you said about pricing..."
+ },
+ {
+  "kind": "phrase",
+  "level": "c1",
+  "topic": "work",
+  "en": "That's a bit of a stretch.",
+  "ru": "Это слегка натянуто.",
+  "ex": "Calling it finished is a bit of a stretch."
+ },
+ {
+  "kind": "phrase",
+  "level": "c1",
+  "topic": "work",
+  "en": "Let's not reinvent the wheel.",
+  "ru": "Не будем изобретать велосипед.",
+  "ex": "There's a library for that, let's not reinvent the wheel."
+ },
+ {
+  "kind": "phrase",
+  "level": "c1",
+  "topic": "work",
+  "en": "It's a no-brainer.",
+  "ru": "Это очевидное решение.",
+  "ex": "Switching to the new plan is a no-brainer."
+ },
+ {
+  "kind": "phrase",
+  "level": "c1",
+  "topic": "work",
+  "en": "We're cutting it close.",
+  "ru": "У нас впритык по времени.",
+  "ex": "Release on Friday? We're cutting it close."
+ },
+ {
+  "kind": "phrase",
+  "level": "c1",
+  "topic": "work",
+  "en": "Let's get the ball rolling.",
+  "ru": "Давайте запустим процесс.",
+  "ex": "Let's get the ball rolling with a small prototype."
+ },
+ {
+  "kind": "phrase",
+  "level": "c1",
+  "topic": "smalltalk",
+  "en": "I can't complain.",
+  "ru": "Грех жаловаться.",
+  "ex": "How's it going? — I can't complain."
+ },
+ {
+  "kind": "phrase",
+  "level": "c1",
+  "topic": "smalltalk",
+  "en": "It slipped my mind.",
+  "ru": "Совсем вылетело из головы.",
+  "ex": "Sorry, it completely slipped my mind."
+ },
+ {
+  "kind": "phrase",
+  "level": "c1",
+  "topic": "opinion",
+  "en": "I'd push back on that a little.",
+  "ru": "Я бы немного с этим поспорил.",
+  "ex": "I'd push back on that a little, the data is limited."
+ },
+ {
+  "kind": "phrase",
+  "level": "c1",
+  "topic": "opinion",
+  "en": "That's beside the point.",
+  "ru": "Это к делу не относится.",
+  "ex": "The price is beside the point, it's about trust."
+ },
+ {
+  "kind": "phrase",
+  "level": "c1",
+  "topic": "opinion",
+  "en": "Fair enough.",
+  "ru": "Справедливо.",
+  "ex": "Fair enough, let's do it your way."
+ },
+ {
+  "kind": "word",
+  "level": "c1",
+  "topic": "words",
+  "en": "nuance",
+  "ru": "нюанс",
+  "ex": "There's a nuance here we should discuss."
+ },
+ {
+  "kind": "word",
+  "level": "c1",
+  "topic": "words",
+  "en": "leverage",
+  "ru": "использовать с выгодой",
+  "ex": "We can leverage our existing users."
+ },
+ {
+  "kind": "word",
+  "level": "c1",
+  "topic": "words",
+  "en": "caveat",
+  "ru": "оговорка",
+  "ex": "One caveat: it only works on Mac."
+ },
+ {
+  "kind": "word",
+  "level": "c1",
+  "topic": "words",
+  "en": "streamline",
+  "ru": "упростить, оптимизировать",
+  "ex": "We need to streamline onboarding."
+ },
+ {
+  "kind": "word",
+  "level": "c1",
+  "topic": "words",
+  "en": "pivot",
+  "ru": "резко сменить направление",
+  "ex": "The startup decided to pivot."
+ }
+]

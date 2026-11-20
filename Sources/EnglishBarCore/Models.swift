@@ -1,0 +1,32 @@
+import Foundation
+
+public enum Level: String, Codable, CaseIterable, Comparable, Sendable {
+    case a2, b1, b2, c1
+
+    public static func < (lhs: Level, rhs: Level) -> Bool {
+        allCases.firstIndex(of: lhs)! < allCases.firstIndex(of: rhs)!
+    }
+
+    public var up: Level { Level.allCases[min(Level.allCases.count - 1, Level.allCases.firstIndex(of: self)! + 1)] }
+    public var down: Level { Level.allCases[max(0, Level.allCases.firstIndex(of: self)! - 1)] }
+    public var title: String { rawValue.uppercased() }
+}
+
+public enum ItemKind: String, Codable, Sendable {
+    case word, phrase
+}
+
+public struct Item: Codable, Identifiable, Hashable, Sendable {
+    public var id: String
+    public var kind: ItemKind
+    public var en: String
+    public var ru: String
+    public var example: String
+    public var topic: String
+    public var level: Level
+
+    public init(id: String, kind: ItemKind, en: String, ru: String, example: String, topic: String, level: Level) {
+        self.id = id; self.kind = kind; self.en = en; self.ru = ru
+        self.example = example; self.topic = topic; self.level = level
+    }
+}
