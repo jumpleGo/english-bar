@@ -11,7 +11,8 @@ let package = Package(
         ),
         .executableTarget(
             name: "EnglishBar",
-            dependencies: ["EnglishBarCore"]
+            dependencies: ["EnglishBarCore"],
+            swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .testTarget(
             name: "EnglishBarCoreTests",

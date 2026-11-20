@@ -19,7 +19,8 @@ public enum Claude {
             // Чистое окружение: иначе дочерний claude наследует настройки сессии
             p.executableURL = URL(fileURLWithPath: "/usr/bin/env")
             let home = NSHomeDirectory()
-            p.arguments = ["-i", "HOME=\(home)", "PATH=\(home)/.local/bin:/opt/homebrew/bin:/usr/bin:/bin",
+            // USER нужен, иначе claude не находит логин в связке ключей
+            p.arguments = ["-i", "HOME=\(home)", "USER=\(NSUserName())", "LANG=en_US.UTF-8", "PATH=\(home)/.local/bin:/opt/homebrew/bin:/usr/bin:/bin",
                            bin, "-p", "--output-format", "text", prompt]
             let out = Pipe()
             p.standardOutput = out
@@ -58,6 +59,10 @@ public struct Judgement: Codable, Sendable {
     public var score: Int
     public var better: String
     public var note: String
+
+    public init(score: Int, better: String, note: String) {
+        self.score = score; self.better = better; self.note = note
+    }
 }
 
 // Оценка устного ответа: claude, при сбое — локально по словам
