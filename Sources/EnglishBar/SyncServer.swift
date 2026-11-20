@@ -57,6 +57,7 @@ final class SyncServer {
     private func respond(_ conn: NWConnection, _ req: HTTPRequest) {
         var status = "200 OK"
         var body = Data()
+        var contentType = "application/json"
         if req.headers["x-eb-code"] != code {
             status = "403 Forbidden"
         } else if req.path == "/sync" {
@@ -68,12 +69,38 @@ final class SyncServer {
             }
             body = store.exportData() ?? Data()
             lastSync = Date()
+        } else if req.path == "/voice", req.method == "POST" {
+            // Озвучка Kokoro для телефона: текст в теле, ответ — m4a из кеша
+            let text = String(decoding: req.body, as: UTF8.self)
+            if let m4a = SyncServer.m4a(for: text) {
+                body = m4a
+                contentType = "audio/mp4"
+            } else {
+                NeuralVoice.enqueue([text])
+                status = "404 Not Found"
+            }
         } else {
             status = "404 Not Found"
         }
-        var head = "HTTP/1.1 \(status)\r\nContent-Type: application/json\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
+        var head = "HTTP/1.1 \(status)\r\nContent-Type: \(contentType)\r\nX-EB-Voice: \(NeuralVoice.voice)\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
         if status != "200 OK" { head = head.replacingOccurrences(of: "application/json", with: "text/plain") }
         conn.send(content: Data(head.utf8) + body, completion: .contentProcessed { _ in conn.cancel() })
+    }
+}
+
+extension SyncServer {
+    // Сжатая копия wav из кеша Kokoro (m4a ~15 КБ вместо ~200 КБ)
+    static func m4a(for text: String) -> Data? {
+        guard let wav = NeuralVoice.cached(text) else { return nil }
+        let out = wav.deletingPathExtension().appendingPathExtension("m4a")
+        if !FileManager.default.fileExists(atPath: out.path) {
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: "/usr/bin/afconvert")
+            p.arguments = ["-f", "m4af", "-d", "aac", "-b", "48000", wav.path, out.path]
+            try? p.run()
+            p.waitUntilExit()
+        }
+        return try? Data(contentsOf: out)
     }
 }
 

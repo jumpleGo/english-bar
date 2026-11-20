@@ -6,28 +6,22 @@ struct HomeView: View {
     @StateObject private var sync = SyncClient()
     @State private var quiz: [Question]?
     @State private var showSettings = false
+    @State private var tab = 0
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
         ZStack(alignment: .top) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    if let item = state.current { card(item) }
-                    HStack(spacing: 12) {
-                        Button { state.know() } label: { Label("Уже знаю", systemImage: "checkmark") }
-                            .buttonStyle(GelButtonStyle(primary: true))
-                        Button { state.next() } label: { Label("Дальше", systemImage: "arrow.right") }
-                            .buttonStyle(GelButtonStyle())
-                        Spacer(minLength: 0)
-                    }
-                    Button { startQuiz() } label: { Label("Пройти тест", systemImage: "play.fill") }
-                        .buttonStyle(GelButtonStyle(primary: true, big: true))
-                    videos
+                    tabSwitch
+                    if tab == 1 { videoScreen } else { phrases }
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 64)
                 .padding(.bottom, 40)
             }
+            .scrollIndicators(.hidden)
+            
             Awning().frame(height: 12).ignoresSafeArea(edges: .top)
             HStack {
                 Spacer()
@@ -64,29 +58,66 @@ struct HomeView: View {
         }
     }
 
+    // Переключатель вкладок в стиле Gelato
+    private var tabSwitch: some View {
+        HStack(spacing: 10) {
+            ForEach(Array(["Фразы", "Видео"].enumerated()), id: \.offset) { i, title in
+                Button { withAnimation(.easeOut(duration: 0.2)) { tab = i } } label: {
+                    Label(title, systemImage: i == 0 ? "text.bubble.fill" : "play.rectangle.fill")
+                }
+                .buttonStyle(GelButtonStyle(primary: tab == i))
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    @ViewBuilder private var phrases: some View {
+        if let item = state.current { card(item) }
+        HStack(spacing: 12) {
+            Button { state.know() } label: { Label("Уже знаю", systemImage: "checkmark") }
+                .buttonStyle(GelButtonStyle(primary: true))
+            Button { state.next() } label: { Label("Дальше", systemImage: "arrow.right") }
+                .buttonStyle(GelButtonStyle())
+            Spacer(minLength: 0)
+        }
+        Button { startQuiz() } label: { Label("Пройти тест", systemImage: "play.fill") }
+            .buttonStyle(GelButtonStyle(primary: true, big: true))
+    }
+
+    // Все каналы: по каждому — ролики с превью
+    @ViewBuilder private var videoScreen: some View {
+        let sources = state.store.profile.sources.filter(\.enabled)
+        if sources.isEmpty {
+            Text("Пока нет каналов. Добавьте их в EnglishBar на маке — они появятся здесь сами.")
+                .font(Gel.manrope(15, heavy: false))
+        } else {
+            let next = Videos.queue(state.store).first
+            if let v = next {
+                Button { Videos.open(v.id) } label: { Label("Включить следующее", systemImage: "play.fill") }
+                    .buttonStyle(GelButtonStyle(primary: true, big: true))
+            }
+            ForEach(sources, id: \.url) { src in
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(src.title).font(Gel.manrope(20)).lineLimit(1)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 14) {
+                            ForEach(src.videos.prefix(15), id: \.id) { v in
+                                Button { Videos.open(v.id) } label: { videoCard(v) }.buttonStyle(.plain)
+                            }
+                        }
+                        .padding(.bottom, 6)
+                    }
+                }
+            }
+        }
+    }
+
     private var paper: some View {
         Gel.cream
             .overlay {
                 if let img = UIImage(named: "bg_paper_large") { Image(uiImage: img).resizable().scaledToFill().opacity(0.9) }
             }
             .clipped()
-    }
-
-    @ViewBuilder private var videos: some View {
-        let list = Array(Videos.queue(state.store).prefix(10))
-        VStack(alignment: .leading, spacing: 10) {
-            if !list.isEmpty {
-                Text("Видео").font(Gel.manrope(22))
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 14) {
-                        ForEach(list, id: \.id) { v in
-                            Button { Videos.open(v.id) } label: { videoCard(v) }.buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.bottom, 6)
-                }
-            }
-        }
     }
 
     private func videoCard(_ v: YouTube.Video) -> some View {

@@ -1,13 +1,17 @@
 import Foundation
 import Network
+import CryptoKit
 import EnglishBarCore
 
-// Синхронизация с маком: находим EnglishBar в Wi‑Fi через Bonjour, отправляем свою базу, получаем объединённую
+// Синхронизация с маком: находим EnglishBar в Wi‑Fi через Bonjour, отправляем свою базу, получаем объединённую,
+// затем скачиваем озвучку Kokoro (голос, выбранный на маке)
 @MainActor
 final class SyncClient: ObservableObject {
     @Published var status = "Не синхронизировано"
     @Published var busy = false
+    @Published var voiceProgress: String?
     private var browser: NWBrowser?
+    private var downloading = false
 
     var code: String {
         get { Shared.defaults.string(forKey: "syncCode") ?? "" }
@@ -27,7 +31,7 @@ final class SyncClient: ObservableObject {
                 guard let self, !started, let r = results.first else { return }
                 started = true
                 b.cancel()
-                self.exchange(with: r.endpoint, onDone: onDone)
+                await self.exchange(with: r.endpoint, onDone: onDone)
             }
         }
         b.start(queue: .main)
@@ -39,41 +43,116 @@ final class SyncClient: ObservableObject {
         }
     }
 
-    private func exchange(with endpoint: NWEndpoint, onDone: @escaping () -> Void) {
+    private func exchange(with endpoint: NWEndpoint, onDone: @escaping () -> Void) async {
         status = "Синхронизирую…"
         let store = Shared.store()
-        let body = store.exportData() ?? Data()
-        let head = "POST /sync HTTP/1.1\r\nHost: mac\r\nX-EB-Code: \(code)\r\nContent-Type: application/json\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
-        let conn = NWConnection(to: endpoint, using: .tcp)
-        conn.start(queue: .main)
-        conn.send(content: Data(head.utf8) + body, completion: .contentProcessed { _ in })
-        receiveAll(conn, Data()) { [weak self] data in
-            guard let self else { return }
-            self.busy = false
-            guard let split = data.range(of: Data("\r\n\r\n".utf8)) else { self.status = "Нет ответа от мака"; return }
-            let statusLine = String(decoding: data[..<split.lowerBound], as: UTF8.self).components(separatedBy: "\r\n").first ?? ""
-            if statusLine.contains("403") { self.status = "Неверный код"; return }
-            store.merge(data[split.upperBound...])
-            store.save()
-            let f = DateFormatter(); f.dateFormat = "d MMM HH:mm"
-            self.status = "Синхронизировано \(f.string(from: Date()))"
-            Shared.defaults.set(Date(), forKey: "lastSync")
-            onDone()
+        let r = await HTTP.request(endpoint, path: "/sync", code: code, body: store.exportData() ?? Data())
+        busy = false
+        guard let r else { status = "Нет ответа от мака"; return }
+        if r.status == 403 { status = "Неверный код"; return }
+        store.merge(r.body)
+        store.save()
+        if let v = r.headers["x-eb-voice"] { PhoneVoice.voice = v }
+        let f = DateFormatter(); f.dateFormat = "d MMM HH:mm"
+        status = "Синхронизировано \(f.string(from: Date()))"
+        Shared.defaults.set(Date(), forKey: "lastSync")
+        onDone()
+        await downloadVoices(endpoint, store: store)
+    }
+
+    // Озвучка: сначала то, что скоро покажем, потом всё остальное
+    private func downloadVoices(_ endpoint: NWEndpoint, store: Store) async {
+        guard !downloading else { return }
+        downloading = true
+        defer { downloading = false; voiceProgress = nil }
+        let first = Shared.upcoming(store, count: 60)
+        let rest = store.items.filter { store.profile.enabledSets.contains($0.topic) }
+        var texts: [String] = []
+        var seen = Set<String>()
+        for it in first + rest {
+            for t in [it.en, it.example] where !t.isEmpty && seen.insert(t).inserted && PhoneVoice.file(t) == nil { texts.append(t) }
+        }
+        var done = 0
+        for t in texts.prefix(800) {
+            guard let r = await HTTP.request(endpoint, path: "/voice", code: code, body: Data(t.utf8)), r.status == 200, !r.body.isEmpty else { continue }
+            PhoneVoice.save(r.body, for: t)
+            done += 1
+            if done % 20 == 0 { voiceProgress = "Озвучка: \(done) из \(min(texts.count, 800))" }
+        }
+    }
+}
+
+// Простой HTTP поверх NWConnection — эндпоинт из Bonjour не имеет обычного адреса
+enum HTTP {
+    struct Response {
+        let status: Int
+        let headers: [String: String]
+        let body: Data
+    }
+
+    static func request(_ endpoint: NWEndpoint, path: String, code: String, body: Data) async -> Response? {
+        await withCheckedContinuation { cont in
+            let conn = NWConnection(to: endpoint, using: .tcp)
+            var acc = Data()
+            var finished = false
+            let finish: (Response?) -> Void = { r in
+                guard !finished else { return }
+                finished = true
+                conn.cancel()
+                cont.resume(returning: r)
+            }
+            func receive() {
+                conn.receive(minimumIncompleteLength: 1, maximumLength: 1 << 20) { data, _, complete, error in
+                    if let data { acc.append(data) }
+                    if complete || error != nil { finish(parse(acc)) } else { receive() }
+                }
+            }
+            conn.stateUpdateHandler = { state in
+                if case .failed = state { finish(nil) }
+            }
+            conn.start(queue: .global())
+            let head = "POST \(path) HTTP/1.1\r\nHost: mac\r\nX-EB-Code: \(code)\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
+            conn.send(content: Data(head.utf8) + body, completion: .contentProcessed { _ in })
+            receive()
+            DispatchQueue.global().asyncAfter(deadline: .now() + 20) { finish(nil) }
         }
     }
 
-    private func receiveAll(_ conn: NWConnection, _ acc: Data, done: @escaping (Data) -> Void) {
-        conn.receive(minimumIncompleteLength: 1, maximumLength: 1 << 20) { [weak self] data, _, complete, error in
-            Task { @MainActor in
-                var buf = acc
-                if let data { buf.append(data) }
-                if complete || error != nil {
-                    conn.cancel()
-                    done(buf)
-                } else {
-                    self?.receiveAll(conn, buf, done: done)
-                }
-            }
+    static func parse(_ data: Data) -> Response? {
+        guard let split = data.range(of: Data("\r\n\r\n".utf8)) else { return nil }
+        let lines = String(decoding: data[..<split.lowerBound], as: UTF8.self).components(separatedBy: "\r\n")
+        let status = Int(lines.first?.split(separator: " ").dropFirst().first ?? "") ?? 0
+        var h: [String: String] = [:]
+        for l in lines.dropFirst() {
+            if let i = l.firstIndex(of: ":") { h[l[..<i].lowercased()] = l[l.index(after: i)...].trimmingCharacters(in: .whitespaces) }
         }
+        return Response(status: status, headers: h, body: Data(data[split.upperBound...]))
+    }
+}
+
+// Локальный кеш озвучки с мака
+enum PhoneVoice {
+    static var voice: String {
+        get { Shared.defaults.string(forKey: "phoneVoice") ?? "af_heart" }
+        set { Shared.defaults.set(newValue, forKey: "phoneVoice") }
+    }
+
+    static var dir: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("voice/\(voice)")
+    }
+
+    static func path(_ text: String) -> URL {
+        let h = SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+        return dir.appendingPathComponent(String(h.prefix(24)) + ".m4a")
+    }
+
+    static func file(_ text: String) -> URL? {
+        let p = path(text)
+        return FileManager.default.fileExists(atPath: p.path) ? p : nil
+    }
+
+    static func save(_ data: Data, for text: String) {
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try? data.write(to: path(text))
     }
 }

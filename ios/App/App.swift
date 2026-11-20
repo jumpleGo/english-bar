@@ -46,9 +46,20 @@ final class PhoneSpeaker {
         return en.first { $0.quality == .premium } ?? en.first { $0.quality == .enhanced } ?? AVSpeechSynthesisVoice(language: "en-US")
     }()
 
+    private var player: AVAudioPlayer?
+
     func say(_ text: String, slow: Bool = false) {
         try? AVAudioSession.sharedInstance().setCategory(.playback, options: [.duckOthers])
         synth.stopSpeaking(at: .immediate)
+        player?.stop()
+        // Голос с мака (Kokoro), если уже скачан; иначе системный
+        if let url = PhoneVoice.file(text), let p = try? AVAudioPlayer(contentsOf: url) {
+            p.enableRate = true
+            p.rate = slow ? 0.8 : 1.0
+            player = p
+            p.play()
+            return
+        }
         let u = AVSpeechUtterance(string: text)
         u.voice = voice
         u.rate = slow ? 0.38 : 0.47
