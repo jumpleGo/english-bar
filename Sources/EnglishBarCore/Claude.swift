@@ -13,6 +13,7 @@ public enum Claude {
     public static var isAvailable: Bool { binary != nil }
 
     public static func ask(_ prompt: String, timeout: TimeInterval = 90) async throws -> String {
+        #if os(macOS)
         guard let bin = binary else { throw ClaudeError.notFound }
         return try await withCheckedThrowingContinuation { cont in
             let p = Process()
@@ -39,6 +40,10 @@ public enum Claude {
                 DispatchQueue.global().asyncAfter(deadline: .now() + 2) { if p.isRunning { kill(p.processIdentifier, SIGKILL) } }
             }
         }
+        #else
+        // На iPhone локального claude нет — вызывающий код уходит в запасной вариант
+        throw ClaudeError.notFound
+        #endif
     }
 
     // Достаёт первый JSON-объект или массив из ответа модели
