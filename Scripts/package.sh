@@ -8,6 +8,7 @@ APP=EnglishBar.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/EnglishBar" "$APP/Contents/MacOS/"
+cp Icon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp -R "$BIN/EnglishBar_EnglishBarCore.bundle" "$APP/Contents/Resources/"
 cp Sources/EnglishBar/Resources/kokoro_tts.py Sources/EnglishBar/Resources/chrome_cookies.py "$APP/Contents/Resources/"
 cat > "$APP/Contents/Info.plist" <<PLIST
@@ -22,6 +23,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleVersion</key><string>1</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>NSLocalNetworkUsageDescription</key><string>Чтобы синхронизировать слова и прогресс с iPhone по Wi‑Fi.</string>
   <key>NSBonjourServices</key><array><string>_englishbar._tcp</string></array>
   <key>NSMicrophoneUsageDescription</key><string>Чтобы проверять ответы голосом в тестах.</string>
