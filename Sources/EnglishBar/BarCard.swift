@@ -16,10 +16,10 @@ final class BarCardView: NSView {
     var dimmed = false { didSet { applyStyle() } }
 
     static let height: CGFloat = 22
-    static let pad: CGFloat = 9
+    static let pad: CGFloat = 16
     // Шрифт Gelato — Manrope (регистрируется при запуске), запасной — системный
-    static let enFont = NSFont(name: "Manrope-ExtraBold", size: 12.5) ?? NSFont.systemFont(ofSize: 12.5, weight: .heavy)
-    static let ruFont = NSFont(name: "Manrope-Medium", size: 12.5) ?? NSFont.systemFont(ofSize: 12.5, weight: .medium)
+    static let enFont = NSFont(name: "Manrope-ExtraBold", size: 13) ?? NSFont.systemFont(ofSize: 13, weight: .heavy)
+    static let ruFont = NSFont(name: "Manrope-Medium", size: 13) ?? NSFont.systemFont(ofSize: 13, weight: .medium)
     static let cream = NSColor(srgbRed: 0.992, green: 0.988, blue: 0.933, alpha: 1)
     static let navy = NSColor(srgbRed: 0.063, green: 0.149, blue: 0.278, alpha: 1)
     static let enSeconds: TimeInterval = 7
@@ -61,7 +61,7 @@ final class BarCardView: NSView {
         return ceil(w) + pad * 2
     }
 
-    static func clip(_ s: String) -> String { s.count > 46 ? String(s.prefix(45)) + "…" : s }
+    static func clip(_ s: String) -> String { s.count > 80 ? String(s.prefix(79)) + "…" : s }
 
     func show(en: String, ru: String) {
         self.en = BarCardView.clip(en)
@@ -75,14 +75,14 @@ final class BarCardView: NSView {
     private func layoutCard() {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        let h: CGFloat = 17
+        let h: CGFloat = 18
         card.bounds = CGRect(x: 0, y: 0, width: bounds.width, height: h)
         card.position = CGPoint(x: bounds.midX, y: bounds.midY + 1)
         bg.frame = card.bounds
         // Подставка — на 2 pt ниже плашки
         shadowPlate.frame = card.bounds.offsetBy(dx: 0, dy: -2)
         let lineH = ceil(BarCardView.enFont.ascender - BarCardView.enFont.descender)
-        text.frame = CGRect(x: 4, y: (h - lineH) / 2 - 0.5, width: bounds.width - 8, height: lineH)
+        text.frame = CGRect(x: 6, y: (h - lineH) / 2 - 0.5, width: bounds.width - 12, height: lineH)
         CATransaction.commit()
     }
 
