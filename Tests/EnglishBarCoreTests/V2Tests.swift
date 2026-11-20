@@ -46,3 +46,48 @@ import Testing
     #expect(feed.videos.map(\.id) == ["abc12345678", "def12345678"])
     #expect(feed.videos[0].title == "First & best")
 }
+
+private func freshStore() -> Store {
+    Store(url: FileManager.default.temporaryDirectory.appendingPathComponent("eb-\(UUID().uuidString)/s.json"))
+}
+
+@Test func markKnownPushesFar() {
+    let now = Date(timeIntervalSince1970: 0)
+    let m = SRS.markKnown(Memory.new(now: now), now: now)
+    #expect(m.isMastered)
+    #expect(m.due == now.addingTimeInterval(60 * 86_400))
+}
+
+@Test func masteredLeavesActiveUntilDue() {
+    let s = freshStore()
+    let item = s.items[0]
+    let t = Tutor(store: s)
+    t.markKnown(item.id, now: Date())
+    #expect(!t.learned().contains(item))
+    #expect(t.mastered().contains(item))
+    for _ in 0..<20 {
+        let shown = t.nextForBar(now: Date())
+        #expect(shown.id != item.id)
+        t.markShown(shown, now: Date())
+    }
+    // Через 61 день — снова на проверке
+    let later = Date().addingTimeInterval(61 * 86_400)
+    #expect(t.due(now: later).contains(item))
+    #expect(t.learned(now: later).contains(item))
+}
+
+@Test func threeCorrectDaysMasters() {
+    var m = Memory.new(now: Date(timeIntervalSince1970: 0))
+    for _ in 0..<3 { m = SRS.review(m, quality: 4, now: m.due) }
+    #expect(m.isMastered)
+}
+
+@Test func mistakeOnMasteredReturnsToActive() {
+    let s = freshStore()
+    let item = s.items[0]
+    let t = Tutor(store: s)
+    t.markKnown(item.id, now: Date())
+    t.record(itemId: item.id, correct: false)
+    #expect(!s.memory[item.id]!.isMastered)
+    #expect(t.learned().contains(item))
+}

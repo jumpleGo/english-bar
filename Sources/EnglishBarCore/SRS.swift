@@ -9,12 +9,26 @@ public struct Memory: Codable, Equatable, Sendable {
     public var lapses: Int
     public var seen: Int
 
+    // Уверенно знает: пауза до повтора 14+ дней — слово уходит из активных
+    public var isMastered: Bool { interval >= 14 }
+
     public static func new(now: Date) -> Memory {
         Memory(ease: 2.5, interval: 0, reps: 0, due: now, lapses: 0, seen: 0)
     }
 }
 
 public enum SRS {
+    // «Уже знаю»: сразу в выученные, проверка через 60 дней
+    public static func markKnown(_ m: Memory, now: Date) -> Memory {
+        var r = m
+        r.seen += 1
+        r.reps = max(r.reps, 3)
+        r.interval = max(r.interval, 60)
+        r.ease = max(r.ease, 2.6)
+        r.due = now.addingTimeInterval(Double(r.interval) * 86_400)
+        return r
+    }
+
     // quality: 0…5, где ≥3 — правильный ответ
     public static func review(_ m: Memory, quality: Int, now: Date) -> Memory {
         var r = m

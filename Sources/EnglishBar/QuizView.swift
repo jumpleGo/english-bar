@@ -69,7 +69,7 @@ final class QuizModel: ObservableObject {
     }
 
     func advance() {
-        picked = nil; built = []; speak = .idle; micError = nil
+        picked = nil; built = []; speak = .idle; micError = nil; markedKnown = false
         switch mode {
         case .quiz(let qs):
             if index < qs.count { question = qs[index] } else { finish() }
@@ -154,6 +154,16 @@ final class QuizModel: ObservableObject {
             mode = .level(t)
         }
         store.save()
+    }
+
+    @Published var markedKnown = false
+
+    // «Уже знаю» после верного ответа: слово уходит из активных
+    func markKnown() {
+        guard let q = question, case .quiz = mode else { return }
+        Tutor(store: store).markKnown(q.item.id)
+        store.save()
+        markedKnown = true
     }
 
     func stopRecording() {
@@ -325,6 +335,11 @@ struct QuizView: View {
             Text("\(q.item.en) — \(q.item.ru)").font(.callout)
             Text(q.item.example).font(.callout.italic()).foregroundStyle(.secondary)
             HStack {
+                if model.lastCorrect, model.levelResult == nil, case .quiz = model.mode {
+                    Button(model.markedKnown ? "Убрано из активных" : "Уже знаю — убрать", action: model.markKnown)
+                        .disabled(model.markedKnown)
+                        .keyboardShortcut("k", modifiers: [])
+                }
                 Spacer()
                 Button("Дальше", action: model.next).keyboardShortcut(.return, modifiers: []).controlSize(.large)
             }

@@ -19,9 +19,12 @@ final class LibraryModel: ObservableObject {
 
     init(store: Store) { self.store = store }
 
-    var sets: [(key: String, title: String, count: Int)] {
-        store.profile.customSets.map { k, t in (k, t, store.items.filter { $0.topic == k }.count) }
-            .sorted { $0.title < $1.title }
+    var sets: [(key: String, title: String, count: Int, mastered: Int)] {
+        store.profile.customSets.map { k, t in
+            let items = store.items.filter { $0.topic == k }
+            return (k, t, items.count, items.filter { store.memory[$0.id]?.isMastered ?? false }.count)
+        }
+        .sorted { $0.title < $1.title }
     }
 
     func build() {
@@ -137,7 +140,9 @@ struct LibraryView: View {
                         ForEach(model.sets, id: \.key) { s in
                             HStack {
                                 Text(s.title).fontWeight(.medium)
-                                Text("\(s.count)").foregroundStyle(.secondary).monospacedDigit()
+                                Text("выучено \(s.mastered) из \(s.count)").foregroundStyle(.secondary).monospacedDigit()
+                                ProgressView(value: Double(s.mastered), total: Double(max(s.count, 1)))
+                                    .frame(width: 60).controlSize(.small)
                                 Spacer()
                                 Button("Тест") { model.onQuiz(s.key) }
                                 Button { model.remove(s.key) } label: { Image(systemName: "trash") }

@@ -117,13 +117,20 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
         if let item = current {
             menu.addItem(headerItem(item))
-            menu.addItem(action("Знаю — следующую", #selector(knowCurrent), key: "k"))
+            menu.addItem(action("Уже знаю — убрать из активных", #selector(masterCurrent), key: "k"))
+            menu.addItem(action("Помню — следующую", #selector(knowCurrent)))
             menu.addItem(action("Не помню — следующую", #selector(forgotCurrent), key: "n"))
             menu.addItem(.separator())
         }
 
         let learnedCount = tutor.learned().count
-        menu.addItem(action("Пройти тест (пройденное: \(learnedCount))", #selector(quickQuiz), key: "t"))
+        menu.addItem(action("Пройти тест (активных: \(learnedCount))", #selector(quickQuiz), key: "t"))
+        let masteredCount = tutor.mastered().count
+        if masteredCount > 0 {
+            let m = NSMenuItem(title: "Выучено: \(masteredCount) — вернутся на проверку реже", action: nil, keyEquivalent: "")
+            m.isEnabled = false
+            menu.addItem(m)
+        }
         let topics = NSMenuItem(title: "Тест по теме", action: nil, keyEquivalent: "")
         let topicsMenu = NSMenu()
         for (key, title) in store.topics.sorted(by: { $0.value < $1.value }) {
@@ -286,6 +293,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc func knowCurrent() {
         if let i = current { tutor.record(itemId: i.id, correct: true); store.save() }
+        rotate(force: true)
+    }
+
+    @objc func masterCurrent() {
+        if let i = current { tutor.markKnown(i.id); store.save() }
         rotate(force: true)
     }
 

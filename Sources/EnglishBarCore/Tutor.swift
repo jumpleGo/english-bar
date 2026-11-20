@@ -33,7 +33,9 @@ public struct Tutor {
     public func nextForBar(now: Date) -> Item {
         if let d = due(now: now).first(where: { pool.contains($0) }) ?? due(now: now).first { return d }
         if let f = fresh().first { return f }
-        // Всё выучено и не просрочено — ближайшее по сроку
+        // Всё выучено и не просрочено — ближайшее по сроку среди активных
+        let active = pool.filter { !(store.memory[$0.id]?.isMastered ?? false) }
+        if let a = active.min(by: { (store.memory[$0.id]?.due ?? now) < (store.memory[$1.id]?.due ?? now) }) { return a }
         return pool.min { (store.memory[$0.id]?.due ?? now) < (store.memory[$1.id]?.due ?? now) } ?? store.items.first ?? Item(id: "empty", kind: .phrase, en: "EnglishBar", ru: "Нет фраз — пополните базу", example: "", topic: "calls", level: .b1)
     }
 
@@ -51,8 +53,20 @@ public struct Tutor {
         store.memory[itemId] = SRS.review(m, quality: correct ? 4 : 1, now: now)
     }
 
-    public func learned() -> [Item] {
-        store.items.filter { store.memory[$0.id] != nil }
+    // Активные: встречались и ещё не выучены (или выученные, но подошёл срок проверки)
+    public func learned(now: Date = Date()) -> [Item] {
+        store.items.filter { item in
+            guard let m = store.memory[item.id] else { return false }
+            return !m.isMastered || m.due <= now
+        }
+    }
+
+    public func mastered() -> [Item] {
+        store.items.filter { store.memory[$0.id]?.isMastered ?? false }
+    }
+
+    public func markKnown(_ itemId: String, now: Date = Date()) {
+        store.memory[itemId] = SRS.markKnown(store.memory[itemId] ?? Memory.new(now: now), now: now)
     }
 
     // Слабые места: больше всего ошибок
