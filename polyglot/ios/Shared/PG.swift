@@ -149,13 +149,18 @@ struct GelButtonStyle: ButtonStyle {
     var primary = false
     var big = false
     var selected = false
+    // fill — растянуть на доступную ширину (для рядов из равных кнопок)
+    var fill = false
+    var compact = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Gel.manrope(big ? 18 : 15))
+            .font(Gel.manrope(big ? 18 : (compact ? 13 : 15)))
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
             .foregroundStyle(Gel.navy)
-            .padding(.horizontal, big ? 20 : 14).padding(.vertical, big ? 14 : 9)
-            .frame(maxWidth: big ? .infinity : nil)
+            .padding(.horizontal, big ? 20 : (compact ? 8 : 14)).padding(.vertical, big ? 14 : 9)
+            .frame(maxWidth: big || fill ? .infinity : nil)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(primary || selected ? Gel.yellow : Gel.cream))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Gel.navy, lineWidth: 2))
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Gel.navy).offset(y: configuration.isPressed ? 1 : 4))

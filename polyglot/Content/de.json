@@ -5,7 +5,8 @@
   "ru": "Где вокзал?",
   "ex": "Entschuldigung, wo ist der Bahnhof?",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "во́ ист дэа ба́нхоф?"
  },
  {
   "kind": "phrase",
@@ -13,7 +14,8 @@
   "ru": "Один билет до Берлина, пожалуйста.",
   "ex": "Eine Fahrkarte nach Berlin, bitte, einfach.",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "а́йнэ фа́ака́ртэ нах бэрли́н, би́тэ."
  },
  {
   "kind": "phrase",
@@ -21,7 +23,8 @@
   "ru": "Когда следующий поезд?",
   "ex": "Wann fährt der nächste Zug nach München?",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ван фэ́ат дэа нэ́кстэ цу́к?"
  },
  {
   "kind": "phrase",
@@ -29,7 +32,8 @@
   "ru": "Это далеко отсюда?",
   "ex": "Das Museum – ist das weit von hier?",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ист дас ва́йт фон хи́а?"
  },
  {
   "kind": "phrase",
@@ -37,7 +41,8 @@
   "ru": "Я заблудился.",
   "ex": "Entschuldigung, ich habe mich verlaufen.",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ихь ха́бэ михь фэаля́уфэн."
  },
  {
   "kind": "phrase",
@@ -45,7 +50,8 @@
   "ru": "У меня забронирован номер.",
   "ex": "Guten Abend, ich habe ein Zimmer reserviert.",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ихь ха́бэ айн ци́ма рэзэрви́ат."
  },
  {
   "kind": "phrase",
@@ -53,7 +59,8 @@
   "ru": "Этот автобус останавливается в центре?",
   "ex": "Hält dieser Bus am Zentrum oder nicht?",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "хэ́льт ди́за бус ам цэ́нтрум?"
  },
  {
   "kind": "phrase",
@@ -61,7 +68,8 @@
   "ru": "Мне, пожалуйста, кофе.",
   "ex": "Ich hätte gern einen Kaffee mit Milch.",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ихь хэ́тэ гэ́рн а́йнэн ка́фэ."
  },
  {
   "kind": "phrase",
@@ -69,7 +77,8 @@
   "ru": "Счёт, пожалуйста.",
   "ex": "Entschuldigung, die Rechnung, bitte.",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ди рэ́хьнунг, би́тэ."
  },
  {
   "kind": "phrase",
@@ -77,7 +86,8 @@
   "ru": "Вместе или раздельно?",
   "ex": "Zahlen Sie zusammen oder getrennt?",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "цуза́мэн о́да гэтрэ́нт?"
  },
  {
   "kind": "phrase",
@@ -85,7 +95,8 @@
   "ru": "Сдачи не надо.",
   "ex": "Zehn Euro – stimmt so, danke.",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "шти́мт зо́."
  },
  {
   "kind": "phrase",
@@ -93,7 +104,8 @@
   "ru": "Здесь свободно?",
   "ex": "Entschuldigung, ist hier noch frei?",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ист хи́а нох фра́й?"
  },
  {
   "kind": "phrase",
@@ -101,7 +113,8 @@
   "ru": "С собой, пожалуйста.",
   "ex": "Einen Cappuccino zum Mitnehmen, bitte.",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "цум ми́тнэ:мэн, би́тэ."
  },
  {
   "kind": "phrase",
@@ -109,7 +122,8 @@
   "ru": "Что вы посоветуете?",
   "ex": "Was empfehlen Sie heute?",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "вас эмпфэ́лен зи?"
  },
  {
   "kind": "phrase",
@@ -117,7 +131,8 @@
   "ru": "Можно оплатить картой?",
   "ex": "Kann ich hier mit Karte zahlen?",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "кан ихь мит ка́ртэ ца́лен?"
  },
  {
   "kind": "phrase",
@@ -125,7 +140,8 @@
   "ru": "Который час?",
   "ex": "Entschuldigung, wie spät ist es?",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ви шпэ́т ист эс?"
  },
  {
   "kind": "phrase",
@@ -133,7 +149,8 @@
   "ru": "Ничего страшного.",
   "ex": "Du bist zu spät? Das macht nichts.",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "дас махт ни́хьтс."
  },
  {
   "kind": "phrase",
@@ -141,7 +158,8 @@
   "ru": "Понятия не имею.",
   "ex": "Wo ist mein Schlüssel? Keine Ahnung.",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ка́йнэ а́нунг."
  },
  {
   "kind": "phrase",
@@ -149,7 +167,8 @@
   "ru": "Можете повторить?",
   "ex": "Entschuldigung, können Sie das wiederholen?",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "кёнэн зи дас ви́дахо́лен?"
  },
  {
   "kind": "phrase",
@@ -157,7 +176,8 @@
   "ru": "Я не понимаю.",
   "ex": "Tut mir leid, ich verstehe das nicht.",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ихь фэашстэ́э дас нихьт."
  },
  {
   "kind": "phrase",
@@ -165,7 +185,8 @@
   "ru": "Мне всё равно.",
   "ex": "Pizza oder Pasta? Das ist mir egal.",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "дас ист миа эга́ль."
  },
  {
   "kind": "phrase",
@@ -173,7 +194,8 @@
   "ru": "До скорого!",
   "ex": "Ich komme sofort, bis gleich!",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "бис гла́йхь!"
  },
  {
   "kind": "phrase",
@@ -181,7 +203,8 @@
   "ru": "Как дела?",
   "ex": "Hallo Anna, wie geht's dir?",
   "topic": "smalltalk",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ви гэ́тс диа?"
  },
  {
   "kind": "phrase",
@@ -189,7 +212,8 @@
   "ru": "Откуда ты?",
   "ex": "Und du, woher kommst du?",
   "topic": "smalltalk",
-  "level": "a2"
+  "level": "a2",
+  "tr": "вохэ́а ко́мст ду?"
  },
  {
   "kind": "phrase",
@@ -197,7 +221,8 @@
   "ru": "Что делаешь на выходных?",
   "ex": "Was machst du am Wochenende? Hast du Zeit?",
   "topic": "smalltalk",
-  "level": "a2"
+  "level": "a2",
+  "tr": "вас ма́хст ду ам во́хэнэндэ?"
  },
  {
   "kind": "phrase",
@@ -205,7 +230,8 @@
   "ru": "Очень приятно!",
   "ex": "Ich bin Max. – Freut mich!",
   "topic": "smalltalk",
-  "level": "a2"
+  "level": "a2",
+  "tr": "фро́йт михь!"
  },
  {
   "kind": "phrase",
@@ -213,7 +239,8 @@
   "ru": "Звучит здорово.",
   "ex": "Kino am Samstag? Das klingt gut.",
   "topic": "smalltalk",
-  "level": "a2"
+  "level": "a2",
+  "tr": "дас клингт гу́т."
  },
  {
   "kind": "phrase",
@@ -221,7 +248,8 @@
   "ru": "Хороших выходных!",
   "ex": "Tschüss und schönes Wochenende!",
   "topic": "smalltalk",
-  "level": "a2"
+  "level": "a2",
+  "tr": "шё́нэс во́хэнэндэ!"
  },
  {
   "kind": "phrase",
@@ -229,7 +257,8 @@
   "ru": "Как давно ты учишь немецкий?",
   "ex": "Du sprichst gut! Wie lange lernst du schon Deutsch?",
   "topic": "smalltalk",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ви ла́нгэ лэ́рнст ду шон до́йч?"
  },
  {
   "kind": "phrase",
@@ -237,7 +266,8 @@
   "ru": "Я сейчас вернусь.",
   "ex": "Moment, ich bin gleich wieder da.",
   "topic": "work",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ихь бин гла́йхь ви́да да."
  },
  {
   "kind": "phrase",
@@ -245,7 +275,8 @@
   "ru": "Есть минутка?",
   "ex": "Hast du kurz Zeit? Ich habe eine Frage.",
   "topic": "work",
-  "level": "a2"
+  "level": "a2",
+  "tr": "хаст ду ку́рц ца́йт?"
  },
  {
   "kind": "phrase",
@@ -253,7 +284,8 @@
   "ru": "У меня сегодня выходной.",
   "ex": "Ich arbeite nicht, ich habe heute frei.",
   "topic": "work",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ихь ха́бэ хо́йтэ фра́й."
  },
  {
   "kind": "phrase",
@@ -261,7 +293,8 @@
   "ru": "Когда встреча?",
   "ex": "Wann ist das Meeting morgen?",
   "topic": "work",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ван ист дас ми́тинг?"
  },
  {
   "kind": "phrase",
@@ -269,7 +302,8 @@
   "ru": "Я заболел.",
   "ex": "Ich komme heute nicht, ich bin krank.",
   "topic": "work",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ихь бин кра́нк."
  },
  {
   "kind": "phrase",
@@ -277,7 +311,8 @@
   "ru": "Без проблем, сделаю.",
   "ex": "Den Bericht bis Freitag? Kein Problem, mache ich.",
   "topic": "work",
-  "level": "a2"
+  "level": "a2",
+  "tr": "кайн проблэ́м, ма́хэ ихь."
  },
  {
   "kind": "word",
@@ -285,7 +320,8 @@
   "ru": "конец рабочего дня",
   "ex": "Endlich Feierabend!",
   "topic": "work",
-  "level": "a2"
+  "level": "a2",
+  "tr": "дэа фа́йарабэнт"
  },
  {
   "kind": "word",
@@ -293,7 +329,8 @@
   "ru": "совещание",
   "ex": "Die Besprechung beginnt um zehn.",
   "topic": "work",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ди бэшпрэ́хунг"
  },
  {
   "kind": "word",
@@ -301,7 +338,8 @@
   "ru": "остановка",
   "ex": "Die Haltestelle ist gleich da vorne.",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ди ха́льтэштэлле"
  },
  {
   "kind": "word",
@@ -309,7 +347,8 @@
   "ru": "путь (платформа)",
   "ex": "Der Zug fährt von Gleis drei.",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "дас гла́йс"
  },
  {
   "kind": "word",
@@ -317,7 +356,8 @@
   "ru": "меню",
   "ex": "Kann ich die Speisekarte haben?",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ди шпа́йзэкартэ"
  },
  {
   "kind": "word",
@@ -325,7 +365,8 @@
   "ru": "водопроводная вода",
   "ex": "Ein Glas Leitungswasser, bitte.",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "дас ла́йтунгсвасса"
  },
  {
   "kind": "word",
@@ -333,7 +374,8 @@
   "ru": "вообще-то",
   "ex": "Eigentlich habe ich keine Zeit.",
   "topic": "words",
-  "level": "a2"
+  "level": "a2",
+  "tr": "а́йгэнтлихь"
  },
  {
   "kind": "word",
@@ -341,7 +383,8 @@
   "ru": "уже",
   "ex": "Bist du schon da?",
   "topic": "words",
-  "level": "a2"
+  "level": "a2",
+  "tr": "шо́н"
  },
  {
   "kind": "word",
@@ -349,7 +392,8 @@
   "ru": "ещё",
   "ex": "Ich brauche noch fünf Minuten.",
   "topic": "words",
-  "level": "a2"
+  "level": "a2",
+  "tr": "нох"
  },
  {
   "kind": "word",
@@ -357,7 +401,8 @@
   "ru": "может быть",
   "ex": "Vielleicht komme ich morgen.",
   "topic": "words",
-  "level": "a2"
+  "level": "a2",
+  "tr": "фила́йхьт"
  },
  {
   "kind": "word",
@@ -365,7 +410,8 @@
   "ru": "нуждаться, нужно",
   "ex": "Ich brauche Hilfe.",
   "topic": "words",
-  "level": "a2"
+  "level": "a2",
+  "tr": "бра́ухэн"
  },
  {
   "kind": "word",
@@ -373,7 +419,8 @@
   "ru": "уютный",
   "ex": "Das Café ist sehr gemütlich.",
   "topic": "words",
-  "level": "a2"
+  "level": "a2",
+  "tr": "гэмю́тлихь"
  },
  {
   "kind": "word",
@@ -381,7 +428,8 @@
   "ru": "запись, встреча (назначенная)",
   "ex": "Ich habe morgen einen Termin beim Arzt.",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "дэа тэрми́н"
  },
  {
   "kind": "word",
@@ -389,7 +437,8 @@
   "ru": "ходить за покупками",
   "ex": "Ich gehe heute Abend einkaufen.",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "а́йнкауфэн"
  },
  {
   "kind": "word",
@@ -397,7 +446,8 @@
   "ru": "уставший",
   "ex": "Ich bin heute sehr müde.",
   "topic": "words",
-  "level": "a2"
+  "level": "a2",
+  "tr": "мю́дэ"
  },
  {
   "kind": "phrase",
@@ -405,7 +455,8 @@
   "ru": "Как прошёл твой день?",
   "ex": "Na, wie war dein Tag heute?",
   "topic": "smalltalk",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ви ва́а дайн та́к?"
  },
  {
   "kind": "phrase",
@@ -413,7 +464,8 @@
   "ru": "Что случилось?",
   "ex": "Du siehst traurig aus. Was ist los?",
   "topic": "smalltalk",
-  "level": "b1"
+  "level": "b1",
+  "tr": "вас ист ло́с?"
  },
  {
   "kind": "phrase",
@@ -421,7 +473,8 @@
   "ru": "Я за тебя рад!",
   "ex": "Du hast den Job? Das freut mich für dich!",
   "topic": "smalltalk",
-  "level": "b1"
+  "level": "b1",
+  "tr": "дас фро́йт михь фюа дихь!"
  },
  {
   "kind": "phrase",
@@ -429,7 +482,8 @@
   "ru": "Ну как, всё нормально?",
   "ex": "Hey Tom, na, alles klar?",
   "topic": "smalltalk",
-  "level": "b1"
+  "level": "b1",
+  "tr": "на, а́лес кла́а?"
  },
  {
   "kind": "phrase",
@@ -437,7 +491,8 @@
   "ru": "Сто лет не виделись!",
   "ex": "Anna! Lange nicht gesehen! Wie geht's?",
   "topic": "smalltalk",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ла́нгэ нихьт гэзэ́эн!"
  },
  {
   "kind": "phrase",
@@ -445,7 +500,8 @@
   "ru": "Кем ты работаешь?",
   "ex": "Und was machst du beruflich?",
   "topic": "smalltalk",
-  "level": "b1"
+  "level": "b1",
+  "tr": "вас махст ду бэру́флихь?"
  },
  {
   "kind": "phrase",
@@ -453,7 +509,8 @@
   "ru": "Тут ты прав.",
   "ex": "Da hast du recht, das war zu teuer.",
   "topic": "smalltalk",
-  "level": "b1"
+  "level": "b1",
+  "tr": "да хаст ду рэ́хьт."
  },
  {
   "kind": "phrase",
@@ -461,7 +518,8 @@
   "ru": "Я почти готов.",
   "ex": "Warte kurz, ich bin gleich so weit.",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ихь бин гла́йхь зо ва́йт."
  },
  {
   "kind": "phrase",
@@ -469,7 +527,8 @@
   "ru": "Не переживай.",
   "ex": "Mach dir keine Sorgen, das klappt schon.",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "мах диа ка́йнэ зо́ргэн."
  },
  {
   "kind": "phrase",
@@ -477,7 +536,8 @@
   "ru": "Да это не так страшно.",
   "ex": "Du hast den Bus verpasst? Das ist doch nicht so schlimm.",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "дас ист дох нихьт зо шли́м."
  },
  {
   "kind": "phrase",
@@ -485,7 +545,8 @@
   "ru": "Мне пора.",
   "ex": "Oh, schon sechs! Ich muss los.",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ихь му́с ло́с"
  },
  {
   "kind": "phrase",
@@ -493,7 +554,8 @@
   "ru": "Можешь мне помочь?",
   "ex": "Kannst du mir kurz mit dem Koffer helfen?",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ка́нст ду ми́а хе́льфн?"
  },
  {
   "kind": "phrase",
@@ -501,7 +563,8 @@
   "ru": "Я забыл.",
   "ex": "Tut mir leid, ich habe es total vergessen.",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ихь ха́бе эс фэрге́сн"
  },
  {
   "kind": "phrase",
@@ -509,7 +572,8 @@
   "ru": "Смотря как / зависит от обстоятельств.",
   "ex": "Kommst du mit? – Es kommt darauf an.",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "эс ко́мт дара́уф а́н"
  },
  {
   "kind": "phrase",
@@ -517,7 +581,8 @@
   "ru": "Давай посмотрим.",
   "ex": "Lass uns mal sehen, was wir noch im Kühlschrank haben.",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ла́с унс ма́ль зе́ен"
  },
  {
   "kind": "phrase",
@@ -525,7 +590,8 @@
   "ru": "Я позже напишу / позвоню.",
   "ex": "Ich bin noch unterwegs, ich melde mich später.",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ихь мэ́льде михь шпэ́та"
  },
  {
   "kind": "phrase",
@@ -533,7 +599,8 @@
   "ru": "Я возьму блюдо дня.",
   "ex": "Für mich bitte das Tagesgericht.",
   "topic": "cafe",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ихь нэ́ме дас та́гесгерихьт"
  },
  {
   "kind": "phrase",
@@ -541,7 +608,8 @@
   "ru": "Можно нам сделать заказ?",
   "ex": "Entschuldigung, könnten wir bitte bestellen?",
   "topic": "cafe",
-  "level": "b1"
+  "level": "b1",
+  "tr": "кё́нтен ви́а би́тте бэшта́льн?"
  },
  {
   "kind": "phrase",
@@ -549,7 +617,8 @@
   "ru": "Ещё что-нибудь выпить?",
   "ex": "Darf es noch etwas zu trinken sein?",
   "topic": "cafe",
-  "level": "b1"
+  "level": "b1",
+  "tr": "нох э́твас цу три́нкн?"
  },
  {
   "kind": "phrase",
@@ -557,7 +626,8 @@
   "ru": "Очень вкусно!",
   "ex": "Die Suppe schmeckt echt lecker!",
   "topic": "cafe",
-  "level": "b1"
+  "level": "b1",
+  "tr": "дас шмэ́кт э́хьт лэ́ка!"
  },
  {
   "kind": "phrase",
@@ -565,7 +635,8 @@
   "ru": "Без сахара, пожалуйста.",
   "ex": "Einen Tee ohne Zucker, bitte.",
   "topic": "cafe",
-  "level": "b1"
+  "level": "b1",
+  "tr": "о́нэ цу́ка, би́тте"
  },
  {
   "kind": "phrase",
@@ -573,7 +644,8 @@
   "ru": "У вас есть столик на двоих?",
   "ex": "Guten Abend, haben Sie einen Tisch für zwei?",
   "topic": "cafe",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ха́бн зи а́йнен ти́ш фюр цва́й?"
  },
  {
   "kind": "phrase",
@@ -581,7 +653,8 @@
   "ru": "Поезд опаздывает.",
   "ex": "Der Zug hat leider zwanzig Minuten Verspätung.",
   "topic": "travel",
-  "level": "b1"
+  "level": "b1",
+  "tr": "дэа цу́к хат фэршпэ́тунг"
  },
  {
   "kind": "phrase",
@@ -589,7 +662,8 @@
   "ru": "Где мне пересаживаться?",
   "ex": "Entschuldigung, wo muss ich nach München umsteigen?",
   "topic": "travel",
-  "level": "b1"
+  "level": "b1",
+  "tr": "во му́с ихь у́мштайгн?"
  },
  {
   "kind": "phrase",
@@ -597,7 +671,8 @@
   "ru": "Завтрак включён?",
   "ex": "Ist das Frühstück im Preis inklusive?",
   "topic": "travel",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ист дас фрю́штюк инклюзи́ве?"
  },
  {
   "kind": "phrase",
@@ -605,7 +680,8 @@
   "ru": "Как мне добраться до аэропорта?",
   "ex": "Wie komme ich am schnellsten zum Flughafen?",
   "topic": "travel",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ви ко́ме ихь цум флу́кхафн?"
  },
  {
   "kind": "phrase",
@@ -613,7 +689,8 @@
   "ru": "Я хочу выехать из номера.",
   "ex": "Guten Morgen, ich möchte auschecken.",
   "topic": "travel",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ихь мё́хьте а́усчекн"
  },
  {
   "kind": "phrase",
@@ -621,7 +698,8 @@
   "ru": "Я пришлю тебе документы.",
   "ex": "Ich schicke dir die Unterlagen per Mail.",
   "topic": "work",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ихь ши́ке ди́а ди у́нтэрлагн"
  },
  {
   "kind": "phrase",
@@ -629,7 +707,8 @@
   "ru": "Я сейчас работаю из дома.",
   "ex": "Heute bin ich im Homeoffice, ruf mich einfach an.",
   "topic": "work",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ихь бин гера́де им хо́умофис"
  },
  {
   "kind": "phrase",
@@ -637,7 +716,8 @@
   "ru": "Можем это перенести?",
   "ex": "Können wir das Gespräch auf morgen verschieben?",
   "topic": "work",
-  "level": "b1"
+  "level": "b1",
+  "tr": "кё́нен ви́а дас фэрши́бн?"
  },
  {
   "kind": "phrase",
@@ -645,7 +725,8 @@
   "ru": "Я этим займусь.",
   "ex": "Keine Sorge, ich kümmere mich darum.",
   "topic": "work",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ихь кю́мере михь дару́м"
  },
  {
   "kind": "phrase",
@@ -653,7 +734,8 @@
   "ru": "К какому сроку тебе это нужно?",
   "ex": "Bis wann brauchst du den Bericht?",
   "topic": "work",
-  "level": "b1"
+  "level": "b1",
+  "tr": "бис ва́н бра́ухст ду дас?"
  },
  {
   "kind": "phrase",
@@ -661,7 +743,8 @@
   "ru": "У меня сегодня полный завал.",
   "ex": "Sorry, ich bin heute total im Stress.",
   "topic": "work",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ихь бин хо́йте тота́ль им штрэ́с"
  },
  {
   "kind": "phrase",
@@ -669,7 +752,8 @@
   "ru": "Держи меня в курсе.",
   "ex": "Gute Idee, halt mich auf dem Laufenden.",
   "topic": "work",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ха́льт михь ауф дэм ла́уфэндн"
  },
  {
   "kind": "phrase",
@@ -677,7 +761,8 @@
   "ru": "Надо бы как-нибудь сходить выпить.",
   "ex": "Wir sollten mal wieder was trinken gehen!",
   "topic": "smalltalk",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ви́а зо́льтн маль вас три́нкн гэ́ен"
  },
  {
   "kind": "word",
@@ -685,7 +770,8 @@
   "ru": "опыт",
   "ex": "Ich habe viel Erfahrung im Verkauf.",
   "topic": "words",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ди эрфа́рунг"
  },
  {
   "kind": "word",
@@ -693,7 +779,8 @@
   "ru": "жаловаться",
   "ex": "Er beschwert sich immer über das Wetter.",
   "topic": "words",
-  "level": "b1"
+  "level": "b1",
+  "tr": "зихь бэшвэ́рен"
  },
  {
   "kind": "word",
@@ -701,7 +788,8 @@
   "ru": "всё забронировано, мест нет",
   "ex": "Das Hotel ist leider ausgebucht.",
   "topic": "travel",
-  "level": "b1"
+  "level": "b1",
+  "tr": "а́усгебухт"
  },
  {
   "kind": "word",
@@ -709,7 +797,8 @@
   "ru": "коллега",
   "ex": "Mein Kollege ist heute krank.",
   "topic": "work",
-  "level": "b1"
+  "level": "b1",
+  "tr": "дэа коле́ге"
  },
  {
   "kind": "word",
@@ -717,7 +806,8 @@
   "ru": "сделать, уладить",
   "ex": "Ich muss heute noch viel erledigen.",
   "topic": "words",
-  "level": "b1"
+  "level": "b1",
+  "tr": "эрлэ́дигн"
  },
  {
   "kind": "word",
@@ -725,7 +815,8 @@
   "ru": "довольно, весьма",
   "ex": "Das Essen war ziemlich teuer.",
   "topic": "words",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ци́млихь"
  },
  {
   "kind": "word",
@@ -733,7 +824,8 @@
   "ru": "всё равно, тем не менее",
   "ex": "Es regnet, aber wir gehen trotzdem raus.",
   "topic": "words",
-  "level": "b1"
+  "level": "b1",
+  "tr": "тро́цдэм"
  },
  {
   "kind": "word",
@@ -741,7 +833,8 @@
   "ru": "решиться, выбрать",
   "ex": "Ich kann mich nicht entscheiden.",
   "topic": "words",
-  "level": "b1"
+  "level": "b1",
+  "tr": "зихь энтша́йдн"
  },
  {
   "kind": "word",
@@ -749,7 +842,8 @@
   "ru": "квартира",
   "ex": "Unsere Wohnung ist klein, aber hell.",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ди во́нунг"
  },
  {
   "kind": "word",
@@ -757,7 +851,8 @@
   "ru": "планировать",
   "ex": "Was hast du heute Abend vor?",
   "topic": "words",
-  "level": "b1"
+  "level": "b1",
+  "tr": "фо́рхабн"
  },
  {
   "kind": "word",
@@ -765,7 +860,8 @@
   "ru": "утомительный, тяжёлый",
   "ex": "Die Woche war echt anstrengend.",
   "topic": "words",
-  "level": "b1"
+  "level": "b1",
+  "tr": "а́нштрэнгэнт"
  },
  {
   "kind": "word",
@@ -773,7 +869,8 @@
   "ru": "всё равно, так и так",
   "ex": "Ich muss sowieso in die Stadt.",
   "topic": "words",
-  "level": "b1"
+  "level": "b1",
+  "tr": "зови́зо"
  },
  {
   "kind": "word",
@@ -781,7 +878,8 @@
   "ru": "увольнение; расторжение договора",
   "ex": "Er hat seine Kündigung eingereicht.",
   "topic": "work",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ди кю́ндигунг"
  },
  {
   "kind": "word",
@@ -789,7 +887,8 @@
   "ru": "в пути, в дороге",
   "ex": "Ich bin schon unterwegs.",
   "topic": "travel",
-  "level": "b1"
+  "level": "b1",
+  "tr": "унтэрвэ́кс"
  },
  {
   "kind": "word",
@@ -797,7 +896,8 @@
   "ru": "привыкать к",
   "ex": "Ich habe mich an das Wetter gewöhnt.",
   "topic": "words",
-  "level": "b1"
+  "level": "b1",
+  "tr": "зихь гевё́нен ан"
  },
  {
   "kind": "phrase",
@@ -805,7 +905,8 @@
   "ru": "Мне это подходит.",
   "ex": "Morgen um zehn? Das passt mir gut.",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "дас па́ст ми́а гу́т"
  },
  {
   "kind": "phrase",
@@ -813,7 +914,8 @@
   "ru": "Я опаздываю.",
   "ex": "Sorry, ich bin heute spät dran.",
   "topic": "everyday",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ихь бин шпэ́т дра́н"
  },
  {
   "kind": "phrase",
@@ -821,7 +923,8 @@
   "ru": "Как там было?",
   "ex": "Wie war das noch mal mit dem Termin?",
   "topic": "smalltalk",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ви ва́р дас но́х маль?"
  },
  {
   "kind": "phrase",
@@ -829,7 +932,8 @@
   "ru": "Да не может быть!",
   "ex": "Schon wieder Stau? Das kann doch nicht wahr sein!",
   "topic": "everyday",
-  "level": "b2"
+  "level": "b2",
+  "tr": "дас ка́н дох нихьт ва́р за́йн!"
  },
  {
   "kind": "phrase",
@@ -837,7 +941,8 @@
   "ru": "Я в деле.",
   "ex": "Kino heute Abend? Ich bin dabei.",
   "topic": "smalltalk",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ихь бин даба́й"
  },
  {
   "kind": "phrase",
@@ -845,7 +950,8 @@
   "ru": "Можешь дать мне знать?",
   "ex": "Kannst du mir Bescheid sagen, wenn du da bist?",
   "topic": "everyday",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ка́нст ду ми́а бэша́йт за́гн?"
  },
  {
   "kind": "phrase",
@@ -853,7 +959,8 @@
   "ru": "Я спешу.",
   "ex": "Lass uns später reden, ich hab's eilig.",
   "topic": "everyday",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ихь ха́пс а́йлихь"
  },
  {
   "kind": "phrase",
@@ -861,7 +968,8 @@
   "ru": "Что желаете?",
   "ex": "Guten Tag, was darf es sein?",
   "topic": "cafe",
-  "level": "b2"
+  "level": "b2",
+  "tr": "вас да́рф эс за́йн?"
  },
  {
   "kind": "phrase",
@@ -869,7 +977,8 @@
   "ru": "Я наелся.",
   "ex": "Danke, kein Dessert, ich bin satt.",
   "topic": "cafe",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ихь бин за́т"
  },
  {
   "kind": "phrase",
@@ -877,7 +986,8 @@
   "ru": "Можно завернуть с собой?",
   "ex": "Das war zu viel. Kann ich das einpacken lassen?",
   "topic": "cafe",
-  "level": "b2"
+  "level": "b2",
+  "tr": "кан ихь дас а́йнпакн ла́сн?"
  },
  {
   "kind": "phrase",
@@ -885,7 +995,8 @@
   "ru": "Это место занято?",
   "ex": "Entschuldigung, ist der Platz besetzt?",
   "topic": "cafe",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ист дэа пла́ц бэзэ́цт?"
  },
  {
   "kind": "phrase",
@@ -893,7 +1004,8 @@
   "ru": "Я вегетарианец.",
   "ex": "Gibt es etwas ohne Fleisch? Ich bin Vegetarier.",
   "topic": "cafe",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ихь бин вегета́риа"
  },
  {
   "kind": "phrase",
@@ -901,7 +1013,8 @@
   "ru": "Что там внутри?",
   "ex": "Der Salat sieht gut aus. Was ist da drin?",
   "topic": "cafe",
-  "level": "b2"
+  "level": "b2",
+  "tr": "вас ист да дри́н?"
  },
  {
   "kind": "phrase",
@@ -909,7 +1022,8 @@
   "ru": "Мой чемодан не прилетел.",
   "ex": "Entschuldigung, mein Koffer ist nicht angekommen.",
   "topic": "travel",
-  "level": "b2"
+  "level": "b2",
+  "tr": "майн ко́фа ист нихьт а́нгекомен"
  },
  {
   "kind": "phrase",
@@ -917,7 +1031,8 @@
   "ru": "Это поезд до Мюнхена?",
   "ex": "Entschuldigung, ist das der Zug nach München?",
   "topic": "travel",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ист дас дэа цу́к нах мю́нхьн?"
  },
  {
   "kind": "phrase",
@@ -925,7 +1040,8 @@
   "ru": "Я опоздал на пересадку.",
   "ex": "Wegen der Verspätung habe ich den Anschluss verpasst.",
   "topic": "travel",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ихь ха́бе дэн а́ншлус фэрпа́ст"
  },
  {
   "kind": "phrase",
@@ -933,7 +1049,8 @@
   "ru": "Здесь можно припарковаться?",
   "ex": "Kann ich hier parken oder ist das privat?",
   "topic": "travel",
-  "level": "b2"
+  "level": "b2",
+  "tr": "кан ихь хи́а па́ркн?"
  },
  {
   "kind": "phrase",
@@ -941,7 +1058,8 @@
   "ru": "Где можно оставить багаж?",
   "ex": "Der Check-in ist erst um drei. Wo kann ich mein Gepäck lassen?",
   "topic": "travel",
-  "level": "b2"
+  "level": "b2",
+  "tr": "во кан ихь майн гепэ́к ла́сн?"
  },
  {
   "kind": "phrase",
@@ -949,7 +1067,8 @@
   "ru": "Вайфай не работает.",
   "ex": "Entschuldigung, das WLAN funktioniert nicht im Zimmer.",
   "topic": "travel",
-  "level": "b2"
+  "level": "b2",
+  "tr": "дас вэ́лан функцьони́рт ни́хьт"
  },
  {
   "kind": "phrase",
@@ -957,7 +1076,8 @@
   "ru": "Сколько ехать?",
   "ex": "Wie lange dauert die Fahrt bis Hamburg?",
   "topic": "travel",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ви ла́нге да́уэрт ди фа́рт?"
  },
  {
   "kind": "phrase",
@@ -965,7 +1085,8 @@
   "ru": "Я здесь проездом.",
   "ex": "Ich bleibe nicht lange, ich bin nur auf Durchreise.",
   "topic": "travel",
-  "level": "b2"
+  "level": "b2",
+  "tr": "их бин хи́р нур ауф ду́рхрайзе."
  },
  {
   "kind": "phrase",
@@ -973,7 +1094,8 @@
   "ru": "Я сейчас на созвоне.",
   "ex": "Kann ich zurückrufen? Ich bin gerade in einem Call.",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "их бин гера́де ин а́йнем ко́ль."
  },
  {
   "kind": "phrase",
@@ -981,7 +1103,8 @@
   "ru": "Успею к пятнице.",
   "ex": "Keine Sorge, das schaffe ich bis Freitag.",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "дас ша́ффе их бис фра́йтак."
  },
  {
   "kind": "phrase",
@@ -989,7 +1112,8 @@
   "ru": "Можем быстро созвониться?",
   "ex": "Das ist kompliziert. Können wir kurz telefonieren?",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "кё́ннен ви́а курц телефони́рен?"
  },
  {
   "kind": "phrase",
@@ -997,7 +1121,8 @@
   "ru": "Я тебе сообщу.",
   "ex": "Wenn ich mehr weiß, sage ich dir Bescheid.",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "их за́ге ди́а беша́йт."
  },
  {
   "kind": "phrase",
@@ -1005,7 +1130,8 @@
   "ru": "Это не моя зона ответственности.",
   "ex": "Frag lieber Anna, das ist nicht mein Bereich.",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "дас ист нихт майн бера́йх."
  },
  {
   "kind": "phrase",
@@ -1013,7 +1139,8 @@
   "ru": "Я завтра беру выходной.",
   "ex": "Ich bin erschöpft, ich nehme mir morgen frei.",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "их не́ме ми́а мо́рген фрай."
  },
  {
   "kind": "phrase",
@@ -1021,7 +1148,8 @@
   "ru": "Кто за это отвечает?",
   "ex": "Die Rechnung ist falsch. Wer ist dafür zuständig?",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ве́а ист дафю́а цу́штэндих?"
  },
  {
   "kind": "phrase",
@@ -1029,7 +1157,8 @@
   "ru": "Ну как прошло?",
   "ex": "Du hattest doch das Vorstellungsgespräch. Wie lief's?",
   "topic": "smalltalk",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ви ли́фс?"
  },
  {
   "kind": "phrase",
@@ -1037,7 +1166,8 @@
   "ru": "Охотно верю.",
   "ex": "Du bist müde? Das glaube ich dir sofort.",
   "topic": "smalltalk",
-  "level": "b2"
+  "level": "b2",
+  "tr": "дас гла́убе их ди́а зофо́рт."
  },
  {
   "kind": "phrase",
@@ -1045,7 +1175,8 @@
   "ru": "Ну, так себе.",
   "ex": "Wie war der Film? Na ja, geht so.",
   "topic": "smalltalk",
-  "level": "b2"
+  "level": "b2",
+  "tr": "на я́, ге́т зо."
  },
  {
   "kind": "phrase",
@@ -1053,7 +1184,8 @@
   "ru": "Ты живёшь где-то рядом?",
   "ex": "Wohnst du hier in der Nähe oder bist du zu Besuch?",
   "topic": "smalltalk",
-  "level": "b2"
+  "level": "b2",
+  "tr": "во́нст ду хи́а ин дэа нэ́э?"
  },
  {
   "kind": "phrase",
@@ -1061,7 +1193,8 @@
   "ru": "А, понятно.",
   "ex": "Ach so, verstehe. Dann machen wir es anders.",
   "topic": "smalltalk",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ах зо́, фэрштэ́э."
  },
  {
   "kind": "phrase",
@@ -1069,7 +1202,8 @@
   "ru": "Привет!",
   "ex": "Grüß dich! Schön, dich zu sehen.",
   "topic": "smalltalk",
-  "level": "b2"
+  "level": "b2",
+  "tr": "грю́с дих!"
  },
  {
   "kind": "phrase",
@@ -1077,7 +1211,8 @@
   "ru": "Я на мели.",
   "ex": "Diesen Monat kann ich nicht, ich bin pleite.",
   "topic": "everyday",
-  "level": "b2"
+  "level": "b2",
+  "tr": "их бин пла́йте."
  },
  {
   "kind": "phrase",
@@ -1085,7 +1220,8 @@
   "ru": "Оно того не стоит.",
   "ex": "So weit fahren? Das lohnt sich nicht.",
   "topic": "everyday",
-  "level": "b2"
+  "level": "b2",
+  "tr": "дас ло́нт зих нихт."
  },
  {
   "kind": "word",
@@ -1093,7 +1229,8 @@
   "ru": "внимание, учёт интересов других",
   "ex": "Nimm bitte Rücksicht auf die Nachbarn.",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ди рю́кзихт"
  },
  {
   "kind": "word",
@@ -1101,7 +1238,8 @@
   "ru": "именно, как назло",
   "ex": "Ausgerechnet heute regnet es.",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "а́усгерэхнет"
  },
  {
   "kind": "word",
@@ -1109,7 +1247,8 @@
   "ru": "громоздкий, неудобный",
   "ex": "Das Formular ist total umständlich.",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "у́мштэндлих"
  },
  {
   "kind": "word",
@@ -1117,7 +1256,8 @@
   "ru": "окупаться, стоить того",
   "ex": "Der Ausflug hat sich echt gelohnt.",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "зих ло́нен"
  },
  {
   "kind": "word",
@@ -1125,7 +1265,8 @@
   "ru": "условие, предпосылка",
   "ex": "Deutsch ist eine Voraussetzung für den Job.",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ди фора́усзэцунг"
  },
  {
   "kind": "word",
@@ -1133,7 +1274,8 @@
   "ru": "вовремя, заблаговременно",
   "ex": "Bitte melde dich rechtzeitig an.",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "рэ́хтцайтих"
  },
  {
   "kind": "word",
@@ -1141,7 +1283,8 @@
   "ru": "вероятно",
   "ex": "Er kommt vermutlich später.",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "фэрму́тлих"
  },
  {
   "kind": "word",
@@ -1149,7 +1292,8 @@
   "ru": "разнообразие",
   "ex": "Ein Spaziergang ist eine gute Abwechslung.",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ди а́пвэкслунг"
  },
  {
   "kind": "word",
@@ -1157,7 +1301,8 @@
   "ru": "надёжный",
   "ex": "Sie ist eine sehr zuverlässige Kollegin.",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "цу́фэрлэсих"
  },
  {
   "kind": "word",
@@ -1165,7 +1310,8 @@
   "ru": "срок, дедлайн",
   "ex": "Die Frist endet am Montag.",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ди фри́ст"
  },
  {
   "kind": "word",
@@ -1173,7 +1319,8 @@
   "ru": "бросаться в глаза, замечать",
   "ex": "Mir ist aufgefallen, dass du müde bist.",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "а́уффален"
  },
  {
   "kind": "word",
@@ -1181,7 +1328,8 @@
   "ru": "затраты сил, хлопоты",
   "ex": "Das ist zu viel Aufwand.",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "дэа а́уфвант"
  },
  {
   "kind": "word",
@@ -1189,7 +1337,8 @@
   "ru": "кстати",
   "ex": "Übrigens, ich habe dein Buch noch.",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ю́бригенс"
  },
  {
   "kind": "word",
@@ -1197,7 +1346,8 @@
   "ru": "бутылка с залогом",
   "ex": "Ich bringe die Pfandflaschen zum Supermarkt.",
   "topic": "everyday",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ди пфа́нтфлаше"
  },
  {
   "kind": "phrase",
@@ -1205,7 +1355,8 @@
   "ru": "Смотря по обстоятельствам.",
   "ex": "Kommst du mit? – Das kommt drauf an.",
   "topic": "smalltalk",
-  "level": "c1"
+  "level": "c1",
+  "tr": "дас ко́мт дра́уф ан."
  },
  {
   "kind": "phrase",
@@ -1213,7 +1364,8 @@
   "ru": "Это не моё.",
   "ex": "Joggen ist echt nicht mein Ding.",
   "topic": "smalltalk",
-  "level": "c1"
+  "level": "c1",
+  "tr": "дас ист нихт майн ди́нг."
  },
  {
   "kind": "phrase",
@@ -1221,7 +1373,8 @@
   "ru": "Я совсем вымотался.",
   "ex": "Nach der Arbeit bin ich total fertig.",
   "topic": "everyday",
-  "level": "c1"
+  "level": "c1",
+  "tr": "их бин тота́ль фэ́ртих."
  },
  {
   "kind": "phrase",
@@ -1229,7 +1382,8 @@
   "ru": "Это бессмысленно.",
   "ex": "Ehrlich gesagt ergibt das keinen Sinn.",
   "topic": "work",
-  "level": "c1"
+  "level": "c1",
+  "tr": "дас эрги́пт ка́йнен зин."
  },
  {
   "kind": "phrase",
@@ -1237,7 +1391,8 @@
   "ru": "Давай быстро это согласуем.",
   "ex": "Lass uns das kurz abstimmen, bevor wir starten.",
   "topic": "work",
-  "level": "c1"
+  "level": "c1",
+  "tr": "лас унс дас курц а́пштимен."
  },
  {
   "kind": "phrase",
@@ -1245,7 +1400,8 @@
   "ru": "Это ещё не решено.",
   "ex": "Der Termin steht noch nicht fest.",
   "topic": "work",
-  "level": "c1"
+  "level": "c1",
+  "tr": "дас ште́т нох нихт фэст."
  },
  {
   "kind": "phrase",
@@ -1253,7 +1409,8 @@
   "ru": "Полностью с тобой согласен.",
   "ex": "Ich bin da ganz bei dir, das ist zu teuer.",
   "topic": "smalltalk",
-  "level": "c1"
+  "level": "c1",
+  "tr": "их бин да ганц бай ди́а."
  },
  {
   "kind": "phrase",
@@ -1261,7 +1418,8 @@
   "ru": "Как дела на работе?",
   "ex": "Und, wie läuft's bei der Arbeit?",
   "topic": "smalltalk",
-  "level": "c1"
+  "level": "c1",
+  "tr": "ви ло́йфтс бай дэа а́рбайт?"
  },
  {
   "kind": "phrase",
@@ -1269,7 +1427,8 @@
   "ru": "Какие у тебя планы?",
   "ex": "Was hast du heute Abend so vor?",
   "topic": "smalltalk",
-  "level": "c1"
+  "level": "c1",
+  "tr": "вас хаст ду зо фо́а?"
  },
  {
   "kind": "phrase",
@@ -1277,7 +1436,8 @@
   "ru": "Вопрос уже решён.",
   "ex": "Vergiss die Mail, das hat sich erledigt.",
   "topic": "everyday",
-  "level": "c1"
+  "level": "c1",
+  "tr": "дас хат зих эрле́дихт."
  },
  {
   "kind": "phrase",
@@ -1285,7 +1445,8 @@
   "ru": "У меня сейчас руки не доходят.",
   "ex": "Ich komme gerade nicht dazu, sorry.",
   "topic": "everyday",
-  "level": "c1"
+  "level": "c1",
+  "tr": "их ко́ме гера́де нихт дацу́."
  },
  {
   "kind": "phrase",
@@ -1293,7 +1454,8 @@
   "ru": "Ты понимаешь, о чём я?",
   "ex": "Kannst du meine Entscheidung nachvollziehen?",
   "topic": "smalltalk",
-  "level": "c1"
+  "level": "c1",
+  "tr": "канст ду дас на́хфольцие́н?"
  },
  {
   "kind": "phrase",
@@ -1301,7 +1463,8 @@
   "ru": "Можно меню, пожалуйста?",
   "ex": "Entschuldigung, kann ich bitte die Karte haben?",
   "topic": "cafe",
-  "level": "c1"
+  "level": "c1",
+  "tr": "кан их би́тте ди ка́рте ха́бен?"
  },
  {
   "kind": "phrase",
@@ -1309,7 +1472,8 @@
   "ru": "Это острое?",
   "ex": "Ist das Curry sehr scharf?",
   "topic": "cafe",
-  "level": "c1"
+  "level": "c1",
+  "tr": "ист дас ша́рф?"
  },
  {
   "kind": "phrase",
@@ -1317,7 +1481,8 @@
   "ru": "Я ещё жду кое-кого.",
   "ex": "Danke, ich warte noch auf jemanden.",
   "topic": "cafe",
-  "level": "c1"
+  "level": "c1",
+  "tr": "их ва́рте нох ауф е́манден."
  },
  {
   "kind": "phrase",
@@ -1325,7 +1490,8 @@
   "ru": "Я это не заказывал.",
   "ex": "Entschuldigung, das habe ich nicht bestellt.",
   "topic": "cafe",
-  "level": "c1"
+  "level": "c1",
+  "tr": "дас ха́бе их нихт бештэ́льт."
  },
  {
   "kind": "phrase",
@@ -1333,7 +1499,8 @@
   "ru": "Вам понравилось?",
   "ex": "Hat es Ihnen geschmeckt? – Ja, sehr!",
   "topic": "cafe",
-  "level": "c1"
+  "level": "c1",
+  "tr": "хат эс и́нен гешмэ́кт?"
  },
  {
   "kind": "phrase",
@@ -1341,7 +1508,8 @@
   "ru": "С овсяным молоком, пожалуйста.",
   "ex": "Einen Cappuccino mit Hafermilch, bitte.",
   "topic": "cafe",
-  "level": "c1"
+  "level": "c1",
+  "tr": "мит ха́фэрмильх, би́тте."
  },
  {
   "kind": "phrase",
@@ -1349,7 +1517,8 @@
   "ru": "Это правильная платформа?",
   "ex": "Entschuldigung, ist das der richtige Bahnsteig?",
   "topic": "travel",
-  "level": "c1"
+  "level": "c1",
+  "tr": "ист дас дэа ри́хтиге ба́нштайк?"
  },
  {
   "kind": "phrase",
@@ -1357,7 +1526,8 @@
   "ru": "Можно оставить здесь багаж?",
   "ex": "Kann ich mein Gepäck bis drei hier lassen?",
   "topic": "travel",
-  "level": "c1"
+  "level": "c1",
+  "tr": "кан их майн гепэ́к хи́а ла́сен?"
  },
  {
   "kind": "phrase",
@@ -1365,7 +1535,8 @@
   "ru": "Поезд отменён.",
   "ex": "Mist, der Zug fällt heute aus.",
   "topic": "travel",
-  "level": "c1"
+  "level": "c1",
+  "tr": "дэа цу́к фэльт а́ус."
  },
  {
   "kind": "phrase",
@@ -1373,7 +1544,8 @@
   "ru": "Сколько идти пешком?",
   "ex": "Wie weit ist es zu Fuß zum Zentrum?",
   "topic": "travel",
-  "level": "c1"
+  "level": "c1",
+  "tr": "ви ва́йт ист эс цу фу́с?"
  },
  {
   "kind": "phrase",
@@ -1381,7 +1553,8 @@
   "ru": "Я дам тебе знать.",
   "ex": "Ich gebe dir Bescheid, wenn ich da bin.",
   "topic": "everyday",
-  "level": "c1"
+  "level": "c1",
+  "tr": "их ге́бе ди́а беша́йт."
  },
  {
   "kind": "phrase",
@@ -1389,7 +1562,8 @@
   "ru": "Я в восторге.",
   "ex": "Von der Stadt bin ich hin und weg.",
   "topic": "smalltalk",
-  "level": "c1"
+  "level": "c1",
+  "tr": "их бин хин унт вэ́к."
  },
  {
   "kind": "phrase",
@@ -1397,7 +1571,8 @@
   "ru": "Посмотрим.",
   "ex": "Ob ich komme? Mal schauen.",
   "topic": "everyday",
-  "level": "c1"
+  "level": "c1",
+  "tr": "маль ша́уэн."
  },
  {
   "kind": "phrase",
@@ -1405,7 +1580,8 @@
   "ru": "Чуть не опоздали! / Было близко!",
   "ex": "Wir haben den Bus erwischt – das war knapp!",
   "topic": "everyday",
-  "level": "c1"
+  "level": "c1",
+  "tr": "дас ва́р кнап!"
  },
  {
   "kind": "phrase",
@@ -1413,7 +1589,8 @@
   "ru": "Я пас.",
   "ex": "Noch eine Runde? Nein, ich bin raus.",
   "topic": "smalltalk",
-  "level": "c1"
+  "level": "c1",
+  "tr": "их бин ра́ус."
  },
  {
   "kind": "phrase",
@@ -1421,7 +1598,8 @@
   "ru": "Это дело вкуса.",
   "ex": "Ob das schön ist, ist Ansichtssache.",
   "topic": "smalltalk",
-  "level": "c1"
+  "level": "c1",
+  "tr": "дас ист а́нзихтсзахе."
  },
  {
   "kind": "word",
@@ -1429,7 +1607,8 @@
   "ru": "вызов, сложная задача",
   "ex": "Das Projekt ist eine echte Herausforderung.",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "ди хера́усфордерунг"
  },
  {
   "kind": "word",
@@ -1437,7 +1616,8 @@
   "ru": "по-видимому",
   "ex": "Anscheinend ist er schon weg.",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "а́ншайнент"
  },
  {
   "kind": "word",

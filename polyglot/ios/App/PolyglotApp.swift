@@ -78,34 +78,33 @@ struct PGHome: View {
                         Text("Фразы для этого языка ещё готовятся — загляните чуть позже.").font(Gel.manrope(16, heavy: false))
                     }
                     if let item = state.current { card(item) }
-                    HStack(spacing: 12) {
-                        Button { state.know() } label: { Label("Уже знаю", systemImage: "checkmark") }
-                            .buttonStyle(GelButtonStyle(primary: true))
-                        Button { state.hard() } label: { Label("Сложно", systemImage: "tortoise") }
-                            .buttonStyle(GelButtonStyle())
-                        Button { state.next() } label: { Label("Дальше", systemImage: "arrow.right") }
-                            .buttonStyle(GelButtonStyle())
-                        Spacer(minLength: 0)
+                    HStack(spacing: 8) {
+                        Button { state.know() } label: { iconLabel("Знаю", "checkmark") }
+                            .buttonStyle(GelButtonStyle(primary: true, fill: true, compact: true))
+                        Button { state.hard() } label: { iconLabel("Сложно", "tortoise") }
+                            .buttonStyle(GelButtonStyle(fill: true, compact: true))
+                        Button { state.next() } label: { iconLabel("Дальше", "arrow.right") }
+                            .buttonStyle(GelButtonStyle(fill: true, compact: true))
                     }
                     Button { startQuiz() } label: { Label("Микротест", systemImage: "play.fill") }
                         .buttonStyle(GelButtonStyle(primary: true, big: true))
-                    HStack(spacing: 12) {
+                    HStack(spacing: 8) {
                         Button { startLevel() } label: {
-                            Text(state.store.profile.level.map { "Уровень \(levelName($0)) · проверить" } ?? "Определить уровень")
+                            Text(state.store.profile.level.map { "Уровень \(levelName($0))" } ?? "Определить уровень")
                         }
-                        .buttonStyle(GelButtonStyle())
-                        if state.store.profile.level == nil || state.store.profile.level != .a2 {
-                            Button("Начинаю с нуля") {
+                        .buttonStyle(GelButtonStyle(fill: true, compact: true))
+                        if state.store.profile.level != .a2 {
+                            Button("С нуля") {
                                 state.store.profile.level = .a2
                                 state.save()
                                 state.next()
                             }
-                            .buttonStyle(GelButtonStyle())
+                            .buttonStyle(GelButtonStyle(fill: true, compact: true))
                         }
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 40)
+                .padding(.top, 34)
                 .padding(.bottom, 40)
             }
             .scrollIndicators(.hidden)
@@ -122,18 +121,23 @@ struct PGHome: View {
         }
     }
 
+    // Четыре языка — равные кнопки во всю ширину, без скролла
     private var langPicker: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                ForEach(Lang.allCases) { l in
-                    Button {
-                        state.switchTo(l)
-                        if state.needsLevel { DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { startLevel() } }
-                    } label: { Text(l.native) }
-                    .buttonStyle(GelButtonStyle(selected: state.lang == l))
-                }
+        HStack(spacing: 8) {
+            ForEach(Lang.allCases) { l in
+                Button {
+                    state.switchTo(l)
+                    if state.needsLevel { DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { startLevel() } }
+                } label: { Text(l.native) }
+                .buttonStyle(GelButtonStyle(selected: state.lang == l, fill: true, compact: true))
             }
-            .padding(.vertical, 4).padding(.horizontal, 2)
+        }
+    }
+
+    private func iconLabel(_ t: String, _ icon: String) -> some View {
+        VStack(spacing: 3) {
+            Image(systemName: icon).font(.system(size: 15, weight: .bold))
+            Text(t)
         }
     }
 
