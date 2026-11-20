@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 import EnglishBarCore
 
 struct HomeView: View {
@@ -7,6 +8,8 @@ struct HomeView: View {
     @State private var quiz: [Question]?
     @State private var showSettings = false
     @State private var tab = 0
+    @State private var photoItems: [PhotosPickerItem] = []
+    @State private var uploadNote: String?
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
@@ -82,6 +85,43 @@ struct HomeView: View {
         }
         Button { startQuiz() } label: { Label("Пройти тест", systemImage: "play.fill") }
             .buttonStyle(GelButtonStyle(primary: true, big: true))
+        // Правила с занятий: тест и отправка скриншотов упражнений на мак
+        HStack(spacing: 12) {
+            if !state.store.drills.isEmpty {
+                Button { startRulesQuiz() } label: { Label("Правила", systemImage: "checklist") }
+                    .buttonStyle(GelButtonStyle())
+            }
+            PhotosPicker(selection: $photoItems, maxSelectionCount: 10, matching: .images) {
+                Label("Скинуть упражнения", systemImage: "photo.badge.plus")
+            }
+            .buttonStyle(GelButtonStyle())
+            Spacer(minLength: 0)
+        }
+        .onChange(of: photoItems) { _, items in uploadPhotos(items) }
+        if let note = uploadNote { Text(note).font(Gel.manrope(13, heavy: false)).opacity(0.8) }
+    }
+
+    private func startRulesQuiz() {
+        quiz = QuizBuilder(store: state.store).grammarQuiz(ruleId: nil, count: 10)
+    }
+
+    private func uploadPhotos(_ items: [PhotosPickerItem]) {
+        guard !items.isEmpty else { return }
+        uploadNote = "Готовлю скриншоты…"
+        Task {
+            var datas: [Data] = []
+            for it in items {
+                // Сжимаем до 1600 px по длинной стороне — Claude прочитает, а передача быстрее
+                if let d = try? await it.loadTransferable(type: Data.self), let img = UIImage(data: d) {
+                    let scale = min(1, 1600 / max(img.size.width, img.size.height))
+                    let size = CGSize(width: img.size.width * scale, height: img.size.height * scale)
+                    let small = UIGraphicsImageRenderer(size: size).image { _ in img.draw(in: CGRect(origin: .zero, size: size)) }
+                    if let jpg = small.jpegData(compressionQuality: 0.85) { datas.append(jpg) }
+                }
+            }
+            photoItems = []
+            sync.upload(datas) { _ in uploadNote = sync.status }
+        }
     }
 
     // Все каналы: по каждому — ролики с превью

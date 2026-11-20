@@ -18,6 +18,36 @@ final class SyncClient: ObservableObject {
         set { Shared.defaults.set(newValue, forKey: "syncCode"); objectWillChange.send() }
     }
 
+    // Отправить скриншоты упражнений на мак — он разберёт их в правила и тесты
+    func upload(_ images: [Data], onDone: @escaping (Bool) -> Void) {
+        guard code.count == 6 else { status = "Сначала введите код из меню EnglishBar на маке"; onDone(false); return }
+        status = "Ищу мак в Wi‑Fi…"
+        let b = NWBrowser(for: .bonjour(type: "_englishbar._tcp", domain: nil), using: .tcp)
+        var started = false
+        b.browseResultsChangedHandler = { [weak self] results, _ in
+            Task { @MainActor in
+                guard let self, !started, let r = results.first else { return }
+                started = true
+                b.cancel()
+                var ok = 0
+                for (i, img) in images.enumerated() {
+                    self.status = "Отправляю скриншот \(i + 1) из \(images.count)…"
+                    if let resp = await HTTP.request(r.endpoint, path: "/grammar-image", code: self.code, body: img, contentType: "image/jpeg"),
+                       resp.status == 200 { ok += 1 }
+                }
+                self.status = ok > 0 ? "Отправлено \(ok). Мак разберёт за минуту — тесты придут при синхронизации." : "Не удалось отправить"
+                onDone(ok > 0)
+            }
+        }
+        b.start(queue: .main)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8) { [weak self] in
+            guard !started else { return }
+            b.cancel()
+            self?.status = "Мак не найден. EnglishBar должен быть запущен, оба устройства — в одной сети."
+            onDone(false)
+        }
+    }
+
     func sync(onDone: @escaping () -> Void = {}) {
         guard !busy else { return }
         guard code.count == 6 else { status = "Введите код из меню EnglishBar на маке"; return }
@@ -90,7 +120,7 @@ enum HTTP {
         let body: Data
     }
 
-    static func request(_ endpoint: NWEndpoint, path: String, code: String, body: Data) async -> Response? {
+    static func request(_ endpoint: NWEndpoint, path: String, code: String, body: Data, contentType: String = "application/json") async -> Response? {
         await withCheckedContinuation { cont in
             let conn = NWConnection(to: endpoint, using: .tcp)
             var acc = Data()
@@ -111,10 +141,10 @@ enum HTTP {
                 if case .failed = state { finish(nil) }
             }
             conn.start(queue: .global())
-            let head = "POST \(path) HTTP/1.1\r\nHost: mac\r\nX-EB-Code: \(code)\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
+            let head = "POST \(path) HTTP/1.1\r\nHost: mac\r\nX-EB-Code: \(code)\r\nContent-Type: \(contentType)\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
             conn.send(content: Data(head.utf8) + body, completion: .contentProcessed { _ in })
             receive()
-            DispatchQueue.global().asyncAfter(deadline: .now() + 20) { finish(nil) }
+            DispatchQueue.global().asyncAfter(deadline: .now() + 30) { finish(nil) }
         }
     }
 
