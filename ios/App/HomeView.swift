@@ -9,7 +9,6 @@ struct HomeView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            paper.ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     header
@@ -32,6 +31,8 @@ struct HomeView: View {
             }
             Awning().frame(height: 12).ignoresSafeArea(edges: .top)
         }
+        // Бумага — фоном по размеру экрана, а не соседом в ZStack (иначе растягивает экран до размера картинки)
+        .background { paper.ignoresSafeArea() }
         .foregroundStyle(Gel.navy)
         .sheet(isPresented: $showSettings) { SettingsView(sync: sync).environmentObject(state) }
         .fullScreenCover(isPresented: Binding(get: { quiz != nil }, set: { if !$0 { quiz = nil } })) {
@@ -51,10 +52,11 @@ struct HomeView: View {
     }
 
     private var paper: some View {
-        ZStack {
-            Gel.cream
-            if let img = UIImage(named: "bg_paper_large") { Image(uiImage: img).resizable().scaledToFill().opacity(0.9) }
-        }
+        Gel.cream
+            .overlay {
+                if let img = UIImage(named: "bg_paper_large") { Image(uiImage: img).resizable().scaledToFill().opacity(0.9) }
+            }
+            .clipped()
     }
 
     private var header: some View {
