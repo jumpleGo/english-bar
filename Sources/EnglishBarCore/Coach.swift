@@ -227,10 +227,23 @@ public struct Coach {
         return true
     }
 
-    public func needsReview(now: Date = Date()) -> Bool {
+    // Сколько ответов нужно для разбора и сколько уже набрано с прошлого
+    public static let reviewThreshold = 20
+    public static let reviewHour = 3
+
+    public var answersSinceReview: Int {
         let since = store.plan?.date ?? .distantPast
-        let fresh = store.log.filter { $0.t > since }.count
-        return fresh >= 10 && now.timeIntervalSince(since) > 20 * 3600
+        return store.log.filter { $0.t > since && $0.skill != "card" }.count
+    }
+
+    // Разбор ночью (3:00–6:00), если набралось достаточно ответов
+    public func needsReview(now: Date = Date()) -> Bool {
+        let hour = Calendar.current.component(.hour, from: now)
+        let since = store.plan?.date ?? .distantPast
+        guard answersSinceReview >= Coach.reviewThreshold else { return false }
+        // Мак спал ночью — разбираем при пробуждении, если прошлый был больше 30 часов назад
+        return ((Coach.reviewHour..<6).contains(hour) && now.timeIntervalSince(since) > 12 * 3600)
+            || now.timeIntervalSince(since) > 30 * 3600
     }
 
     public func review(language: String = "English") async -> Bool {

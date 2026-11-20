@@ -500,6 +500,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(goalItem)
         let text = store.plan.map { $0.summary } ?? coach.insight()
         for line in wrap(text, width: 60) { menu.addItem(disabled(line)) }
+        let n = coach.answersSinceReview, need = Coach.reviewThreshold
+        menu.addItem(disabled(n >= need ? "Разбор ночью в 3:00 — ответов достаточно" : "До ночного разбора: \(n) из \(need) ответов"))
         menu.addItem(action(reviewing ? "Тренер разбирает ваши ответы…" : "Разбор от тренера сейчас", #selector(reviewNow)))
         menu.addItem(.separator())
     }

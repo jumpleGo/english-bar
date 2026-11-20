@@ -41,7 +41,13 @@ struct HomeView: View {
         .foregroundStyle(Gel.navy)
         .sheet(isPresented: $showSettings) { SettingsView(sync: sync).environmentObject(state) }
         .fullScreenCover(isPresented: Binding(get: { quiz != nil }, set: { if !$0 { quiz = nil } })) {
-            if let q = quiz { PhoneQuizView(questions: q, title: quizTitle) { quiz = nil; state.reload() }.environmentObject(state) }
+            if let q = quiz {
+                PhoneQuizView(questions: q, title: quizTitle) {
+                    quiz = nil; state.reload()
+                    // Ответы сразу уходят на мак
+                    if sync.code.count == 6 { sync.sync { state.reload() } }
+                }.environmentObject(state)
+            }
         }
         .onChange(of: state.pendingQuiz) { _, v in
             if v { state.pendingQuiz = false; startQuiz() }
@@ -76,6 +82,7 @@ struct HomeView: View {
     }
 
     @ViewBuilder private var phrases: some View {
+        reviewProgress
         coachCard
         if let item = state.current { card(item) }
         HStack(spacing: 10) {
@@ -86,6 +93,23 @@ struct HomeView: View {
         }
         Button { startQuiz() } label: { Label("Пройти тест", systemImage: "play.fill") }
             .buttonStyle(GelButtonStyle(primary: true, big: true))
+    }
+
+    // Сколько осталось до ночного разбора от Claude
+    private var reviewProgress: some View {
+        let n = Coach(store: state.store).answersSinceReview
+        let need = Coach.reviewThreshold
+        let ready = n >= need
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(ready ? "Разбор ночью в 3:00" : "До разбора от Claude").font(Gel.manrope(15))
+                Spacer(minLength: 8)
+                Text(ready ? "готово" : "\(n) из \(need)").font(Gel.manrope(15)).monospacedDigit()
+            }
+            ProgressView(value: Double(min(n, need)), total: Double(need)).tint(ready ? Gel.green : Gel.navy)
+            Text(ready ? "Мак разберёт ответы, пока вы спите, — утром здесь будет план." : "Ещё \(need - n) ответов в тестах — и ночью Claude разберёт ваши ошибки.")
+                .font(Gel.manrope(12, heavy: false)).opacity(0.65).fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     // Цель недели и вывод тренера
