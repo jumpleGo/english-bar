@@ -69,6 +69,11 @@ final class SyncServer {
             }
             body = store.exportData() ?? Data()
             lastSync = Date()
+        } else if req.path == "/grammar-image", req.method == "POST", !req.body.isEmpty {
+            // Скриншот упражнений с iPhone — во входящие и в очередь разбора
+            let ext = (req.headers["content-type"] ?? "").contains("png") ? "png" : "jpg"
+            GrammarInbox.shared?.addFromPhone(GrammarInbox.save(Data(req.body), ext: ext))
+            body = Data("{\"ok\":true}".utf8)
         } else if req.path == "/voice", req.method == "POST" {
             // Озвучка Kokoro для телефона: текст в теле, ответ — m4a из кеша
             let text = String(decoding: req.body, as: UTF8.self)

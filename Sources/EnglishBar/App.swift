@@ -31,6 +31,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         Silence.manualUntil = store.profile.silenceUntil
         NeuralVoice.voice = store.profile.voice
         sync.onMerged = { [weak self] in self?.rotate(force: false) }
+        GrammarInbox.shared = GrammarInbox(store: store)
         sync.start()
         refreshSources()
         prefetchVoice()
@@ -197,6 +198,12 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         video.submenu = videoMenu
         menu.addItem(video)
         menu.addItem(action("Мои слова и материалы…", #selector(openLibrary), key: "m"))
+        if store.drills.isEmpty {
+            menu.addItem(action("Правила: скинуть упражнения…", #selector(openRules)))
+        } else {
+            menu.addItem(action("Тест по правилам (\(store.rules.count))", #selector(rulesQuizMenu), key: "r"))
+            menu.addItem(action("Мои правила…", #selector(openRules)))
+        }
         menu.addItem(.separator())
 
         let sets = NSMenuItem(title: "Что показывать", action: nil, keyEquivalent: "")
@@ -451,6 +458,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let title = "Набор: \(self.store.topics[key] ?? key)"
             self.openQuiz(QuizModel(store: self.store, title: title, mode: .quiz(self.builder().quiz(scope: .topic(key), count: 10))))
         }
+        m.onRuleQuiz = { [weak self] ruleId in self?.ruleQuiz(ruleId) }
         m.onPlay = { [weak self] src in
             guard let self else { return }
             _ = Player.shared.playNext(from: [src])
@@ -459,6 +467,16 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }()
 
     @objc func openLibrary() { showLibrary(tab: 0) }
+    @objc func openRules() { showLibrary(tab: 2) }
+
+    @objc func rulesQuizMenu() { ruleQuiz(nil) }
+
+    func ruleQuiz(_ ruleId: String?) {
+        let qs = builder().grammarQuiz(ruleId: ruleId, count: 10)
+        guard !qs.isEmpty else { openRules(); return }
+        let title = ruleId.flatMap { id in store.rules.first { $0.id == id }?.title } ?? "Тест по правилам"
+        openQuiz(QuizModel(store: store, title: title, mode: .quiz(qs)))
+    }
     @objc func openVideos() { showLibrary(tab: 1) }
 
     private func showLibrary(tab: Int) {
@@ -601,6 +619,17 @@ enum Main {
                 print("субтитры: \(t.count) симв.")
                 let raw = try? await Claude.ask(Subtitles.prompt(title: "test", transcript: t, level: .b1), timeout: 240)
                 for it in raw.map({ Materials.parse($0, setKey: "v") }) ?? [] { print("[\(it.level.title)] \(it.en) — \(it.ru)") }
+                sem.signal()
+            }
+            sem.wait(); return
+        }
+        if let i = CommandLine.arguments.firstIndex(of: "--grammar"), i + 1 < CommandLine.arguments.count {
+            let sem = DispatchSemaphore(value: 0)
+            Task.detached {
+                let r = await Grammar.build(text: "", images: [URL(fileURLWithPath: CommandLine.arguments[i + 1])], level: .b1)
+                for rule in r.rules { print("ПРАВИЛО: \(rule.title) — \(rule.summary)") }
+                for d in r.drills.prefix(6) { print("  • \(d.prompt)  [\(d.options.joined(separator: " / "))] → \(d.answer)") }
+                print("упражнений: \(r.drills.count)")
                 sem.signal()
             }
             sem.wait(); return

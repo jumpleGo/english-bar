@@ -383,6 +383,7 @@ struct QuizView: View {
         case .listening: return "На слух"
         case .build: return "Соберите фразу"
         case .speaking: return "Скажите вслух"
+        case .grammar: return "Правило"
         }
     }
 }

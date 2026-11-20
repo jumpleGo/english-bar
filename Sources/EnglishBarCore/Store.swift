@@ -45,6 +45,22 @@ private struct Snapshot: Codable {
     var items: [Item]
     var memory: [String: Memory]
     var profile: Profile
+    var rules: [GrammarRule] = []
+    var drills: [Drill] = []
+
+    init(items: [Item], memory: [String: Memory], profile: Profile, rules: [GrammarRule], drills: [Drill]) {
+        self.items = items; self.memory = memory; self.profile = profile; self.rules = rules; self.drills = drills
+    }
+
+    // Старые файлы без правил тоже читаются
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        items = try c.decode([Item].self, forKey: .items)
+        memory = try c.decode([String: Memory].self, forKey: .memory)
+        profile = try c.decode(Profile.self, forKey: .profile)
+        rules = try c.decodeIfPresent([GrammarRule].self, forKey: .rules) ?? []
+        drills = try c.decodeIfPresent([Drill].self, forKey: .drills) ?? []
+    }
 }
 
 public final class Store: @unchecked Sendable {
@@ -52,6 +68,8 @@ public final class Store: @unchecked Sendable {
     public var items: [Item]
     public var memory: [String: Memory]
     public var profile: Profile
+    public var rules: [GrammarRule] = []
+    public var drills: [Drill] = []
 
     public static var defaultURL: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -64,7 +82,7 @@ public final class Store: @unchecked Sendable {
         try? fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         if let data = try? Data(contentsOf: url) {
             if let snap = try? JSONDecoder().decode(Snapshot.self, from: data) {
-                items = snap.items; memory = snap.memory; profile = snap.profile
+                items = snap.items; memory = snap.memory; profile = snap.profile; rules = snap.rules; drills = snap.drills
                 mergeStarter()
                 return
             }
@@ -109,6 +127,20 @@ public final class Store: @unchecked Sendable {
         return key
     }
 
+    // Правила и упражнения: без дублей, у правил обновляем текст
+    public func addGrammar(rules newRules: [GrammarRule], drills newDrills: [Drill]) {
+        for r in newRules {
+            if let i = rules.firstIndex(where: { $0.id == r.id }) { rules[i] = r } else { rules.append(r) }
+        }
+        let known = Set(drills.map(\.id))
+        drills += newDrills.filter { !known.contains($0.id) }
+    }
+
+    public func removeRule(_ id: String) {
+        rules.removeAll { $0.id == id }
+        drills.removeAll { $0.ruleId == id }
+    }
+
     public func removeSet(_ key: String) {
         profile.customSets.removeValue(forKey: key)
         profile.enabledSets.remove(key)
@@ -118,7 +150,7 @@ public final class Store: @unchecked Sendable {
     // MARK: синхронизация мак ↔ iPhone
 
     public func exportData() -> Data? {
-        try? JSONEncoder().encode(Snapshot(items: items, memory: memory, profile: profile))
+        try? JSONEncoder().encode(Snapshot(items: items, memory: memory, profile: profile, rules: rules, drills: drills))
     }
 
     // Объединение: элементы и наборы — союз, прогресс — у того, кто повторял больше
@@ -138,6 +170,7 @@ public final class Store: @unchecked Sendable {
             profile.enabledSets.insert(k)
         }
         if profile.level == nil { profile.level = remote.profile.level }
+        addGrammar(rules: remote.rules, drills: remote.drills)
         // Каналы и видео: союз по ссылке, у совпадающих — более свежий список роликов
         for src in remote.profile.sources {
             if let i = profile.sources.firstIndex(where: { $0.url == src.url }) {
@@ -151,7 +184,7 @@ public final class Store: @unchecked Sendable {
     public func item(_ id: String) -> Item? { items.first { $0.id == id } }
 
     public func save() {
-        let snap = Snapshot(items: items, memory: memory, profile: profile)
+        let snap = Snapshot(items: items, memory: memory, profile: profile, rules: rules, drills: drills)
         let enc = JSONEncoder()
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         if let data = try? enc.encode(snap) { try? data.write(to: url, options: .atomic) }

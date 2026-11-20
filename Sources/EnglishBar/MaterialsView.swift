@@ -7,6 +7,7 @@ final class LibraryModel: ObservableObject {
     var onChange: () -> Void = {}
     var onQuiz: (String) -> Void = { _ in }
     var onPlay: (VideoSource) -> Void = { _ in }
+    var onRuleQuiz: (String?) -> Void = { _ in }
 
     @Published var title = ""
     @Published var text = ""
@@ -139,10 +140,13 @@ struct LibraryView: View {
             Picker("", selection: $tab) {
                 Text("Мои слова и материалы").tag(0)
                 Text("Каналы и видео").tag(1)
+                Text("Правила").tag(2)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            if tab == 0 { materials } else { videos }
+            if tab == 0 { materials } else if tab == 1 { videos } else {
+                RulesView(inbox: GrammarInbox.shared, store: model.store, onQuiz: model.onRuleQuiz)
+            }
         }
         .padding(22)
         .frame(width: 560, height: 560)

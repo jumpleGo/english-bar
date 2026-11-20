@@ -12,7 +12,8 @@ public enum Claude {
 
     public static var isAvailable: Bool { binary != nil }
 
-    public static func ask(_ prompt: String, timeout: TimeInterval = 90) async throws -> String {
+    // allowRead — разрешить claude читать файлы (скриншоты упражнений)
+    public static func ask(_ prompt: String, timeout: TimeInterval = 90, allowRead: Bool = false) async throws -> String {
         #if os(macOS)
         guard let bin = binary else { throw ClaudeError.notFound }
         return try await withCheckedThrowingContinuation { cont in
@@ -22,7 +23,7 @@ public enum Claude {
             let home = NSHomeDirectory()
             // USER нужен, иначе claude не находит логин в связке ключей
             p.arguments = ["-i", "HOME=\(home)", "USER=\(NSUserName())", "LANG=en_US.UTF-8", "PATH=\(home)/.local/bin:/opt/homebrew/bin:/usr/bin:/bin",
-                           bin, "-p", "--output-format", "text", prompt]
+                           bin, "-p", "--output-format", "text"] + (allowRead ? ["--allowedTools", "Read"] : []) + ["--", prompt]
             let out = Pipe()
             p.standardOutput = out
             p.standardError = Pipe()

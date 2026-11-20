@@ -6,6 +6,7 @@ public enum QuestionKind: String, Codable, Sendable {
     case listening // услышать → выбрать перевод
     case build     // собрать фразу из слов
     case speaking  // ответить голосом в ситуации
+    case grammar   // упражнение на правило
 }
 
 public struct Question: Identifiable, Sendable {
@@ -47,13 +48,33 @@ public struct QuizBuilder {
         let cycle: [QuestionKind] = speakingEnabled
             ? [.listening, .meaning, .build, .speaking, .reverse, .listening]
             : [.listening, .meaning, .build, .reverse, .listening]
-        return picked.enumerated().map { i, item in
+        let grammar = scope == .learned ? grammarQuiz(ruleId: nil, count: 2, now: now) : []
+        return picked.prefix(max(0, count - grammar.count)).enumerated().map { i, item in
             var kind = cycle[i % cycle.count]
             if kind == .build && item.en.split(separator: " ").count < 3 { kind = .meaning }
             if kind == .speaking && item.kind == .word { kind = .reverse }
             if kind == .listening && !listeningEnabled { kind = .meaning }
             return question(kind, for: item)
-        }
+        } + grammar
+    }
+
+    // Тест по правилам: просроченные и с ошибками — первыми, потом новые
+    public func grammarQuiz(ruleId: String?, count: Int, now: Date = Date()) -> [Question] {
+        let pool = store.drills.filter { ruleId == nil || $0.ruleId == ruleId }
+        let mem = store.memory
+        let due = pool.filter { (mem[$0.id]?.due ?? .distantFuture) <= now }.shuffled()
+        let fresh = pool.filter { mem[$0.id] == nil }.shuffled()
+        let rest = pool.filter { mem[$0.id] != nil }.sorted { (mem[$0.id]?.lapses ?? 0) > (mem[$1.id]?.lapses ?? 0) }
+        var seen = Set<String>()
+        let picked = (due + fresh + rest).filter { seen.insert($0.id).inserted }.prefix(count)
+        return picked.map { grammarQuestion($0) }
+    }
+
+    public func grammarQuestion(_ d: Drill) -> Question {
+        let title = store.rules.first { $0.id == d.ruleId }?.title ?? ""
+        // Упражнение как элемент: id — для памяти, en — полное предложение для озвучки
+        let item = Item(id: d.id, kind: .phrase, en: d.full, ru: d.explain, example: title, topic: "grammar", level: .b1)
+        return Question(kind: .grammar, item: item, prompt: d.prompt, options: d.options.shuffled(), answer: d.answer)
     }
 
     public func question(_ kind: QuestionKind, for item: Item) -> Question {
@@ -70,6 +91,9 @@ public struct QuizBuilder {
             var shuffled = words.shuffled()
             if shuffled == words && words.count > 1 { shuffled.reverse() }
             return Question(kind: kind, item: item, prompt: item.ru, options: shuffled, answer: item.en)
+        case .grammar:
+            if let d = store.drills.first(where: { $0.id == item.id }) { return grammarQuestion(d) }
+            return question(.meaning, for: item)
         case .speaking:
             let prompt = "Скажите по-английски: «\(item.ru)»"
             return Question(kind: kind, item: item, prompt: prompt, options: [], answer: item.en)
