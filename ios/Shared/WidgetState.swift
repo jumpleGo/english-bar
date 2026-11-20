@@ -123,15 +123,15 @@ struct NextQuizIntent: AppIntent {
 
 // Темы оформления виджетов
 enum WidgetTheme: String, AppEnum {
-    case night, mint, sunset, lavender
+    case gelato, night, mint, sunset, lavender
 
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "Тема"
     static var caseDisplayRepresentations: [WidgetTheme: DisplayRepresentation] = [
-        .night: "Ночь", .mint: "Мята", .sunset: "Закат", .lavender: "Лаванда",
+        .gelato: "Gelato", .night: "Ночь", .mint: "Мята", .sunset: "Закат", .lavender: "Лаванда",
     ]
 }
 
 struct ThemeConfig: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "Оформление"
-    @Parameter(title: "Тема", default: .night) var theme: WidgetTheme
+    @Parameter(title: "Тема", default: .gelato) var theme: WidgetTheme
 }

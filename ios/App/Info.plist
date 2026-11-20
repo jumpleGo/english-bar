@@ -26,6 +26,12 @@
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Чтобы синхронизировать слова и прогресс с маком по Wi‑Fi.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Manrope-ExtraBold.ttf</string>
+		<string>Manrope-Medium.ttf</string>
+		<string>BIPs.ttf</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>
