@@ -5,7 +5,8 @@
   "ru": "Мне, пожалуйста, кофе",
   "ex": "Bonjour, je voudrais un café, s'il vous plaît.",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "жё вудрэ́ эн кафе́, силь ву плэ́"
  },
  {
   "kind": "phrase",
@@ -13,7 +14,8 @@
   "ru": "Счёт, пожалуйста",
   "ex": "Excusez-moi, l'addition, s'il vous plaît.",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ладисьо́н, силь ву плэ́"
  },
  {
   "kind": "phrase",
@@ -21,7 +23,8 @@
   "ru": "Это с собой",
   "ex": "Un croissant, c'est pour emporter.",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "сэ пур анпорте́"
  },
  {
   "kind": "phrase",
@@ -29,7 +32,8 @@
   "ru": "Здесь или с собой?",
   "ex": "Sur place ou à emporter, madame ?",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "сюр пла́с у а анпорте́?"
  },
  {
   "kind": "phrase",
@@ -37,7 +41,8 @@
   "ru": "Можно оплатить картой?",
   "ex": "Je peux payer par carte ou seulement en espèces ?",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "жё пё пэйе́ пар ка́рт?"
  },
  {
   "kind": "phrase",
@@ -45,7 +50,8 @@
   "ru": "Столик на двоих, пожалуйста",
   "ex": "Bonsoir, une table pour deux, s'il vous plaît.",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "юн та́бль пур дё, силь ву плэ́"
  },
  {
   "kind": "phrase",
@@ -53,7 +59,8 @@
   "ru": "Что вы посоветуете?",
   "ex": "Je ne sais pas quoi prendre. Qu'est-ce que vous me conseillez ?",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "кэ́скё ву мё консэйе́?"
  },
  {
   "kind": "phrase",
@@ -61,7 +68,8 @@
   "ru": "Графин воды, пожалуйста",
   "ex": "Et une carafe d'eau, s'il vous plaît.",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "юн кара́ф до, силь ву плэ́"
  },
  {
   "kind": "phrase",
@@ -69,7 +77,8 @@
   "ru": "Где вокзал?",
   "ex": "Pardon, où est la gare, s'il vous plaît ?",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "у э ла га́р?"
  },
  {
   "kind": "phrase",
@@ -77,7 +86,8 @@
   "ru": "Билет туда и обратно до Лиона",
   "ex": "Bonjour, un aller-retour pour Lyon, s'il vous plaît.",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "эн але́ рёту́р пур льо́н"
  },
  {
   "kind": "phrase",
@@ -85,7 +95,8 @@
   "ru": "Это далеко отсюда?",
   "ex": "Le musée, c'est loin d'ici ?",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "сэ луэ́н дисси́?"
  },
  {
   "kind": "phrase",
@@ -93,7 +104,8 @@
   "ru": "У меня бронь на имя...",
   "ex": "Bonsoir, j'ai une réservation au nom de Petrov.",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "жэ юн рэзэрвасьо́н о но́н дё..."
  },
  {
   "kind": "phrase",
@@ -101,7 +113,8 @@
   "ru": "Поезд опаздывает",
   "ex": "Désolé, le train a du retard aujourd'hui.",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "лё трэ́н а дю рёта́р"
  },
  {
   "kind": "phrase",
@@ -109,7 +122,8 @@
   "ru": "Я заблудился",
   "ex": "Excusez-moi, je suis perdu. Vous pouvez m'aider ?",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "жё сюи́ пэрдю́"
  },
  {
   "kind": "phrase",
@@ -117,7 +131,8 @@
   "ru": "Во сколько отходит автобус?",
   "ex": "À quelle heure part le bus pour l'aéroport ?",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "а кэль ёр па́р лё бю́с?"
  },
  {
   "kind": "phrase",
@@ -125,7 +140,8 @@
   "ru": "Это прямо",
   "ex": "La pharmacie ? C'est tout droit, à gauche.",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "сэ ту друа́"
  },
  {
   "kind": "phrase",
@@ -133,7 +149,8 @@
   "ru": "Договорились! / Идёт!",
   "ex": "On se voit à huit heures ? — Ça marche !",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "са ма́рш!"
  },
  {
   "kind": "phrase",
@@ -141,7 +158,8 @@
   "ru": "Без проблем",
   "ex": "Merci pour ton aide ! — Pas de souci.",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "пад су́си"
  },
  {
   "kind": "phrase",
@@ -149,7 +167,8 @@
   "ru": "Я не понял",
   "ex": "Pardon, je n'ai pas compris. Vous pouvez répéter ?",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "жё нэ па компри́"
  },
  {
   "kind": "phrase",
@@ -157,7 +176,8 @@
   "ru": "Можете говорить медленнее?",
   "ex": "Désolé, vous pouvez parler plus lentement ?",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ву пуве́ парле́ плю лантёма́н?"
  },
  {
   "kind": "phrase",
@@ -165,7 +185,8 @@
   "ru": "Сейчас приду",
   "ex": "Attends-moi, j'arrive tout de suite !",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "жари́в туд сюи́т"
  },
  {
   "kind": "phrase",
@@ -173,7 +194,8 @@
   "ru": "Ничего страшного",
   "ex": "Oh, pardon ! — Ce n'est pas grave.",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "сё нэ па гра́в"
  },
  {
   "kind": "phrase",
@@ -181,7 +203,8 @@
   "ru": "Мне очень жаль / Извините",
   "ex": "Je suis désolé, je suis en retard.",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "жё сюи дэзоле́"
  },
  {
   "kind": "phrase",
@@ -189,7 +212,8 @@
   "ru": "Сколько это стоит?",
   "ex": "Ce pull, ça coûte combien ?",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "са кут комбьэ́н?"
  },
  {
   "kind": "phrase",
@@ -197,7 +221,8 @@
   "ru": "Как дела?",
   "ex": "Salut Marie ! Comment ça va ?",
   "topic": "smalltalk",
-  "level": "a2"
+  "level": "a2",
+  "tr": "коман са ва́?"
  },
  {
   "kind": "phrase",
@@ -205,7 +230,8 @@
   "ru": "Хорошо, а у тебя?",
   "ex": "Ça va bien, merci, et toi ?",
   "topic": "smalltalk",
-  "level": "a2"
+  "level": "a2",
+  "tr": "са ва бьэ́н, э туа́?"
  },
  {
   "kind": "phrase",
@@ -213,7 +239,8 @@
   "ru": "Что делаешь на выходных?",
   "ex": "Au fait, tu fais quoi ce week-end ?",
   "topic": "smalltalk",
-  "level": "a2"
+  "level": "a2",
+  "tr": "тю фэ куа́ сё уике́нд?"
  },
  {
   "kind": "phrase",
@@ -221,7 +248,8 @@
   "ru": "Сегодня хорошая погода",
   "ex": "Il fait beau aujourd'hui, on va au parc ?",
   "topic": "smalltalk",
-  "level": "a2"
+  "level": "a2",
+  "tr": "иль фэ бо ожурдюи́"
  },
  {
   "kind": "phrase",
@@ -229,7 +257,8 @@
   "ru": "Приятно познакомиться",
   "ex": "Je m'appelle Anna. Enchantée de faire ta connaissance !",
   "topic": "smalltalk",
-  "level": "a2"
+  "level": "a2",
+  "tr": "аншанте́ дё фэр та конэса́нс"
  },
  {
   "kind": "phrase",
@@ -237,7 +266,8 @@
   "ru": "Ты откуда?",
   "ex": "Tu viens d'où ? — Je viens de Russie.",
   "topic": "smalltalk",
-  "level": "a2"
+  "level": "a2",
+  "tr": "тю вьэн ду́?"
  },
  {
   "kind": "phrase",
@@ -245,7 +275,8 @@
   "ru": "Хорошего дня!",
   "ex": "Merci, au revoir, bonne journée !",
   "topic": "smalltalk",
-  "level": "a2"
+  "level": "a2",
+  "tr": "бон журне́!"
  },
  {
   "kind": "phrase",
@@ -253,7 +284,8 @@
   "ru": "До скорого! / Увидимся позже!",
   "ex": "Je vais à la boulangerie, à tout à l'heure !",
   "topic": "smalltalk",
-  "level": "a2"
+  "level": "a2",
+  "tr": "а ту та лё́р!"
  },
  {
   "kind": "phrase",
@@ -261,7 +293,8 @@
   "ru": "Я на совещании",
   "ex": "Je ne peux pas parler, je suis en réunion.",
   "topic": "work",
-  "level": "a2"
+  "level": "a2",
+  "tr": "жё сюи зан рэюньо́н"
  },
  {
   "kind": "phrase",
@@ -269,7 +302,8 @@
   "ru": "Отправлю вам это по почте",
   "ex": "D'accord, je vous envoie ça par mail ce soir.",
   "topic": "work",
-  "level": "a2"
+  "level": "a2",
+  "tr": "жё ву занвуа́ са пар мэ́ль"
  },
  {
   "kind": "phrase",
@@ -277,7 +311,8 @@
   "ru": "Можем обсудить это завтра?",
   "ex": "Je suis pressé. On peut en parler demain ?",
   "topic": "work",
-  "level": "a2"
+  "level": "a2",
+  "tr": "он пё ан парле́ дёмэ́н?"
  },
  {
   "kind": "phrase",
@@ -285,7 +320,8 @@
   "ru": "Я работаю удалённо",
   "ex": "Le vendredi, je travaille à distance.",
   "topic": "work",
-  "level": "a2"
+  "level": "a2",
+  "tr": "жё трава́й а диста́нс"
  },
  {
   "kind": "phrase",
@@ -293,7 +329,8 @@
   "ru": "Чем ты занимаешься?",
   "ex": "Tu fais quoi dans la vie ? — Je suis développeur.",
   "topic": "work",
-  "level": "a2"
+  "level": "a2",
+  "tr": "тю фэ куа дан ла ви́?"
  },
  {
   "kind": "word",
@@ -301,7 +338,8 @@
   "ru": "встреча",
   "ex": "J'ai un rendez-vous chez le médecin à dix heures.",
   "topic": "work",
-  "level": "a2"
+  "level": "a2",
+  "tr": "лё рандэву́"
  },
  {
   "kind": "word",
@@ -309,7 +347,8 @@
   "ru": "коллега",
   "ex": "Mon collègue est très sympa.",
   "topic": "work",
-  "level": "a2"
+  "level": "a2",
+  "tr": "лё колэ́г"
  },
  {
   "kind": "word",
@@ -317,7 +356,8 @@
   "ru": "булочная",
   "ex": "Je vais à la boulangerie acheter du pain.",
   "topic": "words",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ла буланжёри́"
  },
  {
   "kind": "word",
@@ -325,7 +365,8 @@
   "ru": "билет",
   "ex": "J'ai acheté mon billet en ligne.",
   "topic": "travel",
-  "level": "a2"
+  "level": "a2",
+  "tr": "лё бийе́"
  },
  {
   "kind": "word",
@@ -333,7 +374,8 @@
   "ru": "сегодня",
   "ex": "Aujourd'hui, je reste à la maison.",
   "topic": "words",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ожурдюи́"
  },
  {
   "kind": "word",
@@ -341,7 +383,8 @@
   "ru": "завтра",
   "ex": "On se voit demain matin ?",
   "topic": "words",
-  "level": "a2"
+  "level": "a2",
+  "tr": "дёмэ́н"
  },
  {
   "kind": "word",
@@ -349,7 +392,8 @@
   "ru": "всегда; всё ещё",
   "ex": "Il est toujours en retard.",
   "topic": "words",
-  "level": "a2"
+  "level": "a2",
+  "tr": "тужу́р"
  },
  {
   "kind": "word",
@@ -357,7 +401,8 @@
   "ru": "быстро",
   "ex": "Viens vite, le film commence !",
   "topic": "words",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ви́т"
  },
  {
   "kind": "word",
@@ -365,7 +410,8 @@
   "ru": "район",
   "ex": "J'habite dans un quartier calme.",
   "topic": "words",
-  "level": "a2"
+  "level": "a2",
+  "tr": "лё картье́"
  },
  {
   "kind": "word",
@@ -373,7 +419,8 @@
   "ru": "дорогой (по цене)",
   "ex": "Ce restaurant est trop cher.",
   "topic": "words",
-  "level": "a2"
+  "level": "a2",
+  "tr": "шэ́р"
  },
  {
   "kind": "word",
@@ -381,7 +428,8 @@
   "ru": "уставший",
   "ex": "Je suis fatigué après le travail.",
   "topic": "words",
-  "level": "a2"
+  "level": "a2",
+  "tr": "фатиге́"
  },
  {
   "kind": "word",
@@ -389,7 +437,8 @@
   "ru": "ключ",
   "ex": "Je ne trouve pas mes clés !",
   "topic": "everyday",
-  "level": "a2"
+  "level": "a2",
+  "tr": "ла кле́"
  },
  {
   "kind": "word",
@@ -397,7 +446,8 @@
   "ru": "официант",
   "ex": "Le serveur apporte le menu.",
   "topic": "cafe",
-  "level": "a2"
+  "level": "a2",
+  "tr": "лё сэрвё́р"
  },
  {
   "kind": "phrase",
@@ -405,7 +455,8 @@
   "ru": "Я ищу автобусную остановку",
   "ex": "Excusez-moi, je cherche l'arrêt de bus.",
   "topic": "travel",
-  "level": "b1"
+  "level": "b1",
+  "tr": "жё шэрш ларэ́ дё бю́с"
  },
  {
   "kind": "phrase",
@@ -413,7 +464,8 @@
   "ru": "Мест уже нет?",
   "ex": "Le train de huit heures, il est complet ?",
   "topic": "travel",
-  "level": "b1"
+  "level": "b1",
+  "tr": "иль э компле́?"
  },
  {
   "kind": "phrase",
@@ -421,7 +473,8 @@
   "ru": "Я выхожу на следующей остановке",
   "ex": "Pardon, je descends au prochain arrêt.",
   "topic": "travel",
-  "level": "b1"
+  "level": "b1",
+  "tr": "жё дэса́н о прошэн ара́э"
  },
  {
   "kind": "phrase",
@@ -429,7 +482,8 @@
   "ru": "Мы пошли не в ту сторону",
   "ex": "Zut, on s'est trompés de direction !",
   "topic": "travel",
-  "level": "b1"
+  "level": "b1",
+  "tr": "он сэ тромпе́ дё дирэксьо́н"
  },
  {
   "kind": "phrase",
@@ -437,7 +491,8 @@
   "ru": "Билет нужно компостировать?",
   "ex": "Il faut composter le billet avant de monter ?",
   "topic": "travel",
-  "level": "b1"
+  "level": "b1",
+  "tr": "иль фо компосте́ лё бийе́?"
  },
  {
   "kind": "phrase",
@@ -445,7 +500,8 @@
   "ru": "Сколько времени это займёт?",
   "ex": "Pour aller à l'aéroport, ça prend combien de temps ?",
   "topic": "travel",
-  "level": "b1"
+  "level": "b1",
+  "tr": "са пран комбьэ́н дё та́н?"
  },
  {
   "kind": "phrase",
@@ -453,7 +509,8 @@
   "ru": "Можно оставить здесь чемодан?",
   "ex": "Je peux laisser ma valise ici jusqu'à midi ?",
   "topic": "travel",
-  "level": "b1"
+  "level": "b1",
+  "tr": "жё пё лэсе́ ма вали́з иси́?"
  },
  {
   "kind": "word",
@@ -461,7 +518,8 @@
   "ru": "пересадка",
   "ex": "J'ai une correspondance à Paris.",
   "topic": "travel",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ла корэспонда́нс"
  },
  {
   "kind": "word",
@@ -469,7 +527,8 @@
   "ru": "платформа, перрон",
   "ex": "Le train part du quai numéro trois.",
   "topic": "travel",
-  "level": "b1"
+  "level": "b1",
+  "tr": "лё кэ́"
  },
  {
   "kind": "phrase",
@@ -477,7 +536,8 @@
   "ru": "Мне то же самое",
   "ex": "Ça a l'air bon, je vais prendre la même chose.",
   "topic": "cafe",
-  "level": "b1"
+  "level": "b1",
+  "tr": "жё вэ пра́ндр ла мэм шо́з"
  },
  {
   "kind": "phrase",
@@ -485,7 +545,8 @@
   "ru": "Какое сегодня блюдо дня?",
   "ex": "Bonjour, c'est quoi, le plat du jour ?",
   "topic": "cafe",
-  "level": "b1"
+  "level": "b1",
+  "tr": "сэ куа́, лё пла дю жу́р?"
  },
  {
   "kind": "phrase",
@@ -493,7 +554,8 @@
   "ru": "У меня аллергия на орехи",
   "ex": "Attention, je suis allergique aux noix.",
   "topic": "cafe",
-  "level": "b1"
+  "level": "b1",
+  "tr": "жё сюи́з алержи́к о нуа́"
  },
  {
   "kind": "phrase",
@@ -501,7 +563,8 @@
   "ru": "Можно сесть на террасе?",
   "ex": "Il fait beau, on peut s'installer en terrasse ?",
   "topic": "cafe",
-  "level": "b1"
+  "level": "b1",
+  "tr": "о̃ пё сэ̃сталé а̃ тэра́с?"
  },
  {
   "kind": "phrase",
@@ -509,7 +572,8 @@
   "ru": "Было очень вкусно, спасибо",
   "ex": "C'était délicieux, merci beaucoup !",
   "topic": "cafe",
-  "level": "b1"
+  "level": "b1",
+  "tr": "сэтэ́ делисьё́, мэрси́"
  },
  {
   "kind": "phrase",
@@ -517,7 +581,8 @@
   "ru": "Разделим счёт?",
   "ex": "On partage l'addition, ça te va ?",
   "topic": "cafe",
-  "level": "b1"
+  "level": "b1",
+  "tr": "о̃ парта́ж ладисьо́̃?"
  },
  {
   "kind": "phrase",
@@ -525,7 +590,8 @@
   "ru": "Я угощаю",
   "ex": "Laisse, c'est moi qui t'invite.",
   "topic": "cafe",
-  "level": "b1"
+  "level": "b1",
+  "tr": "жё тэ̃ви́т"
  },
  {
   "kind": "word",
@@ -533,7 +599,8 @@
   "ru": "чаевые",
   "ex": "On laisse un petit pourboire ?",
   "topic": "cafe",
-  "level": "b1"
+  "level": "b1",
+  "tr": "лё пурбуа́р"
  },
  {
   "kind": "word",
@@ -541,7 +608,8 @@
   "ru": "с кровью (о мясе)",
   "ex": "Un steak saignant, s'il vous plaît.",
   "topic": "cafe",
-  "level": "b1"
+  "level": "b1",
+  "tr": "сэнья́̃"
  },
  {
   "kind": "phrase",
@@ -549,7 +617,8 @@
   "ru": "Мне лень",
   "ex": "J'ai la flemme de faire les courses.",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "жэ ла флэ́м"
  },
  {
   "kind": "phrase",
@@ -557,7 +626,8 @@
   "ru": "Я вымотан",
   "ex": "Quelle journée, je suis crevé !",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "жё сюи крёве́"
  },
  {
   "kind": "phrase",
@@ -565,7 +635,8 @@
   "ru": "Меня это бесит",
   "ex": "Ce bruit, ça me saoule.",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "са мё су́ль"
  },
  {
   "kind": "phrase",
@@ -573,7 +644,8 @@
   "ru": "Я забыл телефон",
   "ex": "Attends, j'ai oublié mon portable chez moi.",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "жэ ублие́ мо̃ порта́бль"
  },
  {
   "kind": "phrase",
@@ -581,7 +653,8 @@
   "ru": "Молоко закончилось",
   "ex": "Tu peux en acheter ? Il n'y a plus de lait.",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "иль нья плю дё лэ́"
  },
  {
   "kind": "phrase",
@@ -589,7 +662,8 @@
   "ru": "Я этим займусь",
   "ex": "Ne t'inquiète pas, je m'en occupe.",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "жё ма̃н оќю́п"
  },
  {
   "kind": "phrase",
@@ -597,7 +671,8 @@
   "ru": "Смотря как / Зависит",
   "ex": "Tu viens ce soir ? — Ça dépend.",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "са депа́̃"
  },
  {
   "kind": "word",
@@ -605,7 +680,8 @@
   "ru": "покупки (продукты)",
   "ex": "Je fais les courses le samedi.",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "ле ку́рс"
  },
  {
   "kind": "word",
@@ -613,7 +689,8 @@
   "ru": "обычно",
   "ex": "D'habitude, je me lève à sept heures.",
   "topic": "everyday",
-  "level": "b1"
+  "level": "b1",
+  "tr": "дабитю́д"
  },
  {
   "kind": "phrase",
@@ -621,7 +698,8 @@
   "ru": "Сколько лет, сколько зим!",
   "ex": "Salut Marc ! Ça fait longtemps !",
   "topic": "smalltalk",
-  "level": "b1"
+  "level": "b1",
+  "tr": "са фэ ло̃та́̃!"
  },
  {
   "kind": "phrase",
@@ -629,7 +707,8 @@
   "ru": "Что нового?",
   "ex": "Alors, quoi de neuf depuis la dernière fois ?",
   "topic": "smalltalk",
-  "level": "b1"
+  "level": "b1",
+  "tr": "куа дё нё́ф?"
  },
  {
   "kind": "phrase",
@@ -637,7 +716,8 @@
   "ru": "Давно ты здесь живёшь?",
   "ex": "Ça fait combien de temps que tu habites ici ?",
   "topic": "smalltalk",
-  "level": "b1"
+  "level": "b1",
+  "tr": "са фэ ко̃бьэ̃ дё та̃ кё тю аби́т иси́?"
  },
  {
   "kind": "phrase",
@@ -645,7 +725,8 @@
   "ru": "Хорошо провёл выходные?",
   "ex": "Salut ! Tu as passé un bon week-end ?",
   "topic": "smalltalk",
-  "level": "b1"
+  "level": "b1",
+  "tr": "тю а пасе э̃ бо̃ уике́нд?"
  },
  {
   "kind": "phrase",
@@ -653,7 +734,8 @@
   "ru": "Да ладно! / Не может быть!",
   "ex": "Il a démissionné ? C'est pas vrai !",
   "topic": "smalltalk",
-  "level": "b1"
+  "level": "b1",
+  "tr": "сэ па врэ́!"
  },
  {
   "kind": "phrase",
@@ -661,7 +743,8 @@
   "ru": "Согласен / Что правда, то правда",
   "ex": "Ce film était trop long. — J'avoue.",
   "topic": "smalltalk",
-  "level": "b1"
+  "level": "b1",
+  "tr": "жаву́"
  },
  {
   "kind": "phrase",
@@ -669,7 +752,8 @@
   "ru": "Будем на связи",
   "ex": "Bon, on se tient au courant pour samedi.",
   "topic": "smalltalk",
-  "level": "b1"
+  "level": "b1",
+  "tr": "о̃ сё тьэ̃н о кура́̃"
  },
  {
   "kind": "word",
@@ -677,7 +761,8 @@
   "ru": "честно говоря",
   "ex": "Franchement, c'était génial.",
   "topic": "smalltalk",
-  "level": "b1"
+  "level": "b1",
+  "tr": "фра̃шма́̃"
  },
  {
   "kind": "phrase",
@@ -685,7 +770,8 @@
   "ru": "Я сейчас завален работой",
   "ex": "Désolé, je suis débordé en ce moment.",
   "topic": "work",
-  "level": "b1"
+  "level": "b1",
+  "tr": "жё сюи дебордé а̃ сё мома́̃"
  },
  {
   "kind": "phrase",
@@ -693,7 +779,8 @@
   "ru": "Подведём итоги завтра?",
   "ex": "On fait le point demain matin ?",
   "topic": "work",
-  "level": "b1"
+  "level": "b1",
+  "tr": "о̃ фэ лё пуэ̃ дёмэ́̃?"
  },
  {
   "kind": "phrase",
@@ -701,7 +788,8 @@
   "ru": "Я вернусь к тебе с ответом",
   "ex": "Je vérifie et je reviens vers toi.",
   "topic": "work",
-  "level": "b1"
+  "level": "b1",
+  "tr": "жё рёвьэ̃ вэр туа́"
  },
  {
   "kind": "phrase",
@@ -709,7 +797,8 @@
   "ru": "К какому сроку?",
   "ex": "Le rapport, c'est pour quand ?",
   "topic": "work",
-  "level": "b1"
+  "level": "b1",
+  "tr": "сэ пур ка́̃?"
  },
  {
   "kind": "phrase",
@@ -717,7 +806,8 @@
   "ru": "На следующей неделе я в отпуске",
   "ex": "Attention, je suis en congé la semaine prochaine.",
   "topic": "work",
-  "level": "b1"
+  "level": "b1",
+  "tr": "жё сюиз а̃ ко̃жé ла сёмэн прошэ́н"
  },
  {
   "kind": "phrase",
@@ -725,7 +815,8 @@
   "ru": "Есть минутка?",
   "ex": "Tu as deux minutes ? J'ai une question.",
   "topic": "work",
-  "level": "b1"
+  "level": "b1",
+  "tr": "тю а дё мину́т?"
  },
  {
   "kind": "word",
@@ -733,7 +824,8 @@
   "ru": "срок, дедлайн",
   "ex": "Le délai est trop court.",
   "topic": "work",
-  "level": "b1"
+  "level": "b1",
+  "tr": "лё делэ́"
  },
  {
   "kind": "word",
@@ -741,7 +833,8 @@
   "ru": "начальник",
   "ex": "Le patron veut nous voir.",
   "topic": "work",
-  "level": "b1"
+  "level": "b1",
+  "tr": "лё патро́̃"
  },
  {
   "kind": "word",
@@ -749,7 +842,8 @@
   "ru": "кстати, впрочем",
   "ex": "D'ailleurs, tu as vu Paul ?",
   "topic": "words",
-  "level": "b1"
+  "level": "b1",
+  "tr": "дайё́р"
  },
  {
   "kind": "word",
@@ -757,7 +851,8 @@
   "ru": "однако, тем не менее",
   "ex": "Il est malade, pourtant il travaille.",
   "topic": "words",
-  "level": "b1"
+  "level": "b1",
+  "tr": "пурта́̃"
  },
  {
   "kind": "word",
@@ -765,7 +860,8 @@
   "ru": "справляться, выкручиваться",
   "ex": "Je me débrouille en français.",
   "topic": "words",
-  "level": "b1"
+  "level": "b1",
+  "tr": "сё дебруйе́"
  },
  {
   "kind": "word",
@@ -773,7 +869,8 @@
   "ru": "примерно, около",
   "ex": "Ça coûte environ vingt euros.",
   "topic": "words",
-  "level": "b1"
+  "level": "b1",
+  "tr": "а̃виро́̃"
  },
  {
   "kind": "word",
@@ -781,7 +878,8 @@
   "ru": "так, настолько",
   "ex": "Je suis tellement content !",
   "topic": "words",
-  "level": "b1"
+  "level": "b1",
+  "tr": "тэльма́̃"
  },
  {
   "kind": "word",
@@ -789,7 +887,8 @@
   "ru": "пропустить, опоздать на",
   "ex": "J'ai raté le dernier métro.",
   "topic": "words",
-  "level": "b1"
+  "level": "b1",
+  "tr": "рате́"
  },
  {
   "kind": "word",
@@ -797,7 +896,8 @@
   "ru": "короче",
   "ex": "Bref, on n'est pas sortis.",
   "topic": "words",
-  "level": "b1"
+  "level": "b1",
+  "tr": "брэ́ф"
  },
  {
   "kind": "phrase",
@@ -805,7 +905,8 @@
   "ru": "Я перепутал платформу",
   "ex": "Zut, je me suis trompé de quai !",
   "topic": "travel",
-  "level": "b2"
+  "level": "b2",
+  "tr": "жё мё сюи тро̃пе дё кэ́"
  },
  {
   "kind": "phrase",
@@ -813,7 +914,8 @@
   "ru": "Рейс отменили",
   "ex": "Le vol a été annulé à cause de la neige.",
   "topic": "travel",
-  "level": "b2"
+  "level": "b2",
+  "tr": "лё воль а ете анюле́"
  },
  {
   "kind": "phrase",
@@ -821,7 +923,8 @@
   "ru": "Там пробки",
   "ex": "Pars tôt, il y a des bouchons sur l'autoroute.",
   "topic": "travel",
-  "level": "b2"
+  "level": "b2",
+  "tr": "иль я де бушо́̃"
  },
  {
   "kind": "phrase",
@@ -829,7 +932,8 @@
   "ru": "Вызовите мне такси, пожалуйста",
   "ex": "Vous pouvez m'appeler un taxi pour 8 heures ?",
   "topic": "travel",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ву пуве мапле э̃ такси́?"
  },
  {
   "kind": "phrase",
@@ -837,7 +941,8 @@
   "ru": "Сколько минут пешком?",
   "ex": "Le musée, c'est à combien de minutes à pied ?",
   "topic": "travel",
-  "level": "b2"
+  "level": "b2",
+  "tr": "сэт а ко̃бьэ̃ дё минют а пье́?"
  },
  {
   "kind": "phrase",
@@ -845,7 +950,8 @@
   "ru": "Завтрак включён?",
   "ex": "Le petit-déjeuner est compris dans le prix ?",
   "topic": "travel",
-  "level": "b2"
+  "level": "b2",
+  "tr": "лё пти дежёне э ко̃при́?"
  },
  {
   "kind": "phrase",
@@ -853,7 +959,8 @@
   "ru": "Я опоздал на пересадку",
   "ex": "J'ai raté ma correspondance à Paris.",
   "topic": "travel",
-  "level": "b2"
+  "level": "b2",
+  "tr": "жэ рате ма корэспо̃да́̃с"
  },
  {
   "kind": "phrase",
@@ -861,7 +968,8 @@
   "ru": "Ещё есть места?",
   "ex": "Il reste des places pour le train de 18 heures ?",
   "topic": "travel",
-  "level": "b2"
+  "level": "b2",
+  "tr": "иль рэст де пла́с?"
  },
  {
   "kind": "phrase",
@@ -869,7 +977,8 @@
   "ru": "Можно пароль от вайфая?",
   "ex": "Excusez-moi, je peux avoir le code wifi ?",
   "topic": "cafe",
-  "level": "b2"
+  "level": "b2",
+  "tr": "жё пё авуар лё код уифи́?"
  },
  {
   "kind": "phrase",
@@ -877,7 +986,8 @@
   "ru": "Это всё, спасибо",
   "ex": "Un croissant et ce sera tout, merci.",
   "topic": "cafe",
-  "level": "b2"
+  "level": "b2",
+  "tr": "сё сра ту́, мэрси́"
  },
  {
   "kind": "phrase",
@@ -885,7 +995,8 @@
   "ru": "Можно меню?",
   "ex": "Bonsoir, on peut avoir la carte ?",
   "topic": "cafe",
-  "level": "b2"
+  "level": "b2",
+  "tr": "о̃ пё авуар ла ка́рт?"
  },
  {
   "kind": "phrase",
@@ -893,7 +1004,8 @@
   "ru": "Это домашнее?",
   "ex": "La tarte, c'est fait maison ?",
   "topic": "cafe",
-  "level": "b2"
+  "level": "b2",
+  "tr": "сэ фэ мэзо́̃?"
  },
  {
   "kind": "phrase",
@@ -901,7 +1013,8 @@
   "ru": "Я это не заказывал",
   "ex": "Pardon, je crois que je n'ai pas commandé ça.",
   "topic": "cafe",
-  "level": "b2"
+  "level": "b2",
+  "tr": "жё нэ па кома̃де са́"
  },
  {
   "kind": "phrase",
@@ -909,7 +1022,8 @@
   "ru": "Американо, пожалуйста",
   "ex": "Pour moi, un café allongé, s'il vous plaît.",
   "topic": "cafe",
-  "level": "b2"
+  "level": "b2",
+  "tr": "э̃ кафе ало̃жé, силь ву плэ́"
  },
  {
   "kind": "phrase",
@@ -917,7 +1031,8 @@
   "ru": "У вас есть вегетарианские блюда?",
   "ex": "Vous avez des plats végétariens à la carte ?",
   "topic": "cafe",
-  "level": "b2"
+  "level": "b2",
+  "tr": "вуз аве де пла вежетарьэ́̃?"
  },
  {
   "kind": "phrase",
@@ -925,7 +1040,8 @@
   "ru": "Сдачи не надо",
   "ex": "Tenez, gardez la monnaie.",
   "topic": "cafe",
-  "level": "b2"
+  "level": "b2",
+  "tr": "гарде ла монэ́"
  },
  {
   "kind": "phrase",
@@ -933,7 +1049,8 @@
   "ru": "Я больше не могу",
   "ex": "Encore du travail ? J'en peux plus.",
   "topic": "everyday",
-  "level": "b2"
+  "level": "b2",
+  "tr": "жа̃ пё плю́"
  },
  {
   "kind": "phrase",
@@ -941,7 +1058,8 @@
   "ru": "Что-то знакомое",
   "ex": "Ce nom, ça me dit quelque chose.",
   "topic": "everyday",
-  "level": "b2"
+  "level": "b2",
+  "tr": "са мё ди кэлькё шо́з"
  },
  {
   "kind": "phrase",
@@ -949,7 +1067,8 @@
   "ru": "Забей",
   "ex": "Laisse tomber, ce n'est pas important.",
   "topic": "everyday",
-  "level": "b2"
+  "level": "b2",
+  "tr": "лэс то̃бе́"
  },
  {
   "kind": "phrase",
@@ -957,7 +1076,8 @@
   "ru": "Не могу поверить",
   "ex": "Il a démissionné ? Je n'en reviens pas !",
   "topic": "everyday",
-  "level": "b2"
+  "level": "b2",
+  "tr": "жё на̃ рёвьэ̃ па́"
  },
  {
   "kind": "phrase",
@@ -965,7 +1085,8 @@
   "ru": "Мне приятно",
   "ex": "Merci pour le cadeau, ça me fait plaisir.",
   "topic": "everyday",
-  "level": "b2"
+  "level": "b2",
+  "tr": "са мё фэ плези́р"
  },
  {
   "kind": "phrase",
@@ -973,7 +1094,8 @@
   "ru": "Я опаздываю",
   "ex": "Désolé, je suis à la bourre, j'arrive.",
   "topic": "everyday",
-  "level": "b2"
+  "level": "b2",
+  "tr": "жё сюи а ла бу́р"
  },
  {
   "kind": "phrase",
@@ -981,7 +1103,8 @@
   "ru": "Ну и ладно",
   "ex": "Il n'y a plus de place ? Tant pis.",
   "topic": "everyday",
-  "level": "b2"
+  "level": "b2",
+  "tr": "тан пи́"
  },
  {
   "kind": "phrase",
@@ -989,7 +1112,8 @@
   "ru": "Посмотрим",
   "ex": "Il va peut-être pleuvoir, on verra bien.",
   "topic": "everyday",
-  "level": "b2"
+  "level": "b2",
+  "tr": "он вера бье́н"
  },
  {
   "kind": "phrase",
@@ -997,7 +1121,8 @@
   "ru": "Не хочешь выпить по бокалу?",
   "ex": "Ça te dit d'aller boire un verre ce soir ?",
   "topic": "smalltalk",
-  "level": "b2"
+  "level": "b2",
+  "tr": "са тё ди дале буар ан вэ́р"
  },
  {
   "kind": "phrase",
@@ -1005,7 +1130,8 @@
   "ru": "Есть планы на отпуск?",
   "ex": "Alors, tu as des projets pour les vacances ?",
   "topic": "smalltalk",
-  "level": "b2"
+  "level": "b2",
+  "tr": "тю а де прожэ пур ле вака́нс"
  },
  {
   "kind": "phrase",
@@ -1013,7 +1139,8 @@
   "ru": "Рад тебя видеть",
   "ex": "Salut ! Ça fait plaisir de te voir.",
   "topic": "smalltalk",
-  "level": "b2"
+  "level": "b2",
+  "tr": "са фэ плезир дё тё вуа́р"
  },
  {
   "kind": "phrase",
@@ -1021,7 +1148,8 @@
   "ru": "Ну и погодка!",
   "ex": "Encore de la pluie, quel temps pourri !",
   "topic": "smalltalk",
-  "level": "b2"
+  "level": "b2",
+  "tr": "кэль тан пури́"
  },
  {
   "kind": "phrase",
@@ -1029,7 +1157,8 @@
   "ru": "Ты отлично выглядишь",
   "ex": "Tu as l'air en forme, tu fais du sport ?",
   "topic": "smalltalk",
-  "level": "b2"
+  "level": "b2",
+  "tr": "тю а лэр ан фо́рм"
  },
  {
   "kind": "phrase",
@@ -1037,7 +1166,8 @@
   "ru": "Я уже не помню",
   "ex": "Son prénom ? Je ne m'en souviens plus.",
   "topic": "smalltalk",
-  "level": "b2"
+  "level": "b2",
+  "tr": "жё нё ман сувьен плю́"
  },
  {
   "kind": "phrase",
@@ -1045,7 +1175,8 @@
   "ru": "Всё прошло хорошо?",
   "ex": "Ton entretien, ça s'est bien passé ?",
   "topic": "smalltalk",
-  "level": "b2"
+  "level": "b2",
+  "tr": "са сэ бьен пасе́"
  },
  {
   "kind": "phrase",
@@ -1053,7 +1184,8 @@
   "ru": "Буду держать тебя в курсе",
   "ex": "Je n'ai pas encore la réponse, je te tiens au courant.",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "жё тё тьен о кура́н"
  },
  {
   "kind": "phrase",
@@ -1061,7 +1193,8 @@
   "ru": "Я не успел",
   "ex": "Désolé, je n'ai pas eu le temps de lire ton mail.",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "жё нэ па ю лё та́н"
  },
  {
   "kind": "phrase",
@@ -1069,7 +1202,8 @@
   "ru": "Это срочно?",
   "ex": "C'est urgent ou ça peut attendre lundi ?",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "сэ тюржа́н"
  },
  {
   "kind": "phrase",
@@ -1077,7 +1211,8 @@
   "ru": "Я беру отгул",
   "ex": "Je pose un jour de congé vendredi.",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "жё поз ан жур дё конже́"
  },
  {
   "kind": "phrase",
@@ -1085,7 +1220,8 @@
   "ru": "Можешь поставить меня в копию?",
   "ex": "Tu peux me mettre en copie du mail ?",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "тю пё мё мэтр ан копи́"
  },
  {
   "kind": "phrase",
@@ -1093,7 +1229,8 @@
   "ru": "Перенесём встречу?",
   "ex": "On décale la réunion à quinze heures ?",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "он декаль ла реюнье́н"
  },
  {
   "kind": "word",
@@ -1101,7 +1238,8 @@
   "ru": "срок, дедлайн",
   "ex": "L'échéance est fixée à vendredi.",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "лешеа́нс"
  },
  {
   "kind": "word",
@@ -1109,7 +1247,8 @@
   "ru": "офис; письменный стол",
   "ex": "Je suis au bureau jusqu'à six heures.",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "лё бюро́"
  },
  {
   "kind": "word",
@@ -1117,7 +1256,8 @@
   "ru": "собеседование",
   "ex": "J'ai un entretien d'embauche demain.",
   "topic": "work",
-  "level": "b2"
+  "level": "b2",
+  "tr": "лантрётье́н"
  },
  {
   "kind": "word",
@@ -1125,7 +1265,8 @@
   "ru": "тем не менее",
   "ex": "C'est cher, néanmoins ça vaut le coup.",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "неанмуэ́н"
  },
  {
   "kind": "word",
@@ -1133,7 +1274,8 @@
   "ru": "прямо-таки, совсем",
   "ex": "Il est carrément parti sans rien dire.",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "кареема́н"
  },
  {
   "kind": "word",
@@ -1141,7 +1283,8 @@
   "ru": "поэтому, в итоге",
   "ex": "Il pleuvait, du coup on est restés.",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "дю ку́"
  },
  {
   "kind": "word",
@@ -1149,7 +1292,8 @@
   "ru": "осознавать",
   "ex": "Je ne me suis pas rendu compte de l'heure.",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "сё рандр ко́нт"
  },
  {
   "kind": "word",
@@ -1157,7 +1301,8 @@
   "ru": "штука, вещь",
   "ex": "C'est quoi, ce truc ?",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "лё трю́к"
  },
  {
   "kind": "word",
@@ -1165,7 +1310,8 @@
   "ru": "пользоваться, наслаждаться",
   "ex": "Profite bien de tes vacances !",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "профите́"
  },
  {
   "kind": "word",
@@ -1173,7 +1319,8 @@
   "ru": "раньше, прежде",
   "ex": "Auparavant, j'habitais à Marseille.",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "опарава́н"
  },
  {
   "kind": "word",
@@ -1181,7 +1328,8 @@
   "ru": "работать (разг.)",
   "ex": "Je bosse tout le week-end.",
   "topic": "words",
-  "level": "b2"
+  "level": "b2",
+  "tr": "босе́"
  },
  {
   "kind": "word",
@@ -1189,7 +1337,8 @@
   "ru": "пробка",
   "ex": "On est coincés dans un embouteillage.",
   "topic": "travel",
-  "level": "b2"
+  "level": "b2",
+  "tr": "лё анбутейя́ж"
  },
  {
   "kind": "word",
@@ -1197,7 +1346,8 @@
   "ru": "мелочь, сдача",
   "ex": "Vous avez de la monnaie ?",
   "topic": "cafe",
-  "level": "b2"
+  "level": "b2",
+  "tr": "ла монэ́"
  },
  {
   "kind": "phrase",
@@ -1205,7 +1355,8 @@
   "ru": "Меня развели",
   "ex": "Trente euros le taxi, je me suis fait avoir.",
   "topic": "travel",
-  "level": "c1"
+  "level": "c1",
+  "tr": "жё мё сюи фэ тавуа́р"
  },
  {
   "kind": "phrase",
@@ -1213,7 +1364,8 @@
   "ru": "Мы почти приехали?",
   "ex": "Papa, on est presque arrivés ?",
   "topic": "travel",
-  "level": "c1"
+  "level": "c1",
+  "tr": "он э прэск арриве́"
  },
  {
   "kind": "phrase",
@@ -1221,7 +1373,8 @@
   "ru": "Там есть пересадка?",
   "ex": "Pour Nice, il y a une correspondance ?",
   "topic": "travel",
-  "level": "c1"
+  "level": "c1",
+  "tr": "иль я юн корэспонда́нс"
  },
  {
   "kind": "phrase",
@@ -1229,7 +1382,8 @@
   "ru": "Мой чемодан не прилетел",
   "ex": "Excusez-moi, ma valise n'est pas arrivée.",
   "topic": "travel",
-  "level": "c1"
+  "level": "c1",
+  "tr": "ма вализ нэ па зариве́"
  },
  {
   "kind": "phrase",
@@ -1237,7 +1391,8 @@
   "ru": "Возьмём машину напрокат?",
   "ex": "Pour visiter la Provence, on loue une voiture ?",
   "topic": "travel",
-  "level": "c1"
+  "level": "c1",
+  "tr": "он лу юн вуатю́р"
  },
  {
   "kind": "phrase",
@@ -1245,7 +1400,8 @@
   "ru": "Туда стоит заехать",
   "ex": "Ce petit village, ça vaut vraiment le détour.",
   "topic": "travel",
-  "level": "c1"
+  "level": "c1",
+  "tr": "са во лё дету́р"
  },
  {
   "kind": "phrase",
@@ -1253,7 +1409,8 @@
   "ru": "Можно заплатить раздельно?",
   "ex": "Excusez-moi, on peut payer séparément ?",
   "topic": "cafe",
-  "level": "c1"
+  "level": "c1",
+  "tr": "он пё пейе сепареема́н"
  },
  {
   "kind": "phrase",
@@ -1261,7 +1418,8 @@
   "ru": "Я угощаю",
   "ex": "Range ta carte, c'est moi qui régale.",
   "topic": "cafe",
-  "level": "c1"
+  "level": "c1",
+  "tr": "сэ муа ки рега́ль"
  },
  {
   "kind": "phrase",
@@ -1269,7 +1427,8 @@
   "ru": "Я уже наелся",
   "ex": "Pas de dessert, je n'ai plus faim.",
   "topic": "cafe",
-  "level": "c1"
+  "level": "c1",
+  "tr": "жё нэ плю фэ́н"
  },
  {
   "kind": "phrase",
@@ -1277,7 +1436,8 @@
   "ru": "Какой прожарки мясо?",
   "ex": "La cuisson, pour la viande ? — À point.",
   "topic": "cafe",
-  "level": "c1"
+  "level": "c1",
+  "tr": "ла кюисо́н, пур ла вья́нд"
  },
  {
   "kind": "phrase",
@@ -1285,7 +1445,8 @@
   "ru": "Мне всё равно",
   "ex": "Pizza ou sushi ? Ça m'est égal.",
   "topic": "everyday",
-  "level": "c1"
+  "level": "c1",
+  "tr": "са мэ тега́ль"
  },
  {
   "kind": "phrase",
@@ -1293,7 +1454,8 @@
   "ru": "У меня кое-что случилось, не смогу",
   "ex": "Désolé, j'ai un empêchement ce soir.",
   "topic": "everyday",
-  "level": "c1"
+  "level": "c1",
+  "tr": "жэ ан анпэшма́н"
  },
  {
   "kind": "phrase",
@@ -1301,7 +1463,8 @@
   "ru": "Мне не мешает",
   "ex": "Tu peux ouvrir la fenêtre, ça ne me dérange pas.",
   "topic": "everyday",
-  "level": "c1"
+  "level": "c1",
+  "tr": "са нё мё деранж па́"
  },
  {
   "kind": "phrase",
@@ -1309,7 +1472,8 @@
   "ru": "Мне плевать",
   "ex": "Ce qu'il pense, je m'en fiche.",
   "topic": "everyday",
-  "level": "c1"
+  "level": "c1",
+  "tr": "жё ман фи́ш"
  },
  {
   "kind": "phrase",
@@ -1317,7 +1481,8 @@
   "ru": "Мне пора идти",
   "ex": "Bon, il faut que j'y aille, à plus !",
   "topic": "everyday",
-  "level": "c1"
+  "level": "c1",
+  "tr": "иль фо кё жи а́й"
  },
  {
   "kind": "phrase",
@@ -1325,7 +1490,8 @@
   "ru": "Меня резко срубило",
   "ex": "Après le déjeuner, j'ai toujours un coup de barre.",
   "topic": "everyday",
-  "level": "c1"
+  "level": "c1",
+  "tr": "жэ ан ку дё ба́р"
  },
  {
   "kind": "phrase",
@@ -1333,7 +1499,8 @@
   "ru": "Не парься",
   "ex": "T'inquiète, je m'en souviendrai.",
   "topic": "everyday",
-  "level": "c1"
+  "level": "c1",
+  "tr": "тэнкье́т"
  },
  {
   "kind": "phrase",
@@ -1341,7 +1508,8 @@
   "ru": "Тебе идёт",
   "ex": "Cette veste, ça te va bien.",
   "topic": "smalltalk",
-  "level": "c1"
+  "level": "c1",
+  "tr": "са тё ва бье́н"
  },
  {
   "kind": "phrase",
@@ -1349,7 +1517,8 @@
   "ru": "Как так вышло?",
   "ex": "Tu es déjà là ? Comment ça se fait ?",
   "topic": "smalltalk",
-  "level": "c1"
+  "level": "c1",
+  "tr": "коман са сё фэ́"
  },
  {
   "kind": "phrase",
@@ -1357,7 +1526,8 @@
   "ru": "Тебе это о чём-то говорит?",
   "ex": "Le nom Dupont, ça te dit quelque chose ?",
   "topic": "smalltalk",
-  "level": "c1"
+  "level": "c1",
+  "tr": "са тё ди кэлькё шо́з"
  },
  {
   "kind": "phrase",
@@ -1365,7 +1535,8 @@
   "ru": "Понимаю, о чём ты",
   "ex": "Oui, je vois ce que tu veux dire.",
   "topic": "smalltalk",
-  "level": "c1"
+  "level": "c1",
+  "tr": "жё вуа скё тю вё ди́р"
  },
  {
   "kind": "phrase",
@@ -1373,7 +1544,8 @@
   "ru": "Это не моё",
   "ex": "Le foot, c'est pas mon truc.",
   "topic": "smalltalk",
-  "level": "c1"
+  "level": "c1",
+  "tr": "сэ па мон трю́к"
  },
  {
   "kind": "phrase",
@@ -1381,7 +1553,8 @@
   "ru": "Давай на «ты»?",
   "ex": "On travaille ensemble, on se tutoie ?",
   "topic": "smalltalk",
-  "level": "c1"
+  "level": "c1",
+  "tr": "он сё тютуа́"
  },
  {
   "kind": "phrase",
@@ -1389,7 +1562,8 @@
   "ru": "Тебе хочется?",
   "ex": "Un ciné ce soir, ça te tente ?",
   "topic": "smalltalk",
-  "level": "c1"
+  "level": "c1",
+  "tr": "са тё та́нт"
  },
  {
   "kind": "phrase",
@@ -1397,7 +1571,8 @@
   "ru": "Я по тебе скучал",
   "ex": "Ça fait plaisir de te voir, tu m'as manqué.",
   "topic": "smalltalk",
-  "level": "c1"
+  "level": "c1",
+  "tr": "тю ма манке́"
  },
  {
   "kind": "phrase",
@@ -1405,7 +1580,8 @@
   "ru": "Сегодня я работаю из дома",
   "ex": "Appelle-moi, je suis en télétravail aujourd'hui.",
   "topic": "work",
-  "level": "c1"
+  "level": "c1",
+  "tr": "жё сюи зан телетрава́й ожурдюи́"
  },
  {
   "kind": "phrase",
@@ -1413,7 +1589,8 @@
   "ru": "Мы укладываемся в сроки?",
   "ex": "Pour le lancement, on est dans les temps ?",
   "topic": "work",
-  "level": "c1"
+  "level": "c1",
+  "tr": "он э дан ле та́н"
  },
  {
   "kind": "phrase",
@@ -1421,7 +1598,8 @@
   "ru": "Это не в моей компетенции",
   "ex": "Demande à la RH, ce n'est pas de mon ressort.",
   "topic": "work",
-  "level": "c1"
+  "level": "c1",
+  "tr": "сё нэ па дё мон рёсо́р"
  },
  {
   "kind": "word",
@@ -1429,7 +1607,8 @@
   "ru": "стройка; масштабный проект",
   "ex": "La refonte du site, c'est un gros chantier.",
   "topic": "work",
-  "level": "c1"
+  "level": "c1",
+  "tr": "лё шантье́"
  },
  {
   "kind": "word",
@@ -1437,7 +1616,8 @@
   "ru": "отчёт, протокол встречи",
   "ex": "Tu peux envoyer le compte rendu de la réunion ?",
   "topic": "work",
-  "level": "c1"
+  "level": "c1",
+  "tr": "лё конт рандю́"
  },
  {
   "kind": "word",
@@ -1445,7 +1625,8 @@
   "ru": "работа (разг.)",
   "ex": "J'ai trop de boulot cette semaine.",
   "topic": "work",
-  "level": "c1"
+  "level": "c1",
+  "tr": "лё булó"
  },
  {
   "kind": "word",
@@ -1453,7 +1634,8 @@
   "ru": "обеденный перерыв",
   "ex": "On en parle à la pause déj ?",
   "topic": "work",
-  "level": "c1"
+  "level": "c1",
+  "tr": "ля по́з дэ́ж"
  },
  {
   "kind": "word",
@@ -1461,7 +1643,8 @@
   "ru": "разница во времени, джетлаг",
   "ex": "Je souffre encore du décalage horaire.",
   "topic": "travel",
-  "level": "c1"
+  "level": "c1",
+  "tr": "лё дэкаля́ж орэ́р"
  },
  {
   "kind": "word",
@@ -1469,7 +1652,8 @@
   "ru": "шаттл, трансфер",
   "ex": "Il y a une navette pour l'aéroport ?",
   "topic": "travel",
-  "level": "c1"
+  "level": "c1",
+  "tr": "ля навэ́т"
  },
  {
   "kind": "word",
@@ -1477,7 +1661,8 @@
   "ru": "вода; дождь (разг.)",
   "ex": "Il tombe de la flotte depuis ce matin.",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "ля фло́т"
  },
  {
   "kind": "word",
@@ -1485,7 +1670,8 @@
   "ru": "больше, в большей степени",
   "ex": "Il faudrait travailler davantage sur ce point.",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "даванта́ж"
  },
  {
   "kind": "word",
@@ -1493,7 +1679,8 @@
   "ru": "зато, с другой стороны",
   "ex": "Il est cher, en revanche il est excellent.",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "ан рёва́нш"
  },
  {
   "kind": "word",
@@ -1501,7 +1688,8 @@
   "ru": "возможно, при необходимости",
   "ex": "On pourrait éventuellement décaler à jeudi.",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "эвантюэльма́н"
  },
  {
   "kind": "word",
@@ -1509,7 +1697,8 @@
   "ru": "в настоящее время",
   "ex": "Actuellement, je vis à Bordeaux.",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "актюэльма́н"
  },
  {
   "kind": "word",
@@ -1517,7 +1706,8 @@
   "ru": "то есть; ладно",
   "ex": "Trois heures, soit cent quatre-vingts minutes.",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "суа́"
  },
  {
   "kind": "word",
@@ -1525,7 +1715,8 @@
   "ru": "ворчать, ныть",
   "ex": "Arrête de râler, on y est presque.",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "раля́"
  },
  {
   "kind": "word",
@@ -1533,6 +1724,7 @@
   "ru": "книга (разг.)",
   "ex": "Tu me prêtes ton bouquin ?",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "лё букэ́н"
  }
 ]

@@ -6,6 +6,7 @@ struct HomeView: View {
     @EnvironmentObject var state: AppState
     @StateObject private var sync = SyncClient()
     @State private var quiz: [Question]?
+    @State private var quizTitle = "Тест"
     @State private var showSettings = false
     @State private var tab = 0
     @State private var photoItems: [PhotosPickerItem] = []
@@ -17,7 +18,7 @@ struct HomeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     tabSwitch
-                    if tab == 1 { videoScreen } else { phrases }
+                    if tab == 1 { videoScreen } else if tab == 2 { materials } else { phrases }
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 64)
@@ -40,7 +41,7 @@ struct HomeView: View {
         .foregroundStyle(Gel.navy)
         .sheet(isPresented: $showSettings) { SettingsView(sync: sync).environmentObject(state) }
         .fullScreenCover(isPresented: Binding(get: { quiz != nil }, set: { if !$0 { quiz = nil } })) {
-            if let q = quiz { PhoneQuizView(questions: q) { quiz = nil; state.reload() }.environmentObject(state) }
+            if let q = quiz { PhoneQuizView(questions: q, title: quizTitle) { quiz = nil; state.reload() }.environmentObject(state) }
         }
         .onChange(of: state.pendingQuiz) { _, v in
             if v { state.pendingQuiz = false; startQuiz() }
@@ -63,46 +64,97 @@ struct HomeView: View {
 
     // Переключатель вкладок в стиле Gelato
     private var tabSwitch: some View {
-        HStack(spacing: 10) {
-            ForEach(Array(["Фразы", "Видео"].enumerated()), id: \.offset) { i, title in
+        HStack(spacing: 8) {
+            ForEach(Array([("Фразы", "text.bubble.fill"), ("Видео", "play.rectangle.fill"), ("Материалы", "books.vertical.fill")].enumerated()), id: \.offset) { i, t in
                 Button { withAnimation(.easeOut(duration: 0.2)) { tab = i } } label: {
-                    Label(title, systemImage: i == 0 ? "text.bubble.fill" : "play.rectangle.fill")
+                    VStack(spacing: 3) { Image(systemName: t.1).font(.system(size: 15, weight: .bold)); Text(t.0) }
                 }
-                .buttonStyle(GelButtonStyle(primary: tab == i))
+                .buttonStyle(GelButtonStyle(primary: tab == i, fill: true, compact: true))
             }
-            Spacer(minLength: 0)
         }
+        .padding(.trailing, 40)
     }
 
     @ViewBuilder private var phrases: some View {
         if let item = state.current { card(item) }
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             Button { state.know() } label: { Label("Уже знаю", systemImage: "checkmark") }
-                .buttonStyle(GelButtonStyle(primary: true))
+                .buttonStyle(GelButtonStyle(primary: true, fill: true))
             Button { state.next() } label: { Label("Дальше", systemImage: "arrow.right") }
-                .buttonStyle(GelButtonStyle())
-            Spacer(minLength: 0)
+                .buttonStyle(GelButtonStyle(fill: true))
         }
         Button { startQuiz() } label: { Label("Пройти тест", systemImage: "play.fill") }
             .buttonStyle(GelButtonStyle(primary: true, big: true))
-        // Правила с занятий: тест и отправка скриншотов упражнений на мак
-        HStack(spacing: 12) {
-            if !state.store.drills.isEmpty {
-                Button { startRulesQuiz() } label: { Label("Правила", systemImage: "checklist") }
-                    .buttonStyle(GelButtonStyle())
-            }
+    }
+
+    private func startRulesQuiz(_ ruleId: String? = nil, title: String = "Правила") {
+        quizTitle = title
+        quiz = QuizBuilder(store: state.store).grammarQuiz(ruleId: ruleId, count: 10)
+    }
+
+    private func startSetQuiz(_ key: String, title: String) {
+        var b = QuizBuilder(store: state.store)
+        b.speakingEnabled = false
+        quizTitle = title
+        quiz = b.quiz(scope: .topic(key), count: 10)
+    }
+
+    // Мои материалы: наборы слов и правила с занятий
+    @ViewBuilder private var materials: some View {
+        let sets = state.store.profile.customSets.sorted { $0.value < $1.value }
+        let rules = state.store.rules
+        HStack(spacing: 10) {
             PhotosPicker(selection: $photoItems, maxSelectionCount: 10, matching: .images) {
                 Label("Скинуть упражнения", systemImage: "photo.badge.plus")
             }
-            .buttonStyle(GelButtonStyle())
-            Spacer(minLength: 0)
+            .buttonStyle(GelButtonStyle(primary: true, fill: true))
+            .onChange(of: photoItems) { _, items in uploadPhotos(items) }
+            if !rules.isEmpty {
+                Button { startRulesQuiz() } label: { Label("Все правила", systemImage: "checklist") }
+                    .buttonStyle(GelButtonStyle(fill: true))
+            }
         }
-        .onChange(of: photoItems) { _, items in uploadPhotos(items) }
         if let note = uploadNote { Text(note).font(Gel.manrope(13, heavy: false)).opacity(0.8) }
-    }
-
-    private func startRulesQuiz() {
-        quiz = QuizBuilder(store: state.store).grammarQuiz(ruleId: nil, count: 10)
+        if sets.isEmpty && rules.isEmpty {
+            Text("Скиньте скриншоты упражнений с занятий или добавьте слова на маке — здесь появятся тесты по ним.")
+                .font(Gel.manrope(15, heavy: false))
+        }
+        if !sets.isEmpty {
+            Text("Мои слова").font(Gel.manrope(22)).padding(.top, 4)
+            ForEach(sets, id: \.key) { key, title in
+                let items = state.store.items.filter { $0.topic == key }
+                let learned = items.filter { state.store.memory[$0.id]?.isMastered ?? false }.count
+                GelCard {
+                    HStack(alignment: .center, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(title).font(Gel.manrope(17))
+                            Text("выучено \(learned) из \(items.count)").font(Gel.manrope(13, heavy: false)).opacity(0.7)
+                        }
+                        Spacer(minLength: 8)
+                        Button("Тест") { startSetQuiz(key, title: title) }.buttonStyle(GelButtonStyle(primary: true, compact: true))
+                    }
+                }
+            }
+        }
+        if !rules.isEmpty {
+            Text("Правила").font(Gel.manrope(22)).padding(.top, 4)
+            ForEach(rules, id: \.id) { rule in
+                let drills = state.store.drills.filter { $0.ruleId == rule.id }
+                let learned = drills.filter { state.store.memory[$0.id]?.isMastered ?? false }.count
+                GelCard {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(alignment: .top, spacing: 12) {
+                            Text(rule.title).font(Gel.manrope(17)).fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 8)
+                            Button("Тест") { startRulesQuiz(rule.id, title: rule.title) }.buttonStyle(GelButtonStyle(primary: true, compact: true))
+                        }
+                        Text(rule.summary).font(Gel.manrope(14, heavy: false)).fixedSize(horizontal: false, vertical: true)
+                        if let ex = rule.examples.first { Text(ex).font(Gel.hand(20)).foregroundStyle(Gel.blue) }
+                        Text("закреплено \(learned) из \(drills.count)").font(Gel.manrope(12, heavy: false)).opacity(0.6)
+                    }
+                }
+            }
+        }
     }
 
     private func uploadPhotos(_ items: [PhotosPickerItem]) {
@@ -178,6 +230,7 @@ struct HomeView: View {
     }
 
     private func startQuiz() {
+        quizTitle = "Тест"
         var b = QuizBuilder(store: state.store)
         b.speakingEnabled = false
         quiz = b.quiz(scope: .learned, count: 8)

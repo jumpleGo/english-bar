@@ -1,10 +1,11 @@
 import SwiftUI
 import EnglishBarCore
 
-// Тест на iPhone: на слух, значение, как сказать, собрать фразу
+// Тест в стиле Gelato: на слух, значение, как сказать, собрать фразу, правило
 struct PhoneQuizView: View {
     @EnvironmentObject var state: AppState
     let questions: [Question]
+    var title = "Тест"
     let close: () -> Void
     @State private var index = 0
     @State private var picked: String?
@@ -12,82 +13,121 @@ struct PhoneQuizView: View {
     @State private var correct = 0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack {
-                Button("Закрыть", action: close)
-                Spacer()
-                Text("\(min(index + 1, questions.count)) / \(questions.count)").monospacedDigit().foregroundStyle(.secondary)
+        ZStack(alignment: .top) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    HStack {
+                        Button("Закрыть", action: close).font(Gel.manrope(15))
+                        Spacer()
+                        Text(title).font(Gel.hand(20)).foregroundStyle(Gel.blue).lineLimit(1)
+                        Spacer()
+                        Text("\(min(index + 1, questions.count))/\(questions.count)").font(Gel.manrope(15)).monospacedDigit()
+                    }
+                    ProgressView(value: Double(index), total: Double(max(questions.count, 1))).tint(Gel.navy)
+                    if index < questions.count { question(questions[index]) } else { summary }
+                }
+                .padding(20)
+                .padding(.top, 14)
             }
-            ProgressView(value: Double(index), total: Double(max(questions.count, 1))).tint(.pink)
-            if index < questions.count { question(questions[index]) } else { summary }
-            Spacer()
+            .scrollIndicators(.hidden)
+            Awning().frame(height: 12).ignoresSafeArea(edges: .top)
         }
-        .padding(20)
+        .foregroundStyle(Gel.navy)
+        .background { paper.ignoresSafeArea() }
+    }
+
+    private var paper: some View {
+        Gel.cream
+            .overlay { if let img = UIImage(named: "bg_paper_large") { Image(uiImage: img).resizable().scaledToFill().opacity(0.9) } }
+            .clipped()
     }
 
     @ViewBuilder private func question(_ q: Question) -> some View {
-        Text(title(q.kind)).font(.caption.weight(.semibold)).foregroundStyle(.secondary).textCase(.uppercase)
-        HStack {
-            Text(q.prompt).font(.title2.weight(.semibold))
-            Spacer()
+        Text(kindTitle(q.kind)).font(Gel.manrope(12)).opacity(0.6).textCase(.uppercase)
+        HStack(alignment: .top) {
+            Text(q.prompt).font(Gel.manrope(q.kind == .grammar ? 21 : 24)).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
             if q.kind == .listening || q.kind == .meaning {
                 Button { PhoneSpeaker.shared.say(q.item.en, slow: q.kind == .listening) } label: { Image(systemName: "speaker.wave.2.fill") }
+                    .buttonStyle(GelButtonStyle(primary: true))
             }
         }
         .onAppear { if q.kind == .listening { PhoneSpeaker.shared.say(q.item.en) } }
         if q.kind == .build { buildBody(q) } else {
-            ForEach(q.options, id: \.self) { opt in
-                Button { choose(opt, q) } label: {
-                    Text(opt).frame(maxWidth: .infinity, alignment: .leading).padding(14)
-                        .background(RoundedRectangle(cornerRadius: 12).fill(color(opt, q)))
+            VStack(spacing: 10) {
+                ForEach(q.options, id: \.self) { opt in
+                    Button { choose(opt, q) } label: {
+                        Text(opt).font(Gel.manrope(16)).fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 14).padding(.vertical, 12)
+                            .foregroundStyle(textColor(opt, q))
+                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(fill(opt, q)))
+                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Gel.navy, lineWidth: 2))
+                            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Gel.navy).offset(y: 4))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
         }
-        if picked != nil {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(picked == q.answer ? "Верно" : "Правильно: \(q.answer)").font(.headline)
-                Text("\(q.item.en) — \(q.item.ru)")
-                if !q.item.example.isEmpty { Text(q.item.example).italic().foregroundStyle(.secondary) }
-                HStack {
-                    if picked == q.answer {
-                        Button("Уже знаю") { state.tutor.markKnown(q.item.id); state.save(); next() }.buttonStyle(.bordered)
-                    }
-                    Spacer()
-                    Button("Дальше", action: next).buttonStyle(.borderedProminent).tint(.pink)
-                }
-            }
-            .padding(14)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(0.05)))
+        if picked == nil {
+            Button("Не знаю") { choose("—", q) }.buttonStyle(GelButtonStyle())
+        } else {
+            feedback(q)
         }
     }
 
     private func buildBody(_ q: Question) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(built.isEmpty ? "Нажимайте слова по порядку" : built.map { q.options[$0] }.joined(separator: " "))
-                .font(.title3).foregroundStyle(built.isEmpty ? .secondary : .primary)
+                .font(Gel.manrope(18, heavy: !built.isEmpty)).opacity(built.isEmpty ? 0.5 : 1)
                 .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading).padding(.horizontal, 12)
-                .background(RoundedRectangle(cornerRadius: 12).stroke(Color.primary.opacity(0.15)))
+                .background(RoundedRectangle(cornerRadius: 12).stroke(Gel.navy.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [5])))
             FlowLayout {
                 ForEach(Array(q.options.enumerated()), id: \.offset) { i, w in
                     Button {
                         guard picked == nil, !built.contains(i) else { return }
                         built.append(i)
                         if built.count == q.options.count { choose(built.map { q.options[$0] }.joined(separator: " "), q) }
-                    } label: {
-                        Text(w).padding(.vertical, 8).padding(.horizontal, 12)
-                            .background(Capsule().fill(Color.pink.opacity(built.contains(i) ? 0.05 : 0.18)))
-                    }
-                    .buttonStyle(.plain)
+                    } label: { Text(w) }
+                    .buttonStyle(GelButtonStyle(compact: true))
+                    .opacity(built.contains(i) ? 0.3 : 1)
                 }
             }
         }
     }
 
+    private func feedback(_ q: Question) -> some View {
+        GelCard {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(picked == q.answer ? "Верно" : "Правильно: \(q.answer)").font(Gel.manrope(17))
+                    .foregroundStyle(picked == q.answer ? Gel.green : Gel.navy)
+                if q.kind == .grammar {
+                    // Правило: полное предложение, объяснение и название правила
+                    Text(q.item.en).font(Gel.manrope(16))
+                    Text(q.item.ru).font(Gel.manrope(14, heavy: false))
+                    Text(q.item.example).font(Gel.hand(19)).foregroundStyle(Gel.blue)
+                } else {
+                    Text("\(q.item.en) — \(q.item.ru)").font(Gel.manrope(15))
+                    if !q.item.example.isEmpty { Text(q.item.example).font(Gel.hand(19)).foregroundStyle(Gel.blue) }
+                }
+                HStack(spacing: 10) {
+                    if picked == q.answer, q.kind != .grammar {
+                        Button("Уже знаю") { state.tutor.markKnown(q.item.id); state.save(); next() }
+                            .buttonStyle(GelButtonStyle(compact: true))
+                    }
+                    Spacer()
+                    Button("Дальше", action: next).buttonStyle(GelButtonStyle(primary: true))
+                }
+                .padding(.top, 4)
+            }
+        }
+    }
+
     private var summary: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("\(correct) из \(questions.count)").font(.largeTitle.bold())
-            Button("Готово", action: close).buttonStyle(.borderedProminent).tint(.pink)
+        VStack(alignment: .leading, spacing: 14) {
+            Text("\(correct) из \(questions.count)").font(Gel.manrope(38))
+            Text(correct == questions.count ? "Без ошибок" : "Ошибки вернутся на повторение чуть позже").font(Gel.hand(22)).foregroundStyle(Gel.blue)
+            Button("Готово", action: close).buttonStyle(GelButtonStyle(primary: true, big: true))
         }
     }
 
@@ -108,14 +148,19 @@ struct PhoneQuizView: View {
         index += 1
     }
 
-    private func color(_ opt: String, _ q: Question) -> Color {
-        guard let p = picked else { return Color.primary.opacity(0.06) }
-        if opt == q.answer { return .green.opacity(0.25) }
-        if opt == p { return .red.opacity(0.2) }
-        return Color.primary.opacity(0.04)
+    private func fill(_ opt: String, _ q: Question) -> Color {
+        guard let p = picked else { return Gel.cream }
+        if opt == q.answer { return Gel.green }
+        if opt == p { return Gel.red }
+        return Gel.cream.opacity(0.6)
     }
 
-    private func title(_ k: QuestionKind) -> String {
+    private func textColor(_ opt: String, _ q: Question) -> Color {
+        if let p = picked, opt == q.answer || opt == p { return Gel.cream }
+        return Gel.navy
+    }
+
+    private func kindTitle(_ k: QuestionKind) -> String {
         switch k {
         case .meaning: return "Что это значит"
         case .reverse: return "Как сказать по-английски"

@@ -1625,7 +1625,8 @@
   "ru": "надёжность",
   "ex": "Zuverlässigkeit ist mir sehr wichtig.",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "ди цуфэ́рлэсихкайт"
  },
  {
   "kind": "word",
@@ -1633,7 +1634,8 @@
   "ru": "наверстать что-то",
   "ex": "Wir müssen das Treffen nachholen.",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "э́твас на́ххолен"
  },
  {
   "kind": "word",
@@ -1641,7 +1643,8 @@
   "ru": "отговорка",
   "ex": "Das ist doch nur eine Ausrede.",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "ди а́усрэдэ"
  },
  {
   "kind": "word",
@@ -1649,7 +1652,8 @@
   "ru": "перегруженный, не справляющийся",
   "ex": "Ich bin gerade etwas überfordert.",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "юбэрфо́рдерт"
  },
  {
   "kind": "word",
@@ -1657,7 +1661,8 @@
   "ru": "нехватка времени, цейтнот",
   "ex": "Wir stehen unter großem Zeitdruck.",
   "topic": "work",
-  "level": "c1"
+  "level": "c1",
+  "tr": "дэр ца́йтдрук"
  },
  {
   "kind": "word",
@@ -1665,7 +1670,8 @@
   "ru": "обратная связь, ответ",
   "ex": "Danke für die schnelle Rückmeldung.",
   "topic": "work",
-  "level": "c1"
+  "level": "c1",
+  "tr": "ди рю́кмэльдунг"
  },
  {
   "kind": "word",
@@ -1673,7 +1679,8 @@
   "ru": "отказываться от",
   "ex": "Ich verzichte heute auf Alkohol.",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "фэрци́хтэн ауф"
  },
  {
   "kind": "word",
@@ -1681,7 +1688,8 @@
   "ru": "якобы",
   "ex": "Er ist angeblich krank.",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "а́нгэблих"
  },
  {
   "kind": "word",
@@ -1689,7 +1697,8 @@
   "ru": "возможность, случай",
   "ex": "Nutz die Gelegenheit!",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "ди гэлé́гэнхайт"
  },
  {
   "kind": "word",
@@ -1697,7 +1706,8 @@
   "ru": "понятный, объяснимый",
   "ex": "Deine Kritik ist absolut nachvollziehbar.",
   "topic": "words",
-  "level": "c1"
+  "level": "c1",
+  "tr": "на́хфольцибар"
  },
  {
   "kind": "word",
@@ -1705,6 +1715,7 @@
   "ru": "крюк, объезд",
   "ex": "Wir mussten einen Umweg fahren.",
   "topic": "travel",
-  "level": "c1"
+  "level": "c1",
+  "tr": "дэр у́мвэк"
  }
 ]
