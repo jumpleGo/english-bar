@@ -1,0 +1,56 @@
+name: EnglishBarPhone
+options:
+  bundleIdPrefix: dev.emil.englishbar
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  EnglishBarCore:
+    path: ..
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ${EB_TEAM_ID}
+targets:
+  EnglishBarPhone:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    dependencies:
+      - package: EnglishBarCore
+      - target: EnglishBarWidget
+    entitlements:
+      path: App/App.entitlements
+      properties:
+        com.apple.security.application-groups: [group.dev.emil.englishbar.shared]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: EnglishBar
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSLocalNetworkUsageDescription: Чтобы синхронизировать слова и прогресс с маком по Wi‑Fi.
+        NSBonjourServices: [_englishbar._tcp]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.emil.englishbar.phone
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  EnglishBarWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, Shared]
+    dependencies:
+      - package: EnglishBarCore
+    entitlements:
+      path: Widget/Widget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.dev.emil.englishbar.shared]
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: EnglishBar
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.emil.englishbar.phone.widget

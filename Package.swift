@@ -4,6 +4,7 @@ import PackageDescription
 let package = Package(
     name: "EnglishBar",
     platforms: [.macOS(.v14), .iOS(.v17)],
+    products: [.library(name: "EnglishBarCore", targets: ["EnglishBarCore"])],
     targets: [
         .target(
             name: "EnglishBarCore",
