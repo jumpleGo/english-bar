@@ -99,6 +99,42 @@ final class Player: NSObject {
         loginWindow?.makeKeyAndOrderFront(nil)
     }
 
+    // Вход через Chrome: берём сессию YouTube из локального профиля Chrome (Google не пускает вход во встроенном браузере)
+    func importFromChrome(_ done: @escaping (Int) -> Void) {
+        guard let uv = NeuralVoice.uv,
+              let script = Bundle.main.url(forResource: "chrome_cookies", withExtension: "py")
+                ?? Bundle.module.url(forResource: "chrome_cookies", withExtension: "py") else { done(0); return }
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: uv)
+        p.arguments = ["run", "-q", "--python", "3.12", "--with", "cryptography", "python", script.path]
+        let out = Pipe()
+        p.standardOutput = out
+        p.standardError = FileHandle.nullDevice
+        p.terminationHandler = { _ in
+            let data = out.fileHandleForReading.readDataToEndOfFile()
+            let rows = (try? JSONSerialization.jsonObject(with: data) as? [[String: Any]]) ?? []
+            DispatchQueue.main.async {
+                let store = WKWebsiteDataStore.default().httpCookieStore
+                let group = DispatchGroup()
+                var count = 0
+                for r in rows {
+                    guard let domain = r["domain"] as? String, let name = r["name"] as? String, let value = r["value"] as? String else { continue }
+                    var props: [HTTPCookiePropertyKey: Any] = [
+                        .domain: domain, .name: name, .value: value, .path: (r["path"] as? String) ?? "/",
+                    ]
+                    if (r["secure"] as? Bool) == true { props[.secure] = "TRUE" }
+                    if let exp = r["expires"] as? Double, exp > 0 { props[.expires] = Date(timeIntervalSince1970: exp) }
+                    guard let c = HTTPCookie(properties: props) else { continue }
+                    count += 1
+                    group.enter()
+                    store.setCookie(c) { group.leave() }
+                }
+                group.notify(queue: .main) { done(count) }
+            }
+        }
+        do { try p.run() } catch { done(0) }
+    }
+
     // Выполнен ли вход: есть куки сессии YouTube
     func checkLogin(_ done: @escaping (Bool) -> Void) {
         WKWebsiteDataStore.default().httpCookieStore.getAllCookies { cookies in

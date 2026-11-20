@@ -177,7 +177,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if !sources.isEmpty { videoMenu.addItem(.separator()) }
         videoMenu.addItem(action("Мои каналы и видео…", #selector(openVideos)))
-        videoMenu.addItem(action(youtubeLoggedIn ? "YouTube: вход выполнен" : "Войти в YouTube (Premium без рекламы)…", #selector(loginYouTube)))
+        videoMenu.addItem(action(youtubeLoggedIn ? "YouTube: вход выполнен — обновить из Chrome" : "Войти в YouTube через Chrome (Premium без рекламы)", #selector(loginYouTube)))
         video.submenu = videoMenu
         menu.addItem(video)
         menu.addItem(action("Мои слова и материалы…", #selector(openLibrary), key: "m"))
@@ -464,7 +464,20 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     @objc func openVideo() { Player.shared.openInBrowser() }
     var youtubeLoggedIn = false
-    @objc func loginYouTube() { Player.shared.openLogin() }
+    @objc func loginYouTube() {
+        Player.shared.importFromChrome { [weak self] count in
+            Player.shared.checkLogin { ok in
+                self?.youtubeLoggedIn = ok
+                let a = NSAlert()
+                a.messageText = ok ? "Вход в YouTube выполнен" : "Не получилось взять вход из Chrome"
+                a.informativeText = ok
+                    ? "Взята сессия из Chrome (\(count) кук). Видео в мини-плеере — с вашим аккаунтом и без рекламы."
+                    : "Откройте youtube.com в Chrome, войдите в аккаунт и попробуйте снова."
+                NSApp.activate(ignoringOtherApps: true)
+                a.runModal()
+            }
+        }
+    }
     @objc func phrasesFromVideo() {
         guard let v = Player.shared.current else { return }
         showLibrary(tab: 0)
@@ -576,6 +589,17 @@ enum Main {
                 sem.signal()
             }
             sem.wait(); return
+        }
+        if CommandLine.arguments.contains("--yt-login-test") {
+            let app = NSApplication.shared
+            app.setActivationPolicy(.accessory)
+            MainActor.assumeIsolated {
+                Player.shared.importFromChrome { n in
+                    Player.shared.checkLogin { ok in print("кук: \(n), вход: \(ok)"); exit(ok ? 0 : 1) }
+                }
+            }
+            app.run()
+            return
         }
         if let i = CommandLine.arguments.firstIndex(of: "--player-snapshot"), i + 2 < CommandLine.arguments.count {
             let app = NSApplication.shared

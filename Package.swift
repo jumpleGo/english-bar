@@ -12,7 +12,7 @@ let package = Package(
         .executableTarget(
             name: "EnglishBar",
             dependencies: ["EnglishBarCore"],
-            resources: [.copy("Resources/kokoro_tts.py")],
+            resources: [.copy("Resources/kokoro_tts.py"), .copy("Resources/chrome_cookies.py")],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),
         .testTarget(
