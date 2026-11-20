@@ -138,6 +138,14 @@ public final class Store: @unchecked Sendable {
             profile.enabledSets.insert(k)
         }
         if profile.level == nil { profile.level = remote.profile.level }
+        // Каналы и видео: союз по ссылке, у совпадающих — более свежий список роликов
+        for src in remote.profile.sources {
+            if let i = profile.sources.firstIndex(where: { $0.url == src.url }) {
+                if src.updated >= profile.sources[i].updated { profile.sources[i] = src }
+            } else {
+                profile.sources.append(src)
+            }
+        }
     }
 
     public func item(_ id: String) -> Item? { items.first { $0.id == id } }

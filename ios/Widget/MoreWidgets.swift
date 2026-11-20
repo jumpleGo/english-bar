@@ -327,3 +327,110 @@ struct SituationWidget: Widget {
             .contentMarginsDisabled()
     }
 }
+
+// MARK: видео
+
+struct VideoEntry: TimelineEntry {
+    let date: Date
+    let videos: [YouTube.Video]
+    let thumbs: [String: UIImage]
+    let theme: WidgetTheme
+}
+
+struct NextVideoIntent: AppIntent {
+    static var title: LocalizedStringResource = "Другое видео"
+    func perform() async throws -> some IntentResult {
+        let n = Shared.defaults.integer(forKey: "videoOffset")
+        Shared.defaults.set(n + 1, forKey: "videoOffset")
+        return .result()
+    }
+}
+
+struct VideoProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> VideoEntry { VideoEntry(date: Date(), videos: [], thumbs: [:], theme: .gelato) }
+    func snapshot(for configuration: ThemeConfig, in context: Context) async -> VideoEntry {
+        context.isPreview ? placeholder(in: context) : await entry(configuration, family: context.family)
+    }
+    func timeline(for configuration: ThemeConfig, in context: Context) async -> Timeline<VideoEntry> {
+        Timeline(entries: [await entry(configuration, family: context.family)], policy: .after(Date().addingTimeInterval(3 * 3600)))
+    }
+
+    private func entry(_ c: ThemeConfig, family: WidgetFamily) async -> VideoEntry {
+        let all = Videos.queue(Shared.store())
+        let count = family == .systemLarge ? 3 : 1
+        let offset = all.isEmpty ? 0 : Shared.defaults.integer(forKey: "videoOffset") % all.count
+        let picked = all.isEmpty ? [] : (0..<min(count, all.count)).map { all[(offset + $0) % all.count] }
+        var thumbs: [String: UIImage] = [:]
+        for v in picked {
+            // Превью 320×180 — меньше виджета в пикселях, iOS его нарисует
+            if let (data, _) = try? await URLSession.shared.data(from: Videos.thumb(v.id)), let img = UIImage(data: data) {
+                thumbs[v.id] = img
+            }
+        }
+        return VideoEntry(date: Date(), videos: picked, thumbs: thumbs, theme: c.theme)
+    }
+}
+
+struct VideoWidgetView: View {
+    @Environment(\.widgetFamily) var family
+    let entry: VideoEntry
+
+    var body: some View {
+        let t = entry.theme
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                if t.isGelato {
+                    Text("послушать на английском").font(Gel.hand(19)).foregroundStyle(Gel.blue).rotationEffect(.degrees(-3))
+                } else {
+                    Text("ВИДЕО").font(.system(size: 10, weight: .bold, design: .rounded)).opacity(0.7)
+                }
+                Spacer()
+                if !entry.videos.isEmpty {
+                    Button(intent: NextVideoIntent()) { Chip(theme: t, systemImage: "shuffle") }.buttonStyle(.plain)
+                }
+            }
+            if entry.videos.isEmpty {
+                Text("Добавьте каналы на маке и синхронизируйте").font(t.title(14, heavy: false)).opacity(0.8)
+            } else if family == .systemLarge {
+                ForEach(entry.videos, id: \.id) { v in row(v, t, height: 82) }
+            } else {
+                row(entry.videos[0], t, height: 96)
+            }
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(t.ink)
+        .padding(14)
+        .padding(.top, t.isGelato ? 6 : 0)
+        .containerBackground(for: .widget) { ThemedBackground(theme: t, family: family) }
+    }
+
+    private func row(_ v: YouTube.Video, _ t: WidgetTheme, height: CGFloat) -> some View {
+        Link(destination: URL(string: "englishbar://video?id=\(v.id)")!) {
+            HStack(spacing: 10) {
+                ZStack {
+                    if let img = entry.thumbs[v.id] {
+                        Image(uiImage: img).resizable().scaledToFill()
+                    } else {
+                        Rectangle().fill(t.ink.opacity(0.15))
+                    }
+                    Image(systemName: "play.fill").font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
+                        .padding(8).background(Circle().fill(.black.opacity(0.45)))
+                }
+                .frame(width: height * 16 / 9, height: height)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(t.isGelato ? Gel.navy : .clear, lineWidth: 1.5))
+                Text(v.title).font(t.title(13, heavy: t.isGelato)).lineLimit(3).frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+}
+
+struct VideoWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "EnglishBarVideo", intent: ThemeConfig.self, provider: VideoProvider()) { VideoWidgetView(entry: $0) }
+            .configurationDisplayName("Видео")
+            .description("Ролики с ваших каналов — нажмите, откроется YouTube.")
+            .supportedFamilies([.systemMedium, .systemLarge])
+            .contentMarginsDisabled()
+    }
+}

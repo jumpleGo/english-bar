@@ -32,3 +32,15 @@ private func mk() -> Store {
     s.merge(Data("nope".utf8))
     #expect(s.items.count == before)
 }
+
+@Test func mergeBringsVideoSources() throws {
+    let mac = mk(), phone = mk()
+    mac.profile.sources = [VideoSource(url: "https://youtube.com/@x", title: "X", videos: [YouTube.Video(id: "abc12345678", title: "v")])]
+    phone.merge(try #require(mac.exportData()))
+    #expect(phone.profile.sources.map(\.title) == ["X"])
+    // Повторная синхронизация не дублирует и обновляет список роликов
+    mac.profile.sources[0].videos.append(YouTube.Video(id: "def12345678", title: "w"))
+    phone.merge(try #require(mac.exportData()))
+    #expect(phone.profile.sources.count == 1)
+    #expect(phone.profile.sources[0].videos.count == 2)
+}

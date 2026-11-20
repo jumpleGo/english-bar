@@ -5,18 +5,6 @@ import EnglishBarCore
 
 // MARK: оформление
 
-// Палитра Gelato: кремовая бумага, тёмно-синие обводки, жёлтый акцент
-enum Gel {
-    static let cream = Color(red: 0.992, green: 0.988, blue: 0.933)
-    static let navy = Color(red: 0.063, green: 0.149, blue: 0.278)
-    static let yellow = Color(red: 0.996, green: 0.831, blue: 0.325)
-    static let blue = Color(red: 0.157, green: 0.298, blue: 0.502)
-    static let green = Color(red: 0.188, green: 0.451, blue: 0.290)
-    static let red = Color(red: 0.765, green: 0.169, blue: 0.141)
-    static func manrope(_ size: CGFloat, heavy: Bool = true) -> Font { .custom(heavy ? "Manrope-ExtraBold" : "Manrope-Medium", size: size) }
-    static func hand(_ size: CGFloat) -> Font { .custom("BIPs", size: size) }
-}
-
 extension WidgetTheme {
     var isGelato: Bool { self == .gelato }
     var ink: Color { isGelato ? Gel.navy : .white }
@@ -45,46 +33,6 @@ extension WidgetTheme {
         case .systemLarge, .systemExtraLarge: return "large"
         default: return "small"
         }
-    }
-}
-
-// Полосатая маркиза Gelato с фестонами снизу
-struct Awning: View {
-    var body: some View {
-        GeometryReader { g in
-            let stripe: CGFloat = 16
-            let count = Int(ceil(g.size.width / stripe))
-            ZStack(alignment: .top) {
-                HStack(spacing: 0) {
-                    ForEach(0..<count, id: \.self) { i in
-                        (i % 2 == 0 ? Gel.blue : Gel.cream).frame(width: stripe)
-                    }
-                }
-                .frame(height: 12)
-                .mask(Scallops(stripe: stripe))
-                Scallops(stripe: stripe).stroke(Gel.navy, lineWidth: 1.5).frame(height: 12)
-            }
-        }
-        .frame(height: 12)
-    }
-}
-
-struct Scallops: Shape {
-    let stripe: CGFloat
-    func path(in r: CGRect) -> Path {
-        var p = Path()
-        let top: CGFloat = r.height - 5
-        p.move(to: .zero)
-        p.addLine(to: CGPoint(x: r.width, y: 0))
-        p.addLine(to: CGPoint(x: r.width, y: top))
-        var x = r.width
-        while x > 0 {
-            let nx = max(0, x - stripe)
-            p.addQuadCurve(to: CGPoint(x: nx, y: top), control: CGPoint(x: (x + nx) / 2, y: r.height + 4))
-            x = nx
-        }
-        p.closeSubpath()
-        return p
     }
 }
 
@@ -388,5 +336,6 @@ struct EnglishBarWidgets: WidgetBundle {
         SituationWidget()
         ListWidget()
         ProgressWidget()
+        VideoWidget()
     }
 }
