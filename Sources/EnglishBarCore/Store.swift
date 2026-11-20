@@ -76,8 +76,12 @@ public final class Store: @unchecked Sendable {
         return base.appendingPathComponent("EnglishBar/store.json")
     }
 
-    public init(url: URL = Store.defaultURL) {
+    // starter — стартовая база языка (по умолчанию английская)
+    private let starter: [Item]
+
+    public init(url: URL = Store.defaultURL, starter: [Item]? = nil) {
         self.url = url
+        self.starter = starter ?? Content.starter()
         let fm = FileManager.default
         try? fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         if let data = try? Data(contentsOf: url) {
@@ -91,13 +95,13 @@ public final class Store: @unchecked Sendable {
             try? fm.removeItem(at: bak)
             try? fm.moveItem(at: url, to: bak)
         }
-        items = Content.starter(); memory = [:]; profile = Profile()
+        items = self.starter; memory = [:]; profile = Profile()
     }
 
     // Новые элементы стартового набора после обновления приложения
     private func mergeStarter() {
         let known = Set(items.map(\.id))
-        items += Content.starter().filter { !known.contains($0.id) }
+        items += starter.filter { !known.contains($0.id) }
     }
 
     public func add(_ new: [Item]) {

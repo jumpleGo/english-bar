@@ -28,6 +28,14 @@ public enum Content {
         return Bundle.module
     }
 
+    // База другого языка из JSON (формат как в polyglot/Content/<lang>.json)
+    public static func load(_ data: Data, prefix: String) -> [Item] {
+        struct Row: Decodable { let kind: ItemKind; let en: String; let ru: String; let ex: String?; let topic: String; let level: Level; let tr: String? }
+        guard let rows = try? JSONDecoder().decode([Row].self, from: data) else { return [] }
+        return rows.map { Item(id: "\(prefix):" + $0.en.lowercased(), kind: $0.kind, en: $0.en, ru: $0.ru,
+                               example: $0.ex ?? "", topic: $0.topic, level: $0.level, tr: $0.tr) }
+    }
+
     public static func starter() -> [Item] {
         guard let url = resourceBundle.url(forResource: "starter", withExtension: "json"),
               let data = try? Data(contentsOf: url),

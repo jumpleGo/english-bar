@@ -1,0 +1,1210 @@
+[
+ {
+  "kind": "phrase",
+  "en": "¿Me pones un café con leche?",
+  "ru": "Можно мне кофе с молоком?",
+  "ex": "Hola, ¿me pones un café con leche, por favor?",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "La cuenta, por favor.",
+  "ru": "Счёт, пожалуйста.",
+  "ex": "Perdone, la cuenta, por favor.",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Para tomar aquí o para llevar?",
+  "ru": "Здесь или с собой?",
+  "ex": "—¿Para tomar aquí o para llevar? —Para llevar.",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Tenéis algo sin gluten?",
+  "ru": "У вас есть что-нибудь без глютена?",
+  "ex": "Perdona, ¿tenéis algo sin gluten?",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Está buenísimo.",
+  "ru": "Очень вкусно.",
+  "ex": "Este bocadillo está buenísimo.",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Puedo pagar con tarjeta?",
+  "ru": "Можно оплатить картой?",
+  "ex": "¿Puedo pagar con tarjeta o solo en efectivo?",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Nada más, gracias.",
+  "ru": "Больше ничего, спасибо.",
+  "ex": "—¿Algo más? —Nada más, gracias.",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Dónde está la estación?",
+  "ru": "Где находится вокзал?",
+  "ex": "Perdone, ¿dónde está la estación de tren?",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Cuánto cuesta un billete?",
+  "ru": "Сколько стоит билет?",
+  "ex": "¿Cuánto cuesta un billete a Madrid?",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Tengo una reserva.",
+  "ru": "У меня есть бронь.",
+  "ex": "Hola, tengo una reserva a nombre de Iván.",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Está lejos de aquí?",
+  "ru": "Это далеко отсюда?",
+  "ex": "¿El museo está lejos de aquí?",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Me he perdido.",
+  "ru": "Я заблудился.",
+  "ex": "Perdona, me he perdido. ¿Me ayudas?",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿A qué hora sale el tren?",
+  "ru": "Во сколько отправляется поезд?",
+  "ex": "¿A qué hora sale el tren para Sevilla?",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Todo recto y luego a la derecha.",
+  "ru": "Прямо, а потом направо.",
+  "ex": "Sigue todo recto y luego a la derecha.",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Hay wifi en la habitación?",
+  "ru": "В номере есть вайфай?",
+  "ex": "Una pregunta: ¿hay wifi en la habitación?",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Qué tal?",
+  "ru": "Как дела?",
+  "ex": "¡Hola, Marta! ¿Qué tal?",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Encantado de conocerte.",
+  "ru": "Рад познакомиться.",
+  "ex": "Soy Pablo. Encantado de conocerte.",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿De dónde eres?",
+  "ru": "Откуда ты?",
+  "ex": "¿De dónde eres? ¿De Rusia?",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Hace mucho calor hoy.",
+  "ru": "Сегодня очень жарко.",
+  "ex": "Uf, hace mucho calor hoy, ¿no?",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿A qué te dedicas?",
+  "ru": "Чем ты занимаешься?",
+  "ex": "Y tú, ¿a qué te dedicas?",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Hablo un poco de español.",
+  "ru": "Я немного говорю по-испански.",
+  "ex": "Perdona, hablo un poco de español.",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Puedes hablar más despacio?",
+  "ru": "Можешь говорить помедленнее?",
+  "ex": "Lo siento, ¿puedes hablar más despacio?",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¡Qué bien!",
+  "ru": "Как здорово!",
+  "ex": "¿Te vas de vacaciones? ¡Qué bien!",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Nos vemos mañana.",
+  "ru": "Увидимся завтра.",
+  "ex": "Vale, nos vemos mañana a las diez.",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "No pasa nada.",
+  "ru": "Ничего страшного.",
+  "ex": "—Perdón, llego tarde. —No pasa nada.",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Vale, de acuerdo.",
+  "ru": "Ладно, договорились.",
+  "ex": "Vale, de acuerdo, te llamo luego.",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ahora mismo voy.",
+  "ru": "Сейчас иду.",
+  "ex": "¡Espera! Ahora mismo voy.",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "No me acuerdo.",
+  "ru": "Не помню.",
+  "ex": "Lo siento, no me acuerdo de su nombre.",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Me ayudas, por favor?",
+  "ru": "Поможешь мне, пожалуйста?",
+  "ex": "Esta caja pesa mucho, ¿me ayudas, por favor?",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Tengo prisa.",
+  "ru": "Я спешу.",
+  "ex": "Perdona, ahora no puedo, tengo prisa.",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Estoy muy cansado.",
+  "ru": "Я очень устал.",
+  "ex": "Hoy no salgo, estoy muy cansado.",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Tengo una reunión a las diez.",
+  "ru": "У меня встреча в десять.",
+  "ex": "No puedo hablar, tengo una reunión a las diez.",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Te mando un correo.",
+  "ru": "Я пришлю тебе письмо.",
+  "ex": "Te mando un correo con los detalles.",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Tienes un momento?",
+  "ru": "Есть минутка?",
+  "ex": "Oye, ¿tienes un momento? Tengo una pregunta.",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Trabajo desde casa.",
+  "ru": "Я работаю из дома.",
+  "ex": "Los viernes trabajo desde casa.",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "el horario",
+  "ru": "расписание, график",
+  "ex": "Mi horario es de nueve a cinco.",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "el compañero",
+  "ru": "коллега",
+  "ex": "Mi compañero de trabajo es de Valencia.",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "el sueldo",
+  "ru": "зарплата",
+  "ex": "El sueldo no está mal.",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "la maleta",
+  "ru": "чемодан",
+  "ex": "Mi maleta es azul y grande.",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "el aeropuerto",
+  "ru": "аэропорт",
+  "ex": "Vamos al aeropuerto en taxi.",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "la propina",
+  "ru": "чаевые",
+  "ex": "Dejamos una propina en la mesa.",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "barato",
+  "ru": "дешёвый",
+  "ex": "Este restaurante es bueno y barato.",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "caro",
+  "ru": "дорогой",
+  "ex": "El hotel es un poco caro.",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "todavía",
+  "ru": "ещё, всё ещё",
+  "ex": "Todavía no he comido.",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "siempre",
+  "ru": "всегда",
+  "ex": "Siempre desayuno a las ocho.",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "a veces",
+  "ru": "иногда",
+  "ex": "A veces voy al gimnasio.",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "el fin de semana",
+  "ru": "выходные",
+  "ex": "¿Qué haces el fin de semana?",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "pronto",
+  "ru": "скоро; рано",
+  "ex": "Nos vemos pronto.",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "la llave",
+  "ru": "ключ",
+  "ex": "¿Dónde está la llave de casa?",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "cerca",
+  "ru": "рядом, близко",
+  "ex": "El supermercado está muy cerca.",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Me puedes recomendar algo?",
+  "ru": "Можешь что-нибудь посоветовать?",
+  "ex": "No conozco la carta, ¿me puedes recomendar algo?",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Me trae un poco más de agua?",
+  "ru": "Принесите, пожалуйста, ещё воды",
+  "ex": "Perdone, ¿me trae un poco más de agua?",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Para mí, lo mismo.",
+  "ru": "Мне то же самое",
+  "ex": "¿Una caña? Para mí, lo mismo.",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Está libre esta mesa?",
+  "ru": "Этот столик свободен?",
+  "ex": "Perdona, ¿está libre esta mesa?",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Qué lleva este plato?",
+  "ru": "Что входит в это блюдо?",
+  "ex": "Soy alérgico, ¿qué lleva este plato?",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "la carta",
+  "ru": "меню",
+  "ex": "¿Nos trae la carta, por favor?",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "la caña",
+  "ru": "маленький бокал пива",
+  "ex": "Dos cañas y unas bravas, por favor.",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "He perdido el tren.",
+  "ru": "Я опоздал на поезд",
+  "ex": "He perdido el tren y llego tarde.",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Dónde puedo coger un taxi?",
+  "ru": "Где можно взять такси?",
+  "ex": "Disculpe, ¿dónde puedo coger un taxi?",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Este autobús va al centro?",
+  "ru": "Этот автобус идёт в центр?",
+  "ex": "Perdone, ¿este autobús va al centro?",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "El vuelo se ha retrasado.",
+  "ru": "Рейс задержали",
+  "ex": "El vuelo se ha retrasado dos horas.",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿A qué hora es el check-out?",
+  "ru": "Во сколько нужно выехать из номера?",
+  "ex": "¿A qué hora es el check-out mañana?",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Me lo puedes enseñar en el mapa?",
+  "ru": "Покажешь мне на карте?",
+  "ex": "No lo encuentro, ¿me lo puedes enseñar en el mapa?",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "el andén",
+  "ru": "платформа",
+  "ex": "El tren sale del andén tres.",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "ida y vuelta",
+  "ru": "туда и обратно",
+  "ex": "Un billete de ida y vuelta, por favor.",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Me da igual.",
+  "ru": "Мне всё равно",
+  "ex": "¿Pizza o pasta? Me da igual.",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Qué te pasa?",
+  "ru": "Что с тобой?",
+  "ex": "Estás muy callado, ¿qué te pasa?",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ya está.",
+  "ru": "Готово / Вот и всё",
+  "ex": "Ya está, ya he terminado.",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "No tengo ni idea.",
+  "ru": "Понятия не имею",
+  "ex": "¿Dónde está Juan? No tengo ni idea.",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Se me ha olvidado.",
+  "ru": "Я забыл",
+  "ex": "Lo siento, se me ha olvidado llamarte.",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Menos mal.",
+  "ru": "Слава богу / Хорошо ещё, что…",
+  "ex": "Menos mal que has traído paraguas.",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Voy a echar un vistazo.",
+  "ru": "Я взгляну",
+  "ex": "Voy a echar un vistazo a la nevera.",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Tengo que irme ya.",
+  "ru": "Мне уже пора",
+  "ex": "Lo siento, tengo que irme ya.",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Te importa si abro la ventana?",
+  "ru": "Ты не против, если я открою окно?",
+  "ex": "Hace calor, ¿te importa si abro la ventana?",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Qué tal el fin de semana?",
+  "ru": "Как прошли выходные?",
+  "ex": "¡Hola! ¿Qué tal el fin de semana?",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Cuánto tiempo llevas aquí?",
+  "ru": "Сколько ты уже здесь?",
+  "ex": "¿Cuánto tiempo llevas aquí en Madrid?",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¡Cuánto tiempo sin verte!",
+  "ru": "Сто лет тебя не видел!",
+  "ex": "¡Hola, Ana! ¡Cuánto tiempo sin verte!",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Qué planes tienes para hoy?",
+  "ru": "Какие у тебя планы на сегодня?",
+  "ex": "Oye, ¿qué planes tienes para hoy?",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Me encanta esta ciudad.",
+  "ru": "Обожаю этот город",
+  "ex": "Me encanta esta ciudad, hay mucha vida.",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Te apetece tomar algo?",
+  "ru": "Хочешь чего-нибудь выпить?",
+  "ex": "Después del trabajo, ¿te apetece tomar algo?",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Por cierto, ¿sabes qué?",
+  "ru": "Кстати, знаешь что?",
+  "ex": "Por cierto, ¿sabes qué? Me caso.",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¡Qué rollo!",
+  "ru": "Какая скукота! / Вот засада!",
+  "ex": "Mañana trabajo el domingo. ¡Qué rollo!",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Estoy hasta arriba de trabajo.",
+  "ru": "Я завален работой",
+  "ex": "Esta semana estoy hasta arriba de trabajo.",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Lo dejamos para mañana?",
+  "ru": "Отложим на завтра?",
+  "ex": "Es tarde, ¿lo dejamos para mañana?",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Te lo confirmo luego.",
+  "ru": "Подтвержу тебе позже",
+  "ex": "Tengo que mirarlo, te lo confirmo luego.",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Cuál es el plazo?",
+  "ru": "Какой срок?",
+  "ex": "Vale, ¿cuál es el plazo para el informe?",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Estoy de vacaciones hasta el lunes.",
+  "ru": "Я в отпуске до понедельника",
+  "ex": "Estoy de vacaciones hasta el lunes, luego hablamos.",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "Hoy salgo antes.",
+  "ru": "Сегодня я уйду пораньше",
+  "ex": "Tengo médico, hoy salgo antes.",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "el jefe",
+  "ru": "начальник",
+  "ex": "Mi jefe está de viaje esta semana.",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "el informe",
+  "ru": "отчёт",
+  "ex": "Tengo que terminar el informe hoy.",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "la empresa",
+  "ru": "компания",
+  "ex": "Trabajo en una empresa pequeña.",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "enseguida",
+  "ru": "сейчас же, сразу",
+  "ex": "Te llamo enseguida.",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "de repente",
+  "ru": "вдруг",
+  "ex": "De repente empezó a llover.",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "aprovechar",
+  "ru": "воспользоваться, использовать",
+  "ex": "Hay que aprovechar el buen tiempo.",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "darse cuenta",
+  "ru": "заметить, осознать",
+  "ex": "No me di cuenta de la hora.",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "quedar",
+  "ru": "договориться встретиться",
+  "ex": "¿Quedamos a las ocho en la plaza?",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "a lo mejor",
+  "ru": "может быть",
+  "ex": "A lo mejor voy al cine luego.",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "sin embargo",
+  "ru": "однако",
+  "ex": "Es caro; sin embargo, merece la pena.",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "el ayuntamiento",
+  "ru": "мэрия",
+  "ex": "El ayuntamiento está en la plaza mayor.",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "echar de menos",
+  "ru": "скучать",
+  "ex": "Echo de menos a mi familia.",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Me cobras, por favor?",
+  "ru": "Посчитайте меня, пожалуйста.",
+  "ex": "Perdona, ¿me cobras, por favor? Tengo prisa.",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Qué me recomiendas de postre?",
+  "ru": "Что посоветуешь на десерт?",
+  "ex": "Todo pinta bien, ¿qué me recomiendas de postre?",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Un cortado, por favor.",
+  "ru": "Кортадо, пожалуйста.",
+  "ex": "Para mí, un cortado, por favor.",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Os queda alguna mesa fuera?",
+  "ru": "У вас осталось место на террасе?",
+  "ex": "Hace buen día, ¿os queda alguna mesa fuera?",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Invito yo.",
+  "ru": "Я угощаю.",
+  "ex": "Guarda la cartera, hoy invito yo.",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Pagamos a medias?",
+  "ru": "Заплатим пополам?",
+  "ex": "¿Pagamos a medias o cada uno lo suyo?",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Está un poco soso.",
+  "ru": "Немного пресновато.",
+  "ex": "El guiso está un poco soso, ¿hay sal?",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Me pone la tapa, por favor?",
+  "ru": "Дадите закуску к напитку?",
+  "ex": "Una caña y ¿me pone la tapa, por favor?",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Dónde se coge el metro?",
+  "ru": "Где здесь вход в метро?",
+  "ex": "Perdone, ¿dónde se coge el metro?",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Quisiera cambiar el billete.",
+  "ru": "Я хотел бы поменять билет.",
+  "ex": "Quisiera cambiar el billete para el jueves.",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Cuánto se tarda en llegar?",
+  "ru": "Сколько туда добираться?",
+  "ex": "¿Cuánto se tarda en llegar a la playa?",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Se puede ir andando?",
+  "ru": "Можно дойти пешком?",
+  "ex": "¿El museo? ¿Se puede ir andando desde aquí?",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Han cancelado mi vuelo.",
+  "ru": "Мой рейс отменили.",
+  "ex": "Han cancelado mi vuelo, ¿qué opciones tengo?",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Me puedes hacer una foto?",
+  "ru": "Можешь меня сфотографировать?",
+  "ex": "Perdona, ¿me puedes hacer una foto aquí?",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Puedo dejar aquí la maleta?",
+  "ru": "Можно оставить здесь чемодан?",
+  "ex": "Llego pronto, ¿puedo dejar aquí la maleta?",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Qué merece la pena ver?",
+  "ru": "Что стоит посмотреть?",
+  "ex": "Solo tengo un día, ¿qué merece la pena ver?",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Me he quedado sin batería.",
+  "ru": "У меня сел телефон.",
+  "ex": "No te llamé porque me he quedado sin batería.",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ahora no me viene bien.",
+  "ru": "Сейчас мне неудобно.",
+  "ex": "Ahora no me viene bien, ¿te llamo luego?",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Ya te digo.",
+  "ru": "Ещё бы. / И не говори.",
+  "ex": "—Qué frío hace. —Ya te digo.",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Me viene fatal.",
+  "ru": "Мне это совсем неудобно.",
+  "ex": "¿El sábado? Me viene fatal, lo siento.",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "No te preocupes.",
+  "ru": "Не переживай.",
+  "ex": "No te preocupes, ya lo arreglo yo.",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Te echo una mano?",
+  "ru": "Тебе помочь?",
+  "ex": "Vas muy cargado, ¿te echo una mano?",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Estoy que no puedo más.",
+  "ru": "Я больше не могу.",
+  "ex": "Llevo todo el día de pie, estoy que no puedo más.",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Lo que tú digas.",
+  "ru": "Как скажешь.",
+  "ex": "Vale, lo que tú digas, vamos a tu bar.",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Qué tal te va?",
+  "ru": "Как у тебя дела?",
+  "ex": "¡Hola, Marta! ¿Qué tal te va en el nuevo piso?",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Qué has hecho este verano?",
+  "ru": "Что делал этим летом?",
+  "ex": "Estás moreno, ¿qué has hecho este verano?",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¡No me digas!",
+  "ru": "Да ладно!",
+  "ex": "¿Te casas? ¡No me digas!",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Qué pequeño es el mundo.",
+  "ru": "Как тесен мир.",
+  "ex": "¿Conoces a Luis? Qué pequeño es el mundo.",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Dale recuerdos de mi parte.",
+  "ru": "Передавай от меня привет.",
+  "ex": "Si ves a tu hermana, dale recuerdos de mi parte.",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Cómo lo llevas?",
+  "ru": "Как ты справляешься?",
+  "ex": "Me han dicho que tienes exámenes, ¿cómo lo llevas?",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Tenemos que quedar un día.",
+  "ru": "Надо как-нибудь встретиться.",
+  "ex": "Tenemos que quedar un día con calma.",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Te puedo tutear?",
+  "ru": "Можно на «ты»?",
+  "ex": "Ya que vamos a trabajar juntos, ¿te puedo tutear?",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Podemos hablarlo en la reunión?",
+  "ru": "Можем обсудить это на встрече?",
+  "ex": "Es complicado, ¿podemos hablarlo en la reunión?",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Te pongo en copia.",
+  "ru": "Поставлю тебя в копию.",
+  "ex": "Escribo al cliente y te pongo en copia.",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Estoy de baja.",
+  "ru": "Я на больничном.",
+  "ex": "Esta semana estoy de baja, vuelvo el lunes.",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "¿Cómo vamos de tiempo?",
+  "ru": "Как у нас со временем?",
+  "ex": "Antes de seguir, ¿cómo vamos de tiempo?",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Lo tengo en cuenta.",
+  "ru": "Я это учту.",
+  "ex": "Gracias por el comentario, lo tengo en cuenta.",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "Me pongo con ello.",
+  "ru": "Берусь за это.",
+  "ex": "Vale, me pongo con ello ahora mismo.",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "la entrevista",
+  "ru": "собеседование, интервью",
+  "ex": "Mañana tengo una entrevista de trabajo.",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "el plazo de entrega",
+  "ru": "срок сдачи",
+  "ex": "El plazo de entrega es el viernes.",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "la factura",
+  "ru": "счёт, инвойс",
+  "ex": "Te envío la factura esta tarde.",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "agobiado",
+  "ru": "замотанный, в стрессе",
+  "ex": "Estoy agobiado con tantas cosas.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "la vivienda",
+  "ru": "жильё",
+  "ex": "La vivienda en Madrid está carísima.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "apetecer",
+  "ru": "хотеться",
+  "ex": "Hoy no me apetece salir.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "por lo visto",
+  "ru": "судя по всему",
+  "ex": "Por lo visto, mañana va a llover.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "el madrugón",
+  "ru": "ранний подъём",
+  "ex": "Menudo madrugón me he pegado hoy.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "hacer cola",
+  "ru": "стоять в очереди",
+  "ex": "Tuvimos que hacer cola una hora.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "el trámite",
+  "ru": "формальность, бюрократическая процедура",
+  "ex": "Me quedan un par de trámites en el ayuntamiento.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "estar harto",
+  "ru": "быть сытым по горло",
+  "ex": "Estoy harto de este ruido.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "el alquiler",
+  "ru": "аренда, квартплата",
+  "ex": "Este mes me han subido el alquiler.",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "la consigna",
+  "ru": "камера хранения",
+  "ex": "Dejamos las mochilas en la consigna de la estación.",
+  "topic": "travel",
+  "level": "b2"
+ }
+]

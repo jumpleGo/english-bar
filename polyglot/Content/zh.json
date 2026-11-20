@@ -1,0 +1,1703 @@
+[
+ {
+  "kind": "phrase",
+  "en": "你好，很高兴认识你",
+  "tr": "nǐ hǎo, hěn gāoxìng rènshi nǐ",
+  "ru": "Привет, очень приятно познакомиться",
+  "ex": "你好，很高兴认识你，我叫安娜。",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "你叫什么名字？",
+  "tr": "nǐ jiào shénme míngzi?",
+  "ru": "Как тебя зовут?",
+  "ex": "你好，你叫什么名字？",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我是俄罗斯人",
+  "tr": "wǒ shì Éluósī rén",
+  "ru": "Я из России",
+  "ex": "我是俄罗斯人，住在莫斯科。",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "你是哪里人？",
+  "tr": "nǐ shì nǎlǐ rén?",
+  "ru": "Откуда ты?",
+  "ex": "你是哪里人？北京人吗？",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我的中文不太好",
+  "tr": "wǒ de zhōngwén bú tài hǎo",
+  "ru": "Мой китайский не очень хороший",
+  "ex": "对不起，我的中文不太好。",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "请说慢一点",
+  "tr": "qǐng shuō màn yìdiǎn",
+  "ru": "Говорите, пожалуйста, помедленнее",
+  "ex": "我听不懂，请说慢一点。",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我听不懂",
+  "tr": "wǒ tīng bu dǒng",
+  "ru": "Я не понимаю (на слух)",
+  "ex": "对不起，我听不懂。",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "没关系",
+  "tr": "méi guānxi",
+  "ru": "Ничего страшного",
+  "ex": "A：对不起！B：没关系。",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "不客气",
+  "tr": "bú kèqi",
+  "ru": "Не за что",
+  "ex": "A：谢谢你！B：不客气。",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "等一下",
+  "tr": "děng yíxià",
+  "ru": "Подожди минутку",
+  "ex": "等一下，我马上来。",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "没问题",
+  "tr": "méi wèntí",
+  "ru": "Без проблем",
+  "ex": "明天见面？没问题。",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我知道了",
+  "tr": "wǒ zhīdào le",
+  "ru": "Понятно, я понял",
+  "ex": "好的，我知道了。",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "现在几点了？",
+  "tr": "xiànzài jǐ diǎn le?",
+  "ru": "Который сейчас час?",
+  "ex": "现在几点了？我要走了。",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "洗手间在哪儿？",
+  "tr": "xǐshǒujiān zài nǎr?",
+  "ru": "Где туалет?",
+  "ex": "请问，洗手间在哪儿？",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "这个多少钱？",
+  "tr": "zhège duōshao qián?",
+  "ru": "Сколько это стоит?",
+  "ex": "老板，这个多少钱？",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "太贵了，便宜一点吧",
+  "tr": "tài guì le, piányi yìdiǎn ba",
+  "ru": "Слишком дорого, давайте подешевле",
+  "ex": "一百块？太贵了，便宜一点吧。",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我要去机场",
+  "tr": "wǒ yào qù jīchǎng",
+  "ru": "Мне нужно в аэропорт",
+  "ex": "师傅，我要去机场。",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "地铁站怎么走？",
+  "tr": "dìtiě zhàn zěnme zǒu?",
+  "ru": "Как пройти к метро?",
+  "ex": "请问，地铁站怎么走？",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "离这儿远吗？",
+  "tr": "lí zhèr yuǎn ma?",
+  "ru": "Это далеко отсюда?",
+  "ex": "火车站离这儿远吗？",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "可以刷卡吗？",
+  "tr": "kěyǐ shuā kǎ ma?",
+  "ru": "Можно оплатить картой?",
+  "ex": "请问，可以刷卡吗？",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我订了一个房间",
+  "tr": "wǒ dìng le yí ge fángjiān",
+  "ru": "Я забронировал номер",
+  "ex": "你好，我订了一个房间。",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "在这儿停一下",
+  "tr": "zài zhèr tíng yíxià",
+  "ru": "Остановите здесь",
+  "ex": "师傅，在这儿停一下。",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我要一杯咖啡",
+  "tr": "wǒ yào yì bēi kāfēi",
+  "ru": "Мне чашку кофе",
+  "ex": "你好，我要一杯咖啡。",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "有菜单吗？",
+  "tr": "yǒu càidān ma?",
+  "ru": "Есть меню?",
+  "ex": "服务员，有菜单吗？",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "买单",
+  "tr": "mǎidān",
+  "ru": "Счёт, пожалуйста",
+  "ex": "服务员，买单！",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "不要辣的",
+  "tr": "bú yào là de",
+  "ru": "Не острое, пожалуйста",
+  "ex": "我不能吃辣，不要辣的。",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "打包带走",
+  "tr": "dǎbāo dài zǒu",
+  "ru": "С собой",
+  "ex": "这杯咖啡打包带走。",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "你推荐什么？",
+  "tr": "nǐ tuījiàn shénme?",
+  "ru": "Что вы посоветуете?",
+  "ex": "第一次来，你推荐什么？",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "很好吃！",
+  "tr": "hěn hǎochī!",
+  "ru": "Очень вкусно!",
+  "ex": "这个饺子很好吃！",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "少放糖",
+  "tr": "shǎo fàng táng",
+  "ru": "Поменьше сахара",
+  "ex": "一杯奶茶，少放糖。",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "你今天忙吗？",
+  "tr": "nǐ jīntiān máng ma?",
+  "ru": "Ты сегодня занят?",
+  "ex": "你今天忙吗？一起吃饭吧。",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我在开会",
+  "tr": "wǒ zài kāihuì",
+  "ru": "Я на совещании",
+  "ex": "我在开会，等一下给你打电话。",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "明天几点上班？",
+  "tr": "míngtiān jǐ diǎn shàngbān?",
+  "ru": "Во сколько завтра на работу?",
+  "ex": "明天几点上班？九点吗？",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我下班了",
+  "tr": "wǒ xiàbān le",
+  "ru": "Я закончил работу",
+  "ex": "我下班了，现在回家。",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "辛苦了",
+  "tr": "xīnkǔ le",
+  "ru": "Спасибо за труд",
+  "ex": "大家今天辛苦了！",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "加个微信吧",
+  "tr": "jiā ge Wēixìn ba",
+  "ru": "Давай добавимся в WeChat",
+  "ex": "我们加个微信吧，方便联系。",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "周末你做什么？",
+  "tr": "zhōumò nǐ zuò shénme?",
+  "ru": "Что делаешь на выходных?",
+  "ex": "周末你做什么？想去看电影吗？",
+  "topic": "smalltalk",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "朋友",
+  "tr": "péngyou",
+  "ru": "друг",
+  "ex": "他是我的好朋友。",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "工作",
+  "tr": "gōngzuò",
+  "ru": "работа; работать",
+  "ex": "你在哪儿工作？",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "同事",
+  "tr": "tóngshì",
+  "ru": "коллега",
+  "ex": "这是我的同事小王。",
+  "topic": "work",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "喜欢",
+  "tr": "xǐhuan",
+  "ru": "нравиться, любить",
+  "ex": "我喜欢喝茶。",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "今天",
+  "tr": "jīntiān",
+  "ru": "сегодня",
+  "ex": "今天天气很好。",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "明天",
+  "tr": "míngtiān",
+  "ru": "завтра",
+  "ex": "明天见！",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "水",
+  "tr": "shuǐ",
+  "ru": "вода",
+  "ex": "请给我一瓶水。",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "茶",
+  "tr": "chá",
+  "ru": "чай",
+  "ex": "你想喝茶吗？",
+  "topic": "cafe",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "火车",
+  "tr": "huǒchē",
+  "ru": "поезд",
+  "ex": "我们坐火车去上海。",
+  "topic": "travel",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "手机",
+  "tr": "shǒujī",
+  "ru": "мобильный телефон",
+  "ex": "我的手机没电了。",
+  "topic": "everyday",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "贵",
+  "tr": "guì",
+  "ru": "дорогой",
+  "ex": "这件衣服太贵了。",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "漂亮",
+  "tr": "piàoliang",
+  "ru": "красивый",
+  "ex": "这个城市很漂亮。",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "word",
+  "en": "时间",
+  "tr": "shíjiān",
+  "ru": "время",
+  "ex": "你明天有时间吗？",
+  "topic": "words",
+  "level": "a2"
+ },
+ {
+  "kind": "phrase",
+  "en": "请问，这班车到市中心吗？",
+  "tr": "qǐngwèn, zhè bān chē dào shì zhōngxīn ma?",
+  "ru": "Скажите, этот автобус идёт в центр?",
+  "ex": "请问，这班车到市中心吗？我第一次来。",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "我想换一个靠窗的座位",
+  "tr": "wǒ xiǎng huàn yí ge kào chuāng de zuòwèi",
+  "ru": "Я хотел бы пересесть к окну",
+  "ex": "不好意思，我想换一个靠窗的座位。",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "我迷路了",
+  "tr": "wǒ mílù le",
+  "ru": "Я заблудился",
+  "ex": "我迷路了，你能帮我看看地图吗？",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "几点可以退房？",
+  "tr": "jǐ diǎn kěyǐ tuì fáng?",
+  "ru": "До скольки нужно выселиться?",
+  "ex": "明天早上几点可以退房？",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "行李可以寄存在这儿吗？",
+  "tr": "xíngli kěyǐ jìcún zài zhèr ma?",
+  "ru": "Можно оставить здесь багаж?",
+  "ex": "我下午才走，行李可以寄存在这儿吗？",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "我的航班延误了",
+  "tr": "wǒ de hángbān yánwù le",
+  "ru": "Мой рейс задержали",
+  "ex": "我的航班延误了，可能晚点到。",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "坐几站下车？",
+  "tr": "zuò jǐ zhàn xià chē?",
+  "ru": "Через сколько остановок выходить?",
+  "ex": "去博物馆坐几站下车？",
+  "topic": "travel",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "有空位吗？",
+  "tr": "yǒu kòngwèi ma?",
+  "ru": "Есть свободные места?",
+  "ex": "你好，两个人，有空位吗？",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "跟他一样",
+  "tr": "gēn tā yíyàng",
+  "ru": "Мне то же самое, что ему",
+  "ex": "我也要跟他一样的。",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "能再给我一双筷子吗？",
+  "tr": "néng zài gěi wǒ yì shuāng kuàizi ma?",
+  "ru": "Можно ещё одни палочки?",
+  "ex": "服务员，能再给我一双筷子吗？",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "要冰的还是热的？",
+  "tr": "yào bīng de háishi rè de?",
+  "ru": "Холодный или горячий?",
+  "ex": "拿铁要冰的还是热的？",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "我们AA吧",
+  "tr": "wǒmen AA ba",
+  "ru": "Давай заплатим пополам",
+  "ex": "今天我们AA吧，别客气。",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "这道菜还没上",
+  "tr": "zhè dào cài hái méi shàng",
+  "ru": "Это блюдо ещё не принесли",
+  "ex": "不好意思，这道菜还没上。",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "吃饱了",
+  "tr": "chī bǎo le",
+  "ru": "Я наелся",
+  "ex": "我吃饱了，谢谢款待。",
+  "topic": "cafe",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "我马上就到",
+  "tr": "wǒ mǎshàng jiù dào",
+  "ru": "Я уже почти на месте",
+  "ex": "别着急，我马上就到。",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "算了吧",
+  "tr": "suàn le ba",
+  "ru": "Ладно, забудь",
+  "ex": "算了吧，下次再说。",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "你说得对",
+  "tr": "nǐ shuō de duì",
+  "ru": "Ты прав",
+  "ex": "你说得对，我们早点出发。",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "手机快没电了",
+  "tr": "shǒujī kuài méi diàn le",
+  "ru": "Телефон почти сел",
+  "ex": "我手机快没电了，有充电器吗？",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "真倒霉！",
+  "tr": "zhēn dǎoméi!",
+  "ru": "Вот невезуха!",
+  "ex": "真倒霉！又下雨了，我没带伞。",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "随便，你决定吧",
+  "tr": "suíbiàn, nǐ juédìng ba",
+  "ru": "Без разницы, решай сам",
+  "ex": "吃什么？随便，你决定吧。",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "小心点儿",
+  "tr": "xiǎoxīn diǎnr",
+  "ru": "Осторожнее",
+  "ex": "路很滑，小心点儿。",
+  "topic": "everyday",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "好久不见！",
+  "tr": "hǎojiǔ bú jiàn!",
+  "ru": "Сколько лет, сколько зим!",
+  "ex": "好久不见！你最近怎么样？",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "最近在忙什么呢？",
+  "tr": "zuìjìn zài máng shénme ne?",
+  "ru": "Чем сейчас занимаешься?",
+  "ex": "好久没联系了，最近在忙什么呢？",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "你来中国多久了？",
+  "tr": "nǐ lái Zhōngguó duō jiǔ le?",
+  "ru": "Ты давно в Китае?",
+  "ex": "你的中文真好，你来中国多久了？",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "哪里哪里",
+  "tr": "nǎli nǎli",
+  "ru": "Да что вы, мне далеко до этого",
+  "ex": "你中文说得真好！——哪里哪里。",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "今天天气真不错",
+  "tr": "jīntiān tiānqì zhēn búcuò",
+  "ru": "Сегодня отличная погода",
+  "ex": "今天天气真不错，我们去公园吧。",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "有空一起吃饭吧",
+  "tr": "yǒu kòng yìqǐ chī fàn ba",
+  "ru": "Давай как-нибудь поедим вместе",
+  "ex": "下周有空一起吃饭吧。",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "替我向他问好",
+  "tr": "tì wǒ xiàng tā wèn hǎo",
+  "ru": "Передай ему от меня привет",
+  "ex": "你见到老王的话，替我向他问好。",
+  "topic": "smalltalk",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "我今天要加班",
+  "tr": "wǒ jīntiān yào jiā bān",
+  "ru": "Сегодня мне придётся задержаться на работе",
+  "ex": "不好意思，我今天要加班，晚点回家。",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "这件事我来负责",
+  "tr": "zhè jiàn shì wǒ lái fùzé",
+  "ru": "Этим займусь я",
+  "ex": "别担心，这件事我来负责。",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "我把文件发给你",
+  "tr": "wǒ bǎ wénjiàn fā gěi nǐ",
+  "ru": "Я пришлю тебе файл",
+  "ex": "等一下，我把文件发给你。",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "截止日期是什么时候？",
+  "tr": "jiézhǐ rìqī shì shénme shíhou?",
+  "ru": "Какой дедлайн?",
+  "ex": "这个项目的截止日期是什么时候？",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "我明天请假",
+  "tr": "wǒ míngtiān qǐng jià",
+  "ru": "Завтра я беру отгул",
+  "ex": "我明天请假，有事给我发消息。",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "我们改天再约吧",
+  "tr": "wǒmen gǎitiān zài yuē ba",
+  "ru": "Давай договоримся на другой день",
+  "ex": "今天来不及了，我们改天再约吧。",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "你先忙吧",
+  "tr": "nǐ xiān máng ba",
+  "ru": "Не буду отвлекать",
+  "ex": "好的，那你先忙吧，回头聊。",
+  "topic": "work",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "护照",
+  "tr": "hùzhào",
+  "ru": "паспорт",
+  "ex": "请出示您的护照。",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "方便",
+  "tr": "fāngbiàn",
+  "ru": "удобный",
+  "ex": "住在地铁站旁边很方便。",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "打算",
+  "tr": "dǎsuàn",
+  "ru": "собираться, планировать",
+  "ex": "你暑假打算去哪儿？",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "习惯",
+  "tr": "xíguàn",
+  "ru": "привыкать; привычка",
+  "ex": "我还不习惯这里的天气。",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "经验",
+  "tr": "jīngyàn",
+  "ru": "опыт",
+  "ex": "他有很多工作经验。",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "担心",
+  "tr": "dānxīn",
+  "ru": "волноваться, беспокоиться",
+  "ex": "别担心，一切都会好的。",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "附近",
+  "tr": "fùjìn",
+  "ru": "поблизости",
+  "ex": "附近有没有超市？",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "已经",
+  "tr": "yǐjīng",
+  "ru": "уже",
+  "ex": "我已经吃过饭了。",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "麻烦",
+  "tr": "máfan",
+  "ru": "хлопотный; беспокоить",
+  "ex": "麻烦你帮我拍张照片。",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "堵车",
+  "tr": "dǔ chē",
+  "ru": "пробка",
+  "ex": "早上堵车很厉害。",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "决定",
+  "tr": "juédìng",
+  "ru": "решать; решение",
+  "ex": "我决定明年去上海。",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "顺便",
+  "tr": "shùnbiàn",
+  "ru": "заодно, попутно",
+  "ex": "你去超市的话，顺便买点水果。",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "其实",
+  "tr": "qíshí",
+  "ru": "на самом деле",
+  "ex": "其实我不太喜欢喝咖啡。",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "房租",
+  "tr": "fángzū",
+  "ru": "арендная плата",
+  "ex": "北京的房租太高了。",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "word",
+  "en": "安排",
+  "tr": "ānpái",
+  "ru": "планировать, организовать; план",
+  "ex": "周末你有什么安排？",
+  "topic": "words",
+  "level": "b1"
+ },
+ {
+  "kind": "phrase",
+  "en": "这附近有便利店吗？",
+  "tr": "zhè fùjìn yǒu biànlìdiàn ma?",
+  "ru": "Здесь рядом есть магазин у дома?",
+  "ex": "请问，这附近有便利店吗？我想买水。",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我想退票",
+  "tr": "wǒ xiǎng tuì piào",
+  "ru": "Я хочу сдать билет",
+  "ex": "计划变了，我想退票。",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "能帮我拍张照吗？",
+  "tr": "néng bāng wǒ pāi zhāng zhào ma?",
+  "ru": "Можете меня сфотографировать?",
+  "ex": "不好意思，能帮我拍张照吗？",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "在哪儿换乘？",
+  "tr": "zài nǎr huànchéng?",
+  "ru": "Где делать пересадку?",
+  "ex": "去天安门在哪儿换乘？",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "请打表",
+  "tr": "qǐng dǎ biǎo",
+  "ru": "Включите, пожалуйста, счётчик",
+  "ex": "师傅，请打表。",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "房间里没有热水",
+  "tr": "fángjiān lǐ méiyǒu rèshuǐ",
+  "ru": "В номере нет горячей воды",
+  "ex": "你好，我的房间里没有热水。",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "可以开发票吗？",
+  "tr": "kěyǐ kāi fāpiào ma?",
+  "ru": "Можно получить чек (фапяо)?",
+  "ex": "我要报销，可以开发票吗？",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "大杯还是中杯？",
+  "tr": "dà bēi háishi zhōng bēi?",
+  "ru": "Большой или средний стакан?",
+  "ex": "拿铁要大杯还是中杯？",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我在这儿吃",
+  "tr": "wǒ zài zhèr chī",
+  "ru": "Я буду есть здесь",
+  "ex": "不用打包，我在这儿吃。",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "有什么招牌菜？",
+  "tr": "yǒu shénme zhāopáicài?",
+  "ru": "Какое у вас фирменное блюдо?",
+  "ex": "服务员，你们有什么招牌菜？",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "再来一碗米饭",
+  "tr": "zài lái yì wǎn mǐfàn",
+  "ru": "Ещё одну порцию риса",
+  "ex": "不够吃，再来一碗米饭。",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我对花生过敏",
+  "tr": "wǒ duì huāshēng guòmǐn",
+  "ru": "У меня аллергия на арахис",
+  "ex": "这道菜别放花生，我对花生过敏。",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "能扫码点餐吗？",
+  "tr": "néng sǎo mǎ diǎn cān ma?",
+  "ru": "Можно заказать по QR-коду?",
+  "ex": "桌上有二维码，能扫码点餐吗？",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "今天我请客",
+  "tr": "jīntiān wǒ qǐngkè",
+  "ru": "Сегодня я угощаю",
+  "ex": "别跟我抢，今天我请客。",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "太好了！",
+  "tr": "tài hǎo le!",
+  "ru": "Отлично!",
+  "ex": "你也来？太好了！",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我忘了带钥匙",
+  "tr": "wǒ wàng le dài yàoshi",
+  "ru": "Я забыл ключи",
+  "ex": "糟糕，我忘了带钥匙。",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "差不多就行了",
+  "tr": "chàbuduō jiù xíng le",
+  "ru": "Примерно — и хватит",
+  "ex": "别太认真，差不多就行了。",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "你看着办吧",
+  "tr": "nǐ kànzhe bàn ba",
+  "ru": "Решай сам, как лучше",
+  "ex": "这件事我不懂，你看着办吧。",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我快饿死了",
+  "tr": "wǒ kuài è sǐ le",
+  "ru": "Я умираю с голоду",
+  "ex": "什么时候吃饭？我快饿死了。",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "不好意思，我来晚了",
+  "tr": "bù hǎoyìsi, wǒ lái wǎn le",
+  "ru": "Извините, я опоздал",
+  "ex": "不好意思，我来晚了，路上堵。",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "随时联系我",
+  "tr": "suíshí liánxì wǒ",
+  "ru": "Пиши мне в любое время",
+  "ex": "有问题的话，随时联系我。",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "那倒也是",
+  "tr": "nà dào yě shì",
+  "ru": "И то верно",
+  "ex": "那倒也是，现在去太早了。",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "真的假的？",
+  "tr": "zhēn de jiǎ de?",
+  "ru": "Серьёзно? Да ладно?",
+  "ex": "他辞职了？真的假的？",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "你最近怎么样？",
+  "tr": "nǐ zuìjìn zěnmeyàng?",
+  "ru": "Как ты в последнее время?",
+  "ex": "好久没联系了，你最近怎么样？",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我也是这么想的",
+  "tr": "wǒ yě shì zhème xiǎng de",
+  "ru": "Я тоже так думаю",
+  "ex": "对，我也是这么想的。",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "你的中文说得真好",
+  "tr": "nǐ de zhōngwén shuō de zhēn hǎo",
+  "ru": "Ты так хорошо говоришь по-китайски",
+  "ex": "哇，你的中文说得真好！",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "说来话长",
+  "tr": "shuō lái huà cháng",
+  "ru": "Это долгая история",
+  "ex": "我们怎么认识的？说来话长。",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "有机会去俄罗斯玩儿",
+  "tr": "yǒu jīhuì qù Éluósī wánr",
+  "ru": "Будет возможность — приезжай в Россию",
+  "ex": "有机会去俄罗斯玩儿，我带你转转。",
+  "topic": "smalltalk",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我们约个时间吧",
+  "tr": "wǒmen yuē ge shíjiān ba",
+  "ru": "Давай договоримся о времени",
+  "ex": "这个问题得细聊，我们约个时间吧。",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "这个方案还需要改",
+  "tr": "zhège fāng'àn hái xūyào gǎi",
+  "ru": "Этот план ещё надо доработать",
+  "ex": "老板说这个方案还需要改。",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我回头跟你确认",
+  "tr": "wǒ huítóu gēn nǐ quèrèn",
+  "ru": "Я потом тебе подтвержу",
+  "ex": "时间我回头跟你确认。",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "会议推迟到下午了",
+  "tr": "huìyì tuīchí dào xiàwǔ le",
+  "ru": "Совещание перенесли на после обеда",
+  "ex": "通知一下，会议推迟到下午了。",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "这个不归我管",
+  "tr": "zhège bù guī wǒ guǎn",
+  "ru": "Это не в моей зоне ответственности",
+  "ex": "抱歉，这个不归我管，你问小王吧。",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "我今天在家办公",
+  "tr": "wǒ jīntiān zài jiā bàngōng",
+  "ru": "Сегодня я работаю из дома",
+  "ex": "有事打电话，我今天在家办公。",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "辛苦你跑一趟",
+  "tr": "xīnkǔ nǐ pǎo yí tàng",
+  "ru": "Извини, что пришлось тебе сходить",
+  "ex": "文件在楼下，辛苦你跑一趟。",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "效率",
+  "tr": "xiàolǜ",
+  "ru": "эффективность",
+  "ex": "这样做效率太低了。",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "报销",
+  "tr": "bàoxiāo",
+  "ru": "компенсировать расходы",
+  "ex": "出差的费用公司可以报销。",
+  "topic": "work",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "压力",
+  "tr": "yālì",
+  "ru": "стресс, давление",
+  "ex": "最近工作压力很大。",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "适应",
+  "tr": "shìyìng",
+  "ru": "привыкать, адаптироваться",
+  "ex": "我还在适应这里的生活。",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "值得",
+  "tr": "zhíde",
+  "ru": "стоит (того)",
+  "ex": "这个地方很值得去。",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "本来",
+  "tr": "běnlái",
+  "ru": "изначально, вообще-то",
+  "ex": "我本来想去，后来有事。",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "干脆",
+  "tr": "gāncuì",
+  "ru": "просто, уж лучше",
+  "ex": "太晚了，干脆打车吧。",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "尽量",
+  "tr": "jǐnliàng",
+  "ru": "по возможности, постараться",
+  "ex": "我尽量早点到。",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "靠谱",
+  "tr": "kàopǔ",
+  "ru": "надёжный",
+  "ex": "他做事很靠谱。",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "景点",
+  "tr": "jǐngdiǎn",
+  "ru": "достопримечательность",
+  "ex": "这个城市有很多景点。",
+  "topic": "travel",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "外卖",
+  "tr": "wàimài",
+  "ru": "доставка еды",
+  "ex": "今天不想做饭，点外卖吧。",
+  "topic": "cafe",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "快递",
+  "tr": "kuàidì",
+  "ru": "посылка, курьерская доставка",
+  "ex": "我的快递到了。",
+  "topic": "everyday",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "难免",
+  "tr": "nánmiǎn",
+  "ru": "неизбежно",
+  "ex": "刚开始难免会犯错。",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "及时",
+  "tr": "jíshí",
+  "ru": "вовремя, своевременно",
+  "ex": "有问题请及时告诉我。",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "word",
+  "en": "果然",
+  "tr": "guǒrán",
+  "ru": "как и ожидалось",
+  "ex": "果然下雨了。",
+  "topic": "words",
+  "level": "b2"
+ },
+ {
+  "kind": "phrase",
+  "en": "这个座位有人吗？",
+  "tr": "zhège zuòwèi yǒu rén ma?",
+  "ru": "Это место занято?",
+  "ex": "不好意思，这个座位有人吗？",
+  "topic": "travel",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "我想办理登机手续",
+  "tr": "wǒ xiǎng bànlǐ dēngjī shǒuxù",
+  "ru": "Я хочу зарегистрироваться на рейс",
+  "ex": "你好，我想办理登机手续，这是我的护照。",
+  "topic": "travel",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "这附近有什么好玩的？",
+  "tr": "zhè fùjìn yǒu shénme hǎowán de?",
+  "ru": "Что здесь интересного поблизости?",
+  "ex": "我们第一次来，这附近有什么好玩的？",
+  "topic": "travel",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "高铁票还有吗？",
+  "tr": "gāotiě piào hái yǒu ma?",
+  "ru": "Билеты на скоростной поезд ещё есть?",
+  "ex": "明天去上海的高铁票还有吗？",
+  "topic": "travel",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "少放点儿糖",
+  "tr": "shǎo fàng diǎnr táng",
+  "ru": "Поменьше сахара, пожалуйста",
+  "ex": "一杯奶茶，少放点儿糖。",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "这个是什么做的？",
+  "tr": "zhège shì shénme zuò de?",
+  "ru": "Из чего это сделано?",
+  "ex": "服务员，这个是什么做的？",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "我们一共几个人",
+  "tr": "wǒmen yígòng jǐ ge rén",
+  "ru": "Сколько нас всего",
+  "ex": "你先算算我们一共几个人，我去订位。",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "AA吧",
+  "tr": "AA ba",
+  "ru": "Давай поровну",
+  "ex": "今天别争了，AA吧。",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "能加点儿热水吗？",
+  "tr": "néng jiā diǎnr rèshuǐ ma?",
+  "ru": "Можно подлить кипятка?",
+  "ex": "服务员，这壶茶能加点儿热水吗？",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "不用找了",
+  "tr": "búyòng zhǎo le",
+  "ru": "Сдачи не надо",
+  "ex": "给你一百，不用找了。",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "上菜快一点儿",
+  "tr": "shàng cài kuài yìdiǎnr",
+  "ru": "Побыстрее подавайте, пожалуйста",
+  "ex": "我们赶时间，麻烦上菜快一点儿。",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "我手机没电了",
+  "tr": "wǒ shǒujī méi diàn le",
+  "ru": "У меня сел телефон",
+  "ex": "我手机没电了，能借你的充电器吗？",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "我差点儿忘了",
+  "tr": "wǒ chàdiǎnr wàng le",
+  "ru": "Я чуть не забыл",
+  "ex": "哎呀，我差点儿忘了带钥匙。",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "别着急，慢慢来",
+  "tr": "bié zháojí, mànmàn lái",
+  "ru": "Не спеши, не торопись",
+  "ex": "别着急，慢慢来，时间还够。",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "这下完了",
+  "tr": "zhè xià wán le",
+  "ru": "Ну всё, пропало",
+  "ex": "这下完了，钱包落在出租车上了。",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "你帮我看一下",
+  "tr": "nǐ bāng wǒ kàn yíxià",
+  "ru": "Посмотри, пожалуйста",
+  "ex": "这个软件怎么用？你帮我看一下。",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "怪不得",
+  "tr": "guàibude",
+  "ru": "Неудивительно / так вот почему",
+  "ex": "他昨晚没睡，怪不得这么累。",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "你这么一说我就明白了",
+  "tr": "nǐ zhème yì shuō wǒ jiù míngbai le",
+  "ru": "Теперь, когда ты так объяснил, понятно",
+  "ex": "原来是这样，你这么一说我就明白了。",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "最近天气变化挺大的",
+  "tr": "zuìjìn tiānqì biànhuà tǐng dà de",
+  "ru": "Погода в последнее время скачет",
+  "ex": "最近天气变化挺大的，小心感冒。",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "你平时喜欢干什么？",
+  "tr": "nǐ píngshí xǐhuan gàn shénme?",
+  "ru": "Чем ты обычно любишь заниматься?",
+  "ex": "下班以后，你平时喜欢干什么？",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "那还用说",
+  "tr": "nà hái yòng shuō",
+  "ru": "Ещё бы / само собой",
+  "ex": "你会来吗？——那还用说！",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "我开玩笑的",
+  "tr": "wǒ kāi wánxiào de",
+  "ru": "Я пошутил",
+  "ex": "别生气，我开玩笑的。",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "不至于吧",
+  "tr": "bú zhìyú ba",
+  "ru": "Да ну, не настолько же",
+  "ex": "为这点小事吵架？不至于吧。",
+  "topic": "smalltalk",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "我们先对一下进度",
+  "tr": "wǒmen xiān duì yíxià jìndù",
+  "ru": "Давай сначала сверим прогресс",
+  "ex": "开会前，我们先对一下进度。",
+  "topic": "work",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "这个我得跟领导商量一下",
+  "tr": "zhège wǒ děi gēn lǐngdǎo shāngliang yíxià",
+  "ru": "Это мне нужно обсудить с руководством",
+  "ex": "价格的问题，我得跟领导商量一下。",
+  "topic": "work",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "我手头事情太多了",
+  "tr": "wǒ shǒutóu shìqing tài duō le",
+  "ru": "У меня сейчас завал",
+  "ex": "这周我手头事情太多了，下周再说吧。",
+  "topic": "work",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "有什么问题随时问我",
+  "tr": "yǒu shénme wèntí suíshí wèn wǒ",
+  "ru": "Если что, спрашивай в любой момент",
+  "ex": "你刚来，有什么问题随时问我。",
+  "topic": "work",
+  "level": "c1"
+ },
+ {
+  "kind": "phrase",
+  "en": "我们拉个群吧",
+  "tr": "wǒmen lā ge qún ba",
+  "ru": "Давай создадим групповой чат",
+  "ex": "人太多了，我们拉个群吧。",
+  "topic": "work",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "负担",
+  "tr": "fùdān",
+  "ru": "нагрузка, бремя",
+  "ex": "房贷是很大的负担。",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "尴尬",
+  "tr": "gāngà",
+  "ru": "неловкий",
+  "ex": "他叫错了我的名字，场面很尴尬。",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "讲究",
+  "tr": "jiǎngjiu",
+  "ru": "придирчивый; разборчивый",
+  "ex": "他吃东西特别讲究。",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "反正",
+  "tr": "fǎnzhèng",
+  "ru": "всё равно, так или иначе",
+  "ex": "反正没事，我陪你去吧。",
+  "topic": "words",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "沟通",
+  "tr": "gōutōng",
+  "ru": "общение, коммуникация",
+  "ex": "团队之间需要多沟通。",
+  "topic": "work",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "预算",
+  "tr": "yùsuàn",
+  "ru": "бюджет",
+  "ex": "这次旅行的预算是多少？",
+  "topic": "work",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "随手",
+  "tr": "suíshǒu",
+  "ru": "мимоходом, заодно",
+  "ex": "出门请随手关灯。",
+  "topic": "everyday",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "排队",
+  "tr": "páiduì",
+  "ru": "стоять в очереди",
+  "ex": "这家店每天都要排队。",
+  "topic": "cafe",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "签证",
+  "tr": "qiānzhèng",
+  "ru": "виза",
+  "ex": "我的签证下个月到期。",
+  "topic": "travel",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "靠近",
+  "tr": "kàojìn",
+  "ru": "рядом с, близко к",
+  "ex": "酒店靠近地铁站，很方便。",
+  "topic": "travel",
+  "level": "c1"
+ },
+ {
+  "kind": "word",
+  "en": "热闹",
+  "tr": "rènao",
+  "ru": "оживлённый, шумный",
+  "ex": "晚上的夜市特别热闹。",
+  "topic": "smalltalk",
+  "level": "c1"
+ }
+]

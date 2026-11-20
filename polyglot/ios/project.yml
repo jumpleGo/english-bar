@@ -1,0 +1,70 @@
+name: Polyglot
+options:
+  bundleIdPrefix: dev.emil.polyglot
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  EnglishBarCore:
+    path: ../..
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: AM52W8UUM7
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  Polyglot:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+      - path: ../Content
+        type: folder
+        buildPhase: resources
+      - path: ../Audio
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: EnglishBarCore
+      - target: PolyglotWidget
+    entitlements:
+      path: App/App.entitlements
+      properties:
+        com.apple.security.application-groups: [group.dev.emil.polyglot.shared]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Полиглот
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIAppFonts: [Manrope-ExtraBold.ttf, Manrope-Medium.ttf, BIPs.ttf]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.emil.polyglot.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  PolyglotWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, Shared]
+    dependencies:
+      - package: EnglishBarCore
+    entitlements:
+      path: Widget/Widget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.dev.emil.polyglot.shared]
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Полиглот
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIAppFonts: [Manrope-ExtraBold.ttf, Manrope-Medium.ttf, BIPs.ttf]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.emil.polyglot.app.widget
