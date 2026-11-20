@@ -863,6 +863,22 @@ enum Main {
                 try? png.write(to: URL(fileURLWithPath: "\(dir)/\(kind.rawValue).png"))
             }
         }
+        // Упражнение на правило из настоящей базы: до ответа и после (перевод и «как построено»)
+        let real = Store()
+        if let d = real.drills.first(where: { $0.ru != nil && $0.how != nil && !$0.prompt.contains("«") }) {
+            for answered in [false, true] {
+                let q = QuizBuilder(store: real).grammarQuestion(d)
+                let m = QuizModel(store: Store(url: FileManager.default.temporaryDirectory.appendingPathComponent("eb-snap/g.json")), title: "Правила", mode: .quiz([q]))
+                m.total = 10
+                if answered { m.choose(q.answer) }
+                let r = ImageRenderer(content: QuizView(model: m) {})
+                r.scale = 2
+                if let img = r.nsImage, let tiff = img.tiffRepresentation,
+                   let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
+                    try? png.write(to: URL(fileURLWithPath: "\(dir)/grammar\(answered ? "-done" : "").png"))
+                }
+            }
+        }
     }
 }
 
