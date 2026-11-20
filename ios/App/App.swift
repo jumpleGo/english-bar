@@ -1,3 +1,4 @@
+import ActivityKit
 import SwiftUI
 import AVFoundation
 import WidgetKit
@@ -98,7 +99,11 @@ struct EnglishBarPhoneApp: App {
         }
         .onChange(of: phase) { _, p in
             // Уходя из приложения, оставляем мини-тест в Dynamic Island
-            if p == .inactive || p == .background { IslandQuiz.start() }
+            if p == .inactive { IslandQuiz.start() }
+            // Тест уже висит — при сворачивании снова раскрываем его
+            if p == .background, !Activity<IslandQuizAttributes>.activities.isEmpty {
+                Task { try? await Task.sleep(for: .seconds(1)); await IslandQuiz.popUp() }
+            }
             if p == .active {
                 state.reload()
                 Notifier.shared.reschedule()
