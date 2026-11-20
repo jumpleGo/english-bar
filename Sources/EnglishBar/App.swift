@@ -275,6 +275,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         menu.addItem(.separator())
         menu.addItem(action("Выход", #selector(quit), key: "q"))
+        limitWidth(menu)
     }
 
     private func headerItem(_ item: Item) -> NSMenuItem {
@@ -476,7 +477,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let goalItem: NSMenuItem
         let goalMenu = NSMenu()
         if let g = coach.activeGoal() {
-            goalItem = NSMenuItem(title: "Цель: \(BarCardView.clip(g.title)) — \(Int(coach.goalProgress(g) * 100))%, осталось \(coach.daysLeft(g)) дн.", action: nil, keyEquivalent: "")
+            goalItem = NSMenuItem(title: "Цель: \(short(g.title, 24)) — \(Int(coach.goalProgress(g) * 100))%, \(coach.daysLeft(g)) дн.", action: nil, keyEquivalent: "")
             goalMenu.addItem(action("Снять цель", #selector(clearGoal)))
             goalMenu.addItem(.separator())
             goalMenu.addItem(disabled("Сменить на:"))
@@ -499,11 +500,24 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         goalItem.submenu = goalMenu
         menu.addItem(goalItem)
         let text = store.plan.map { $0.summary } ?? coach.insight()
-        for line in wrap(text, width: 60) { menu.addItem(disabled(line)) }
+        for line in wrap(text, width: 44) { menu.addItem(disabled(line)) }
         let n = coach.answersSinceReview, need = Coach.reviewThreshold
         menu.addItem(disabled(n >= need ? "Разбор ночью в 3:00 — ответов достаточно" : "До ночного разбора: \(n) из \(need) ответов"))
         menu.addItem(action(reviewing ? "Тренер разбирает ваши ответы…" : "Разбор от тренера сейчас", #selector(reviewNow)))
         menu.addItem(.separator())
+    }
+
+    private func short(_ s: String, _ n: Int) -> String { s.count > n ? String(s.prefix(n - 1)).trimmingCharacters(in: .whitespaces) + "…" : s }
+
+    // Меню не растягивается: длинные пункты укорачиваются, полный текст — во всплывающей подсказке
+    private func limitWidth(_ menu: NSMenu, max n: Int = 46) {
+        for it in menu.items {
+            if it.view == nil, it.title.count > n {
+                it.toolTip = it.title
+                it.title = short(it.title, n)
+            }
+            if let sub = it.submenu { limitWidth(sub, max: n) }
+        }
     }
 
     private func disabled(_ t: String) -> NSMenuItem {
