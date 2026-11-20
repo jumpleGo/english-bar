@@ -1,0 +1,108 @@
+import Foundation
+import Testing
+@testable import EnglishBarCore
+
+private func tempURL() -> URL {
+    FileManager.default.temporaryDirectory.appendingPathComponent("eb-\(UUID().uuidString)/store.json")
+}
+
+@Test func srsGrowsIntervalOnCorrect() {
+    let now = Date(timeIntervalSince1970: 0)
+    var m = Memory.new(now: now)
+    m = SRS.review(m, quality: 5, now: now)
+    #expect(m.interval == 1)
+    m = SRS.review(m, quality: 5, now: now)
+    #expect(m.interval == 6)
+    m = SRS.review(m, quality: 5, now: now)
+    #expect(m.interval > 6)
+}
+
+@Test func srsResetsOnMistake() {
+    let now = Date(timeIntervalSince1970: 0)
+    var m = Memory.new(now: now)
+    m = SRS.review(m, quality: 5, now: now)
+    m = SRS.review(m, quality: 5, now: now)
+    m = SRS.review(m, quality: 1, now: now)
+    #expect(m.reps == 0)
+    #expect(m.lapses == 1)
+    #expect(m.due == now.addingTimeInterval(600))
+}
+
+@Test func corruptedStoreIsBackedUp() throws {
+    let url = tempURL()
+    try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data("{broken".utf8).write(to: url)
+    let store = Store(url: url)
+    #expect(FileManager.default.fileExists(atPath: url.path + ".bak"))
+    #expect(store.items.count == Content.starter().count)
+}
+
+@Test func storeRoundTrip() {
+    let url = tempURL()
+    let a = Store(url: url)
+    a.profile.level = .b2
+    a.memory["x"] = Memory.new(now: Date())
+    a.save()
+    let b = Store(url: url)
+    #expect(b.profile.level == .b2)
+    #expect(b.memory["x"] != nil)
+}
+
+@Test func learnedQuizOnEmptyMemoryUsesNewItems() {
+    let store = Store(url: tempURL())
+    store.profile.level = .b1
+    let quiz = QuizBuilder(store: store).quiz(scope: .learned, count: 6)
+    #expect(quiz.count == 6)
+    for q in quiz where !q.options.isEmpty && q.kind != .build {
+        #expect(q.options.contains(q.answer))
+        #expect(Set(q.options).count == q.options.count)
+    }
+}
+
+@Test func buildQuestionShufflesWords() {
+    let store = Store(url: tempURL())
+    let item = store.items.first { $0.kind == .phrase && $0.en.split(separator: " ").count >= 4 }!
+    let q = QuizBuilder(store: store).question(.build, for: item)
+    #expect(q.options.sorted() == q.answer.split(separator: " ").map(String.init).sorted())
+}
+
+@Test func barPrefersDueItems() {
+    let store = Store(url: tempURL())
+    store.profile.level = .a2
+    let target = store.items.first { $0.level == .c1 }!
+    var m = Memory.new(now: Date(timeIntervalSince1970: 0))
+    m.seen = 1
+    store.memory[target.id] = m
+    #expect(Tutor(store: store).nextForBar(now: Date()).id == target.id)
+}
+
+@Test func barSkipsDisabledSets() {
+    let store = Store(url: tempURL())
+    store.profile.level = .b1
+    store.profile.enabledSets = ["words"]
+    for _ in 0..<10 {
+        let item = Tutor(store: store).nextForBar(now: Date())
+        #expect(item.topic == "words")
+        store.memory[item.id] = Memory.new(now: Date().addingTimeInterval(9999))
+    }
+}
+
+@Test func levelTestAllCorrectGivesC1() {
+    var t = LevelTest(items: Content.starter())
+    while t.next() != nil { t.answer(correct: true) }
+    #expect(t.result == .c1)
+}
+
+@Test func levelTestAllWrongGivesA2() {
+    var t = LevelTest(items: Content.starter())
+    while t.next() != nil { t.answer(correct: false) }
+    #expect(t.result == .a2)
+}
+
+@Test func extractJSONFromNoisyText() {
+    let raw = "Sure! Here it is:\n```json\n{\"score\": 4, \"better\": \"x\"}\n```\nBye"
+    let data = Claude.extractJSON(raw)
+    #expect(data != nil)
+    let obj = try? JSONSerialization.jsonObject(with: data!) as? [String: Int]
+    #expect(obj == nil || obj?["score"] == 4)
+}

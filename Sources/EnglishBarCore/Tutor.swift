@@ -1,0 +1,64 @@
+import Foundation
+
+// Выбор того, что показывать и спрашивать, по памяти и уровню
+public struct Tutor {
+    public let store: Store
+
+    public init(store: Store) { self.store = store }
+
+    var level: Level { store.profile.level ?? .b1 }
+
+    var pool: [Item] {
+        let sets = store.profile.enabledSets
+        let p = store.items.filter { sets.contains($0.topic) }
+        return p.isEmpty ? store.items : p
+    }
+
+    public func due(now: Date) -> [Item] {
+        store.items.filter { item in
+            guard let m = store.memory[item.id] else { return false }
+            return m.due <= now
+        }.sorted { (store.memory[$0.id]!.due) < (store.memory[$1.id]!.due) }
+    }
+
+    // Новые элементы: сначала свой уровень, потом соседние
+    public func fresh() -> [Item] {
+        let unseen = pool.filter { store.memory[$0.id] == nil }
+        let order: [Level] = [level, level.up, level.down] + Level.allCases
+        var out: [Item] = []
+        for l in order { out += unseen.filter { $0.level == l && !out.contains($0) } }
+        return out
+    }
+
+    public func nextForBar(now: Date) -> Item {
+        if let d = due(now: now).first(where: { pool.contains($0) }) ?? due(now: now).first { return d }
+        if let f = fresh().first { return f }
+        // Всё выучено и не просрочено — ближайшее по сроку
+        return pool.min { (store.memory[$0.id]?.due ?? now) < (store.memory[$1.id]?.due ?? now) } ?? store.items[0]
+    }
+
+    // Элемент показан в статус-баре: попадает в «пройденное»
+    public func markShown(_ item: Item, now: Date) {
+        if store.memory[item.id] == nil {
+            var m = Memory.new(now: now)
+            m.due = now.addingTimeInterval(3600)
+            store.memory[item.id] = m
+        }
+    }
+
+    public func record(itemId: String, correct: Bool, now: Date = Date()) {
+        let m = store.memory[itemId] ?? Memory.new(now: now)
+        store.memory[itemId] = SRS.review(m, quality: correct ? 4 : 1, now: now)
+    }
+
+    public func learned() -> [Item] {
+        store.items.filter { store.memory[$0.id] != nil }
+    }
+
+    // Слабые места: больше всего ошибок
+    public func weakest(limit: Int) -> [Item] {
+        learned().filter { (store.memory[$0.id]?.lapses ?? 0) > 0 }
+            .sorted { store.memory[$0.id]!.lapses > store.memory[$1.id]!.lapses }
+            .prefix(limit).map { $0 }
+    }
+}
