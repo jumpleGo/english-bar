@@ -736,7 +736,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func openQuiz(_ model: QuizModel) {
         quizWindow?.close()
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 540, height: 480),
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 540, height: 600),
                               styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden

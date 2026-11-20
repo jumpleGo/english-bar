@@ -140,7 +140,10 @@ struct CardProvider: AppIntentTimelineProvider {
 }
 
 struct CardWidgetView: View {
-    @Environment(\.widgetFamily) var family
+    @Environment(\.widgetFamily) var envFamily
+    // Для скриншотов размер задаётся явно
+    var forcedFamily: WidgetFamily? = nil
+    var family: WidgetFamily { forcedFamily ?? envFamily }
     let entry: CardEntry
 
     var body: some View {
@@ -255,7 +258,10 @@ struct QuizProvider: AppIntentTimelineProvider {
 }
 
 struct QuizWidgetView: View {
-    @Environment(\.widgetFamily) var family
+    @Environment(\.widgetFamily) var envFamily
+    // Для скриншотов размер задаётся явно
+    var forcedFamily: WidgetFamily? = nil
+    var family: WidgetFamily { forcedFamily ?? envFamily }
     let entry: QuizEntry
 
     var body: some View {
@@ -328,7 +334,9 @@ struct QuizWidget: Widget {
     }
 }
 
+#if !SHOTS
 @main
+#endif
 struct EnglishBarWidgets: WidgetBundle {
     var body: some Widget {
         CardWidget()

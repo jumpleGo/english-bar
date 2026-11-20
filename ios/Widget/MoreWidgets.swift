@@ -59,7 +59,10 @@ struct Ring: View {
 }
 
 struct ProgressWidgetView: View {
-    @Environment(\.widgetFamily) var family
+    @Environment(\.widgetFamily) var envFamily
+    // Для скриншотов размер задаётся явно
+    var forcedFamily: WidgetFamily? = nil
+    var family: WidgetFamily { forcedFamily ?? envFamily }
     let entry: ProgressEntry
 
     var body: some View {
@@ -179,7 +182,10 @@ struct ListProvider: AppIntentTimelineProvider {
 }
 
 struct ListWidgetView: View {
-    @Environment(\.widgetFamily) var family
+    @Environment(\.widgetFamily) var envFamily
+    // Для скриншотов размер задаётся явно
+    var forcedFamily: WidgetFamily? = nil
+    var family: WidgetFamily { forcedFamily ?? envFamily }
     let entry: ListEntry
 
     var body: some View {
@@ -255,7 +261,10 @@ struct SituationProvider: AppIntentTimelineProvider {
 }
 
 struct SituationWidgetView: View {
-    @Environment(\.widgetFamily) var family
+    @Environment(\.widgetFamily) var envFamily
+    // Для скриншотов размер задаётся явно
+    var forcedFamily: WidgetFamily? = nil
+    var family: WidgetFamily { forcedFamily ?? envFamily }
     let entry: SituationEntry
 
     var body: some View {
@@ -372,7 +381,10 @@ struct VideoProvider: AppIntentTimelineProvider {
 }
 
 struct VideoWidgetView: View {
-    @Environment(\.widgetFamily) var family
+    @Environment(\.widgetFamily) var envFamily
+    // Для скриншотов размер задаётся явно
+    var forcedFamily: WidgetFamily? = nil
+    var family: WidgetFamily { forcedFamily ?? envFamily }
     let entry: VideoEntry
 
     var body: some View {

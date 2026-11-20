@@ -198,7 +198,7 @@ struct QuizView: View {
             Spacer(minLength: 0)
         }
         .padding(24)
-        .frame(width: 540, height: 480)
+        .frame(width: 540, height: 600)
         .background(Color(nsColor: .windowBackgroundColor))
     }
 
