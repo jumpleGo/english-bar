@@ -110,3 +110,14 @@ private func freshStore() -> Store {
     """
     #expect(Subtitles.plainText(fromVTT: vtt) == "so let's circle back to that")
 }
+
+@Test func nextSkipsRecentlyShownDueItem() {
+    let s = freshStore()
+    let t = Tutor(store: s)
+    var m = Memory.new(now: Date(timeIntervalSince1970: 0)); m.seen = 3
+    s.memory[s.items[0].id] = m
+    let first = t.nextForBar(now: Date())
+    #expect(first.id == s.items[0].id)
+    let second = t.nextForBar(now: Date(), excluding: [first.id])
+    #expect(second.id != first.id)
+}

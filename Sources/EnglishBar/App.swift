@@ -11,6 +11,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var cardView: BarCardView?
     var shownId: String?
     var current: Item?
+    var recentShown: [String] = []
     var timer: Timer?
     var quizWindow: NSWindow?
     var generating = false
@@ -92,7 +93,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func rotate(force: Bool) {
         // Во время созвона и в тишине строка не меняется
         if !force && Silence.isSilent(store.profile) { updateTitle(); return }
-        let item = tutor.nextForBar(now: Date())
+        if let c = current { recentShown = Array((recentShown + [c.id]).suffix(15)) }
+        let item = tutor.nextForBar(now: Date(), excluding: Set(recentShown))
         current = item
         tutor.markShown(item, now: Date())
         store.save()

@@ -18,8 +18,11 @@ final class AppState: ObservableObject {
         if current == nil { next() }
     }
 
+    private var recent: [String] = []
+
     func next() {
-        let item = tutor.nextForBar(now: Date())
+        if let c = current { recent = Array((recent + [c.id]).suffix(15)) }
+        let item = tutor.nextForBar(now: Date(), excluding: Set(recent))
         tutor.markShown(item, now: Date())
         current = item
         flipped = false

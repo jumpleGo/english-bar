@@ -30,11 +30,13 @@ public struct Tutor {
         return out
     }
 
-    public func nextForBar(now: Date) -> Item {
-        if let d = due(now: now).first(where: { pool.contains($0) }) ?? due(now: now).first { return d }
-        if let f = fresh().first { return f }
+    // excluding — недавно показанные, чтобы «Дальше» не возвращала ту же фразу
+    public func nextForBar(now: Date, excluding: Set<String> = []) -> Item {
+        let dueList = due(now: now).filter { !excluding.contains($0.id) }
+        if let d = dueList.first(where: { pool.contains($0) }) ?? dueList.first { return d }
+        if let f = fresh().first(where: { !excluding.contains($0.id) }) { return f }
         // Всё выучено и не просрочено — ближайшее по сроку среди активных
-        let active = pool.filter { !(store.memory[$0.id]?.isMastered ?? false) }
+        let active = pool.filter { !(store.memory[$0.id]?.isMastered ?? false) && !excluding.contains($0.id) }
         if let a = active.min(by: { (store.memory[$0.id]?.due ?? now) < (store.memory[$1.id]?.due ?? now) }) { return a }
         return pool.min { (store.memory[$0.id]?.due ?? now) < (store.memory[$1.id]?.due ?? now) } ?? store.items.first ?? Item(id: "empty", kind: .phrase, en: "EnglishBar", ru: "Нет фраз — пополните базу", example: "", topic: "calls", level: .b1)
     }

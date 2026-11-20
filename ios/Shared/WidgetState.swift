@@ -11,6 +11,7 @@ struct WidgetState: Codable {
     var quizOptions: [String] = []
     var quizAnswer = ""
     var quizPicked: String?
+    var recent: [String]? = []
 
     static let key = "widgetState"
 
@@ -31,7 +32,8 @@ struct WidgetState: Codable {
 
     mutating func nextCard(in store: Store) -> Item? {
         let t = Tutor(store: store)
-        let it = t.nextForBar(now: Date())
+        if let c = cardId { recent = Array(((recent ?? []) + [c]).suffix(15)) }
+        let it = t.nextForBar(now: Date(), excluding: Set(recent ?? []))
         t.markShown(it, now: Date())
         store.save()
         cardId = it.id
