@@ -570,6 +570,19 @@ enum Main {
             }
             sem.wait(); return
         }
+        if let i = CommandLine.arguments.firstIndex(of: "--player-snapshot"), i + 2 < CommandLine.arguments.count {
+            let app = NSApplication.shared
+            app.setActivationPolicy(.accessory)
+            let id = CommandLine.arguments[i + 1], out = CommandLine.arguments[i + 2]
+            MainActor.assumeIsolated {
+                Player.shared.play(YouTube.Video(id: id, title: "test"))
+                DispatchQueue.main.asyncAfter(deadline: .now() + 10) {
+                    Player.shared.snapshot(to: out) { exit(0) }
+                }
+            }
+            app.run()
+            return
+        }
         let app = NSApplication.shared
         let controller = AppController()
         app.delegate = controller

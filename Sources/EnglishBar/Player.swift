@@ -24,16 +24,9 @@ final class Player: NSObject {
         watched.insert(video.id)
         ensurePanel()
         panel?.title = video.title
-        let html = """
-        <!doctype html><html><head><meta name="viewport" content="width=device-width">
-        <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{border:0;width:100%;height:100%}</style>
-        </head><body>
-        <iframe src="https://www.youtube.com/embed/\(video.id)?autoplay=1&playsinline=1&cc_load_policy=0&rel=0&modestbranding=1"
-          allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-        </body></html>
-        """
-        // Базовый адрес нужен YouTube, иначе встроенный плеер выдаёт ошибку
-        web?.loadHTMLString(html, baseURL: URL(string: "https://www.youtube.com"))
+        // Встроенный плеер YouTube из приложения даёт ошибку 152 — открываем обычную страницу ролика,
+        // а всё, кроме видео, прячем стилями (см. playerOnlyScript)
+        if let u = URL(string: "https://www.youtube.com/watch?v=\(video.id)") { web?.load(URLRequest(url: u)) }
         if !audioOnly { show() }
     }
 
@@ -74,15 +67,59 @@ final class Player: NSObject {
         audioOnly = false
     }
 
+    // Отладка: снимок окна плеера в PNG
+    func snapshot(to path: String, done: @escaping () -> Void) {
+        web?.takeSnapshot(with: nil) { img, _ in
+            if let img, let t = img.tiffRepresentation, let png = NSBitmapImageRep(data: t)?.representation(using: .png, properties: [:]) {
+                try? png.write(to: URL(fileURLWithPath: path))
+            }
+            done()
+        }
+    }
+
     func openInBrowser() {
         guard let v = current, let u = URL(string: "https://www.youtube.com/watch?v=\(v.id)") else { return }
         NSWorkspace.shared.open(u)
     }
 
+    // Оставляем на странице только плеер на всё окно, без субтитров
+    static let playerOnlyScript = """
+    (function () {
+      const css = `
+        html, body { overflow: hidden !important; background: #000 !important; }
+        #masthead-container, ytd-masthead, #secondary, #below, #comments, ytd-mini-guide-renderer,
+        tp-yt-app-drawer, ytd-popup-container, .ytp-chrome-top, .ytp-pause-overlay, .ytp-ce-element { display: none !important; }
+        #movie_player, #movie_player .html5-video-container, #movie_player video {
+          position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important;
+          max-width: none !important; z-index: 2147483000 !important; background: #000 !important; object-fit: contain !important;
+        }
+        #movie_player .ytp-chrome-bottom { z-index: 2147483001 !important; width: calc(100vw - 24px) !important; left: 12px !important; }
+        #movie_player .ytp-gradient-bottom { z-index: 2147483000 !important; }
+      `;
+      const add = () => {
+        if (!document.getElementById('eb-style')) {
+          const st = document.createElement('style'); st.id = 'eb-style'; st.textContent = css;
+          (document.head || document.documentElement).appendChild(st);
+        }
+        const p = document.getElementById('movie_player');
+        if (p) {
+          // Субтитры выключены: учимся понимать на слух
+          try { if (p.unloadModule) p.unloadModule('captions'); } catch (e) {}
+          window.dispatchEvent(new Event('resize'));
+          const v = p.querySelector('video');
+          if (v && v.paused && !window.__ebStarted) { window.__ebStarted = true; v.play().catch(() => {}); }
+        }
+      };
+      add();
+      setInterval(add, 1000);
+    })();
+    """
+
     private func ensurePanel() {
         guard panel == nil else { return }
         let cfg = WKWebViewConfiguration()
         cfg.mediaTypesRequiringUserActionForPlayback = []
+        cfg.userContentController.addUserScript(WKUserScript(source: Player.playerOnlyScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let w = WKWebView(frame: .zero, configuration: cfg)
         w.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
         let screen = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
