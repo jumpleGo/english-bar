@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 xcodegen generate -q
-DEVICE=$(xcrun devicectl list devices 2>/dev/null | awk '/iPhone/ && /connected/ {for(i=1;i<=NF;i++) if ($i ~ /^[0-9A-F]{8}-[0-9A-F]{16}$/) print $i}' | head -1)
+DEVICE=$(xcrun devicectl list devices 2>/dev/null | awk '/iPhone/ && (/connected/ || /available/) {for(i=1;i<=NF;i++) if ($i ~ /^[0-9A-F]{8}-[0-9A-F]{16}$/) print $i}' | head -1)
 [ -z "$DEVICE" ] && { echo "iPhone не подключён"; exit 1; }
 # Новый номер сборки при каждой установке — иначе iOS держит старый набор виджетов и настроек
 BUILD=$(date +%Y%m%d%H%M)
