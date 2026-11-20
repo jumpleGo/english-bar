@@ -105,6 +105,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let silent = Silence.isSilent(store.profile)
         button.title = ""
         button.image = nil
+        BarCardView.barHeight = button.bounds.height > 0 ? button.bounds.height : NSStatusBar.system.thickness
         let width = BarCardView.width(en: item.en, ru: item.ru)
         statusItem.length = width
         if cardView == nil {

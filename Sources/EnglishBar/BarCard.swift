@@ -18,8 +18,12 @@ final class BarCardView: NSView {
     static let height: CGFloat = 22
     static let pad: CGFloat = 16
     // Шрифт Gelato — Manrope (регистрируется при запуске), запасной — системный
-    static let enFont = NSFont(name: "Manrope-ExtraBold", size: 13) ?? NSFont.systemFont(ofSize: 13, weight: .heavy)
-    static let ruFont = NSFont(name: "Manrope-Medium", size: 13) ?? NSFont.systemFont(ofSize: 13, weight: .medium)
+    // Высота строки меню (на маках с вырезом больше 22) — от неё размер плашки и шрифта
+    static var barHeight: CGFloat = 22
+    static var plateHeight: CGFloat { min(30, max(17, barHeight - 5)) }
+    static var fontSize: CGFloat { (plateHeight * 0.74).rounded() }
+    static var enFont: NSFont { NSFont(name: "Manrope-ExtraBold", size: fontSize) ?? NSFont.systemFont(ofSize: fontSize, weight: .heavy) }
+    static var ruFont: NSFont { NSFont(name: "Manrope-Medium", size: fontSize) ?? NSFont.systemFont(ofSize: fontSize, weight: .medium) }
     static let cream = NSColor(srgbRed: 0.992, green: 0.988, blue: 0.933, alpha: 1)
     static let navy = NSColor(srgbRed: 0.063, green: 0.149, blue: 0.278, alpha: 1)
     static let enSeconds: TimeInterval = 7
@@ -33,12 +37,12 @@ final class BarCardView: NSView {
         persp.m34 = -1 / 180
         layer?.sublayerTransform = persp
         // Стиль Gelato: непрозрачная кремовая плашка, тёмно-синяя обводка и «тень-подставка» — читается на любых обоях
-        bg.cornerRadius = 6
+        bg.cornerRadius = 7
         bg.cornerCurve = .continuous
         bg.backgroundColor = BarCardView.cream.cgColor
         bg.borderWidth = 1.5
         bg.borderColor = BarCardView.navy.cgColor
-        shadowPlate.cornerRadius = 6
+        shadowPlate.cornerRadius = 7
         shadowPlate.cornerCurve = .continuous
         shadowPlate.backgroundColor = BarCardView.navy.cgColor
         card.addSublayer(shadowPlate)
@@ -75,7 +79,7 @@ final class BarCardView: NSView {
     private func layoutCard() {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        let h: CGFloat = 18
+        let h = BarCardView.plateHeight
         card.bounds = CGRect(x: 0, y: 0, width: bounds.width, height: h)
         card.position = CGPoint(x: bounds.midX, y: bounds.midY + 1)
         bg.frame = card.bounds
