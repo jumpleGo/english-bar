@@ -77,6 +77,36 @@ final class Player: NSObject {
         }
     }
 
+    private var loginWindow: NSWindow?
+    static let safariUA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
+
+    // Вход в Google: куки общие с плеером и сохраняются — Premium без рекламы
+    func openLogin() {
+        if loginWindow == nil {
+            let w = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
+            w.customUserAgent = Player.safariUA
+            let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 480, height: 680),
+                               styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: false)
+            win.title = "Вход в YouTube"
+            win.isReleasedWhenClosed = false
+            win.contentView = w
+            win.center()
+            loginWindow = win
+            let u = URL(string: "https://accounts.google.com/ServiceLogin?service=youtube&continue=https://www.youtube.com/account")!
+            w.load(URLRequest(url: u))
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        loginWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    // Выполнен ли вход: есть куки сессии YouTube
+    func checkLogin(_ done: @escaping (Bool) -> Void) {
+        WKWebsiteDataStore.default().httpCookieStore.getAllCookies { cookies in
+            let ok = cookies.contains { $0.domain.contains("youtube.com") && ($0.name == "SAPISID" || $0.name == "__Secure-3PSID" || $0.name == "LOGIN_INFO") }
+            DispatchQueue.main.async { done(ok) }
+        }
+    }
+
     func openInBrowser() {
         guard let v = current, let u = URL(string: "https://www.youtube.com/watch?v=\(v.id)") else { return }
         NSWorkspace.shared.open(u)
@@ -121,7 +151,7 @@ final class Player: NSObject {
         cfg.mediaTypesRequiringUserActionForPlayback = []
         cfg.userContentController.addUserScript(WKUserScript(source: Player.playerOnlyScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let w = WKWebView(frame: .zero, configuration: cfg)
-        w.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
+        w.customUserAgent = Player.safariUA
         let screen = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
         let size = NSSize(width: 400, height: 225)
         let p = NSPanel(contentRect: NSRect(x: screen.maxX - size.width - 20, y: screen.minY + 20, width: size.width, height: size.height),

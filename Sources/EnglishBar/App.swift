@@ -113,6 +113,10 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: меню
 
+    func menuWillOpen(_ menu: NSMenu) {
+        Player.shared.checkLogin { [weak self] ok in self?.youtubeLoggedIn = ok }
+    }
+
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         if let item = current {
@@ -173,6 +177,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if !sources.isEmpty { videoMenu.addItem(.separator()) }
         videoMenu.addItem(action("Мои каналы и видео…", #selector(openVideos)))
+        videoMenu.addItem(action(youtubeLoggedIn ? "YouTube: вход выполнен" : "Войти в YouTube (Premium без рекламы)…", #selector(loginYouTube)))
         video.submenu = videoMenu
         menu.addItem(video)
         menu.addItem(action("Мои слова и материалы…", #selector(openLibrary), key: "m"))
@@ -458,6 +463,8 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if !Player.shared.playNext(from: store.profile.sources) { openVideos() }
     }
     @objc func openVideo() { Player.shared.openInBrowser() }
+    var youtubeLoggedIn = false
+    @objc func loginYouTube() { Player.shared.openLogin() }
     @objc func phrasesFromVideo() {
         guard let v = Player.shared.current else { return }
         showLibrary(tab: 0)
