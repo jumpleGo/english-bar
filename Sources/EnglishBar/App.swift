@@ -7,6 +7,8 @@ import EnglishBarCore
 final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let store = Store()
     var statusItem: NSStatusItem!
+    var cardView: BarCardView?
+    var shownId: String?
     var current: Item?
     var timer: Timer?
     var quizWindow: NSWindow?
@@ -64,8 +66,23 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         guard let item = current, let button = statusItem.button else { return }
         let silent = Silence.isSilent(store.profile)
         button.title = ""
-        button.image = BarPill.render(en: item.en, ru: store.profile.showTranslationInBar ? item.ru : nil, dimmed: silent)
-        button.imagePosition = .imageOnly
+        button.image = nil
+        let width = BarCardView.width(en: item.en, ru: item.ru)
+        statusItem.length = width
+        if cardView == nil {
+            let v = BarCardView(frame: NSRect(x: 0, y: 0, width: width, height: button.bounds.height))
+            v.autoresizingMask = [.width, .height]
+            button.addSubview(v)
+            cardView = v
+        }
+        cardView?.frame = button.bounds
+        cardView?.dimmed = silent
+        // Карточка переворачивается сама, если перевод включён и не идёт созвон
+        cardView?.flipping = store.profile.showTranslationInBar && !silent
+        if shownId != item.id {
+            shownId = item.id
+            cardView?.show(en: item.en, ru: item.ru)
+        }
         button.toolTip = "\(item.en)\n\(item.ru)\n\n\(item.example)"
     }
 
@@ -104,7 +121,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
             setsMenu.addItem(it)
         }
         setsMenu.addItem(.separator())
-        let tr = action("Перевод прямо в строке", #selector(toggleTranslation))
+        let tr = action("Переворачивать на перевод", #selector(toggleTranslation))
         tr.state = store.profile.showTranslationInBar ? .on : .off
         setsMenu.addItem(tr)
         sets.submenu = setsMenu
@@ -373,9 +390,13 @@ enum Main {
         let store = Store(url: FileManager.default.temporaryDirectory.appendingPathComponent("eb-snap/store.json"))
         let b = QuizBuilder(store: store)
         let item = store.items.first { $0.en.hasPrefix("Sorry to interrupt") }!
-        let pill = BarPill.render(en: "Let's circle back to that.", ru: "Давайте вернёмся к этому позже.", dimmed: false)
-        if let t = pill.tiffRepresentation, let png = NSBitmapImageRep(data: t)?.representation(using: .png, properties: [:]) {
-            try? png.write(to: URL(fileURLWithPath: "\(dir)/pill.png"))
+        let en = "Let's circle back to that.", ru = "Давайте вернёмся к этому позже."
+        let card = BarCardView(frame: NSRect(x: 0, y: 0, width: BarCardView.width(en: en, ru: ru) + 40, height: 24))
+        card.dimmed = false
+        card.show(en: en, ru: ru)
+        card.layout()
+        for side in [false, true] {
+            try? card.renderPNG(ru: side)?.write(to: URL(fileURLWithPath: "\(dir)/card-\(side ? "ru" : "en").png"))
         }
         for kind in [QuestionKind.listening, .build, .speaking, .meaning] {
             let m = QuizModel(store: store, title: "Тест по пройденному", mode: .quiz([b.question(kind, for: item)]))
@@ -391,35 +412,3 @@ enum Main {
     }
 }
 
-// Плашка в статус-баре: тёмная подложка, фраза и перевод в две строки
-enum BarPill {
-    static func clip(_ s: String, _ n: Int) -> String { s.count > n ? String(s.prefix(n - 1)) + "…" : s }
-
-    static func render(en: String, ru: String?, dimmed: Bool) -> NSImage {
-        let alpha: CGFloat = dimmed ? 0.45 : 1
-        let enStr = NSAttributedString(string: clip(en, 48), attributes: [
-            .font: NSFont.systemFont(ofSize: ru == nil ? 12.5 : 11, weight: .semibold),
-            .foregroundColor: NSColor.white.withAlphaComponent(alpha),
-        ])
-        let ruStr = ru.map { NSAttributedString(string: clip($0, 52), attributes: [
-            .font: NSFont.systemFont(ofSize: 9.5, weight: .regular),
-            .foregroundColor: NSColor.white.withAlphaComponent(0.78 * alpha),
-        ]) }
-        let height: CGFloat = 22
-        let width = ceil(max(enStr.size().width, ruStr?.size().width ?? 0)) + 16
-        let img = NSImage(size: NSSize(width: width, height: height), flipped: false) { rect in
-            let bg = NSBezierPath(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), xRadius: 6, yRadius: 6)
-            NSColor.black.withAlphaComponent(0.55).setFill()
-            bg.fill()
-            if let ruStr {
-                enStr.draw(at: NSPoint(x: 8, y: 9.5))
-                ruStr.draw(at: NSPoint(x: 8, y: 0.5))
-            } else {
-                enStr.draw(at: NSPoint(x: 8, y: (height - enStr.size().height) / 2))
-            }
-            return true
-        }
-        img.isTemplate = false
-        return img
-    }
-}
