@@ -1,4 +1,5 @@
 import ActivityKit
+import BackgroundTasks
 import SwiftUI
 import AVFoundation
 import WidgetKit
@@ -86,7 +87,10 @@ struct EnglishBarPhoneApp: App {
     @StateObject private var state = AppState.shared
     @Environment(\.scenePhase) private var phase
 
-    init() { Notifier.shared.setup() }
+    init() {
+        Notifier.shared.setup()
+        IslandSweeper.register()
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -100,11 +104,39 @@ struct EnglishBarPhoneApp: App {
         }
         .onChange(of: phase) { _, p in
             // Уходя из приложения, оставляем мини-тест в Dynamic Island
-            if p == .inactive { IslandQuiz.start() }
+            if p == .inactive {
+                Task {
+                    await IslandQuiz.sweep()
+                    IslandQuiz.start()
+                }
+            }
             if p == .active {
                 state.reload()
                 Notifier.shared.reschedule()
             }
         }
+    }
+}
+
+// Фоновая проверка: убрать мини-тест через 2 минуты после последнего ответа
+enum IslandSweeper {
+    static let id = "dev.emil.englishbar.island"
+
+    static func register() {
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: id, using: nil) { task in
+            Task {
+                await IslandQuiz.sweep()
+                // Остров ещё жив — проверим ещё раз позже
+                if !Activity<IslandQuizAttributes>.activities.isEmpty { schedule() }
+                task.setTaskCompleted(success: true)
+            }
+        }
+        IslandQuiz.scheduleSweep = { schedule() }
+    }
+
+    static func schedule() {
+        let r = BGAppRefreshTaskRequest(identifier: id)
+        r.earliestBeginDate = Date().addingTimeInterval(IslandQuiz.idle + 5)
+        try? BGTaskScheduler.shared.submit(r)
     }
 }

@@ -37,6 +37,10 @@ targets:
         NSLocalNetworkUsageDescription: Чтобы синхронизировать слова и прогресс с маком по Wi‑Fi.
         UIAppFonts: [Manrope-ExtraBold.ttf, Manrope-Medium.ttf, BIPs.ttf]
         NSSupportsLiveActivities: true
+        BGTaskSchedulerPermittedIdentifiers: [dev.emil.englishbar.island]
+        UIBackgroundModes: [fetch]
+        NSMicrophoneUsageDescription: Чтобы вы могли отвечать голосом и проверять произношение.
+        NSSpeechRecognitionUsageDescription: Распознавание речи прямо на телефоне — чтобы оценить, насколько понятно вы произносите фразы.
         NSBonjourServices: [_englishbar._tcp]
     settings:
       base:

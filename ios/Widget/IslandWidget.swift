@@ -32,11 +32,11 @@ struct IslandQuizWidget: Widget {
                     .padding(.horizontal, 6).padding(.vertical, 2)
                     .background(Capsule().fill(Gel.yellow))
             } compactTrailing: {
-                Image(systemName: ctx.state.picked == nil ? "questionmark" : (ctx.state.picked == ctx.state.answer ? "checkmark" : "xmark"))
+                Image(systemName: ctx.state.prevOk == nil ? "questionmark" : (ctx.state.prevOk == true ? "checkmark" : "xmark"))
                     .font(.system(size: 13, weight: .heavy))
                     .foregroundStyle(Gel.navy)
                     .frame(width: 22, height: 22)
-                    .background(Circle().fill(ctx.state.picked == nil ? Gel.cream : (ctx.state.picked == ctx.state.answer ? Gel.yellow : Gel.red)))
+                    .background(Circle().fill(ctx.state.prevOk == nil ? Gel.cream : (ctx.state.prevOk == true ? Gel.yellow : Gel.red)))
             } minimal: {
                 Text("?").font(Gel.manrope(14)).foregroundStyle(Gel.navy)
                     .frame(width: 22, height: 22).background(Circle().fill(Gel.yellow))
@@ -57,20 +57,16 @@ struct IslandQuizBody: View {
                 Spacer(minLength: 6)
                 if s.total > 0 { Text("\(s.correct)/\(s.total)").font(Gel.manrope(13)).foregroundStyle(Gel.blue).monospacedDigit() }
             }
-            if let p = s.picked {
-                Text(p == s.answer ? "Верно — \(s.answer)" : "Правильно: \(s.answer)")
-                    .font(Gel.manrope(15)).foregroundStyle(p == s.answer ? Gel.green : Gel.red)
+            // Прошлый ответ: перевод и верно ли
+            if let prev = s.prev, let ok = s.prevOk {
+                Text((ok ? "✓ " : "✗ ") + prev)
+                    .font(Gel.manrope(13)).foregroundStyle(ok ? Gel.green : Gel.red)
                     .lineLimit(1).minimumScaleFactor(0.6)
-                HStack(spacing: 8) {
-                    Button(intent: IslandNextIntent()) { pill("Дальше", primary: true) }.buttonStyle(.plain)
-                    Button(intent: IslandStopIntent()) { pill("Хватит", primary: false) }.buttonStyle(.plain)
-                }
-            } else {
-                // Варианты в один ряд — так всё влезает в высоту острова
-                HStack(spacing: 6) {
-                    ForEach(Array(s.options.enumerated()), id: \.offset) { i, opt in
-                        Button(intent: IslandAnswerIntent(index: i)) { pill(opt, primary: false) }.buttonStyle(.plain)
-                    }
+            }
+            // Варианты в один ряд — так всё влезает в высоту острова
+            HStack(spacing: 6) {
+                ForEach(Array(s.options.enumerated()), id: \.offset) { i, opt in
+                    Button(intent: IslandAnswerIntent(index: i)) { pill(opt, primary: false) }.buttonStyle(.plain)
                 }
             }
         }

@@ -170,6 +170,7 @@ struct HomeView: View {
     private func startSetQuiz(_ key: String, title: String) {
         var b = QuizBuilder(store: state.store)
         b.speakingEnabled = false
+        b.phoneVoice = VoicePrefs.on(locale: "en-US")
         quizTitle = title
         quiz = b.quiz(scope: .topic(key), count: 10)
     }
@@ -314,6 +315,7 @@ struct HomeView: View {
         quizTitle = "Тест"
         var b = QuizBuilder(store: state.store)
         b.speakingEnabled = false
+        b.phoneVoice = VoicePrefs.on(locale: "en-US")
         quiz = b.quiz(scope: .learned, count: 8)
     }
 
@@ -369,6 +371,7 @@ struct SettingsView: View {
                         IslandQuiz.enabled = $0
                         if !$0 { Task { await IslandQuiz.stopAll() } }
                     }))
+                    Toggle("Голосовые упражнения в тестах", isOn: Binding(get: { VoicePrefs.enabled }, set: { VoicePrefs.enabled = $0 }))
                 }
                 Section {
                     TextField("Код из меню EnglishBar на маке", text: $code)
@@ -426,6 +429,21 @@ struct CoachInfoView: View {
                     Text(plan.summary).font(Gel.manrope(15, heavy: false)).fixedSize(horizontal: false, vertical: true)
                     if !plan.focus.isEmpty { Text(plan.focus.joined(separator: " · ")).font(Gel.hand(20)).foregroundStyle(Gel.blue) }
                     Text(plan.date.formatted(date: .abbreviated, time: .shortened)).font(Gel.manrope(12, heavy: false)).opacity(0.5)
+                }
+                let sp = coach.speechStats()
+                if sp.count > 0 || state.store.plan?.speaking != nil {
+                    Divider()
+                    Text("Произношение").font(Gel.manrope(18))
+                    if sp.count > 0 {
+                        Text("Средняя оценка за 2 недели: \(sp.avg) из 100 (\(sp.count) попыток)").font(Gel.manrope(15, heavy: false))
+                    }
+                    if !sp.weak.isEmpty {
+                        Text("Сбиваются: " + sp.weak.prefix(8).map(\.word).joined(separator: ", "))
+                            .font(Gel.manrope(14, heavy: false)).foregroundStyle(Gel.red).fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let t = state.store.plan?.speaking {
+                        Text(t).font(Gel.manrope(15, heavy: false)).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Text("К следующему разбору: \(n) ответов (норма \(need)) — чем больше, тем точнее подстройка. Ночью в 3:00 на маке.")
                     .font(Gel.manrope(13, heavy: false)).opacity(0.7).fixedSize(horizontal: false, vertical: true)

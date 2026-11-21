@@ -19,17 +19,17 @@ public final class SpeechListener: ObservableObject {
     public init() {}
 
     // Есть ли офлайн-распознавание для языка на этом устройстве
-    public static func available(locale: String) -> Bool {
+    nonisolated public static func available(locale: String) -> Bool {
         guard let r = SFSpeechRecognizer(locale: Locale(identifier: locale)) else { return false }
         return r.supportsOnDeviceRecognition
     }
 
-    public static func authorized() -> Bool {
+    nonisolated public static func authorized() -> Bool {
         SFSpeechRecognizer.authorizationStatus() == .authorized
             && AVAudioApplication.shared.recordPermission == .granted
     }
 
-    public static func requestAccess() async -> Bool {
+    nonisolated public static func requestAccess() async -> Bool {
         let speech = await withCheckedContinuation { c in
             SFSpeechRecognizer.requestAuthorization { c.resume(returning: $0 == .authorized) }
         }

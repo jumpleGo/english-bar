@@ -196,7 +196,10 @@ struct PGHome: View {
     private func startQuiz() {
         var b = QuizBuilder(store: state.store)
         b.speakingEnabled = false
-        quiz = QuizRun(questions: b.quiz(scope: .learned, count: 6), level: nil)
+        b.phoneVoice = VoicePrefs.on(locale: state.lang.locale)
+        // Ввод с клавиатуры в Полиглоте не даём (другие раскладки) — вместо него «как сказать»
+        let qs = b.quiz(scope: .learned, count: 6).map { $0.kind == .typing ? b.question(.reverse, for: $0.item) : $0 }
+        quiz = QuizRun(questions: qs, level: nil)
     }
 
     private func startLevel() {

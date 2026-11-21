@@ -69,12 +69,23 @@ struct PGQuizView: View {
         HStack(alignment: .top) {
             Text(q.prompt).font(promptFont(q)).fixedSize(horizontal: false, vertical: true)
             Spacer()
-            if q.kind == .listening || q.kind == .meaning {
+            if q.kind == .listening || q.kind == .meaning || q.kind == .echo {
                 Button { Voice.shared.say(q.item.en, slow: q.kind == .listening) } label: { Image(systemName: "speaker.wave.2.fill") }
                     .buttonStyle(GelButtonStyle(primary: true))
             }
         }
-        if q.kind == .build { buildBody(q) } else {
+        if q.kind == .echo {
+            Text(q.item.en).font(state.lang == .zh ? .system(size: 26, weight: .bold) : Gel.manrope(20)).foregroundStyle(Gel.blue)
+            if let tr = q.item.tr { Text(tr).font(Gel.manrope(15, heavy: false)).foregroundStyle(Gel.blue) }
+        }
+        if q.kind == .echo || q.kind == .speaking {
+            VoiceDrill(expected: q.answer, locale: state.lang.locale, say: { Voice.shared.say($0) }) { score, words, heard in
+                state.store.speech.append(SpeechAttempt(t: Date(), id: q.item.id, lang: state.lang.rawValue, score: score, heard: heard,
+                                                        weak: words.filter { $0.grade != .good }.map(\.word)))
+                if picked == nil { choose(score >= Pronunciation.passScore ? q.answer : "—", q, speak: false) } else { state.save() }
+            }
+            .id(q.id)
+        } else if q.kind == .build { buildBody(q) } else {
             VStack(spacing: 10) {
                 ForEach(q.options, id: \.self) { opt in
                     Button { choose(opt, q) } label: {
@@ -91,7 +102,7 @@ struct PGQuizView: View {
         }
         if picked == nil {
             HStack(spacing: 12) {
-                Button("Не знаю") { choose("—", q) }.buttonStyle(GelButtonStyle())
+                Button(q.kind == .echo || q.kind == .speaking ? "Не могу говорить" : "Не знаю") { choose("—", q) }.buttonStyle(GelButtonStyle())
                 if level != nil {
                     // Новичку незачем угадывать: сразу начальный уровень
                     Button("Начинаю с нуля") { startFromZero() }.buttonStyle(GelButtonStyle())
@@ -169,7 +180,7 @@ struct PGQuizView: View {
         }
     }
 
-    private func choose(_ opt: String, _ q: Question) {
+    private func choose(_ opt: String, _ q: Question, speak: Bool = true) {
         guard picked == nil else { return }
         picked = opt
         let ok = opt == q.answer
@@ -181,7 +192,7 @@ struct PGQuizView: View {
             state.tutor.record(itemId: q.item.id, correct: ok, skill: q.kind.rawValue, picked: opt)
             state.save()
         }
-        Voice.shared.say(q.item.en)
+        if speak { Voice.shared.say(q.item.en) }
     }
 
     private var optionFont: Font { state.lang == .zh ? .system(size: 18, weight: .semibold) : Gel.manrope(16) }
@@ -211,6 +222,8 @@ struct PGQuizView: View {
         case .build: "Соберите фразу"
         case .speaking: "Скажите вслух"
         case .grammar: "Правило"
+        case .typing: "Напишите"
+        case .echo: "Повторите за диктором"
         }
     }
 
@@ -239,6 +252,18 @@ struct WrapLayout: Layout {
             if x + sz.width > bounds.maxX { x = bounds.minX; y += row + spacing; row = 0 }
             s.place(at: CGPoint(x: x, y: y), proposal: .unspecified)
             x += sz.width + spacing; row = max(row, sz.height)
+        }
+    }
+}
+
+// Язык распознавания речи для Полиглота
+extension Lang {
+    var locale: String {
+        switch self {
+        case .zh: "zh-CN"
+        case .es: "es-ES"
+        case .de: "de-DE"
+        case .fr: "fr-FR"
         }
     }
 }

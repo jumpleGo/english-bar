@@ -20,6 +20,7 @@ targets:
     sources:
       - App
       - Shared
+      - path: ../../ios/App/VoiceDrill.swift
       - path: ../Content
         type: folder
         buildPhase: resources
@@ -42,6 +43,8 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIAppFonts: [Manrope-ExtraBold.ttf, Manrope-Medium.ttf, BIPs.ttf]
+        NSMicrophoneUsageDescription: Чтобы вы могли отвечать голосом и проверять произношение.
+        NSSpeechRecognitionUsageDescription: Распознавание речи прямо на телефоне — чтобы оценить, насколько понятно вы произносите фразы.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.emil.polyglot.app

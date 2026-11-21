@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>dev.emil.englishbar.island</string>
+	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -35,6 +39,10 @@
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Чтобы синхронизировать слова и прогресс с маком по Wi‑Fi.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Чтобы вы могли отвечать голосом и проверять произношение.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Распознавание речи прямо на телефоне — чтобы оценить, насколько понятно вы произносите фразы.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIAppFonts</key>
@@ -42,6 +50,10 @@
 		<string>Manrope-ExtraBold.ttf</string>
 		<string>Manrope-Medium.ttf</string>
 		<string>BIPs.ttf</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
 	</array>
 	<key>UILaunchScreen</key>
 	<dict/>

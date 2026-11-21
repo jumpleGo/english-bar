@@ -13,6 +13,10 @@ struct IslandQuizAttributes: ActivityAttributes {
         var picked: String?
         var correct: Int
         var total: Int
+        // Прошлый вопрос: фраза и перевод, верно ли ответили
+        var prev: String? = nil
+        var prevOk: Bool? = nil
+        var lastAnswer: Date? = nil
     }
 }
 
@@ -29,7 +33,7 @@ enum IslandQuiz {
         let pool = Shared.upcoming(store, count: 10).filter { $0.id != excluding }
         guard let it = pool.randomElement() else { return nil }
         let q = QuizBuilder(store: store).question(.meaning, for: it)
-        // Три коротких варианта — влезают в остров
+        // Три варианта (с ловушками, если есть) — влезают в остров
         var opts = [q.answer] + q.options.filter { $0 != q.answer }.prefix(2)
         opts.shuffle()
         return State(itemId: it.id, prompt: it.en, options: opts, answer: q.answer, picked: nil, correct: correct, total: total)
@@ -46,6 +50,20 @@ enum IslandQuiz {
     static func stopAll() async {
         for a in Activity<IslandQuizAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
     }
+
+    // Был хотя бы один ответ и 2 минуты тишины — убираем; без ответов остров живёт
+    static let idle: TimeInterval = 120
+    // Приложение подставляет фоновую проверку (BGTaskScheduler недоступен в виджете)
+    nonisolated(unsafe) static var scheduleSweep: () -> Void = {}
+
+    static func sweep(now: Date = Date()) async {
+        for a in Activity<IslandQuizAttributes>.activities {
+            let s = a.content.state
+            if s.total > 0, let t = s.lastAnswer, now.timeIntervalSince(t) >= idle {
+                await a.end(nil, dismissalPolicy: .immediate)
+            }
+        }
+    }
 }
 
 struct IslandAnswerIntent: LiveActivityIntent {
@@ -57,39 +75,25 @@ struct IslandAnswerIntent: LiveActivityIntent {
 
     func perform() async throws -> some IntentResult {
         for a in Activity<IslandQuizAttributes>.activities {
-            var s = a.content.state
-            guard s.picked == nil, index < s.options.count else { continue }
-            s.picked = s.options[index]
-            let ok = s.picked == s.answer
-            s.total += 1
-            if ok { s.correct += 1 }
+            let cur = a.content.state
+            guard index < cur.options.count else { continue }
+            let picked = cur.options[index]
+            let ok = picked == cur.answer
             let store = Shared.store()
-            Tutor(store: store).record(itemId: s.itemId, correct: ok, skill: "meaning", picked: s.picked)
+            Tutor(store: store).record(itemId: cur.itemId, correct: ok, skill: "meaning", picked: picked)
             store.save()
             Stats.bump(correct: ok)
-            await a.update(.init(state: s, staleDate: nil))
+            // Сразу следующий вопрос, а сверху — перевод прошлого
+            let correct = cur.correct + (ok ? 1 : 0), total = cur.total + 1
+            let now = Date()
+            var s = IslandQuiz.makeState(correct: correct, total: total, excluding: cur.itemId) ?? cur
+            s.prev = "\(cur.prompt) — \(cur.answer)"
+            s.prevOk = ok
+            s.lastAnswer = now
+            s.correct = correct; s.total = total
+            await a.update(.init(state: s, staleDate: now.addingTimeInterval(IslandQuiz.idle)))
         }
-        return .result()
-    }
-}
-
-struct IslandNextIntent: LiveActivityIntent {
-    static var title: LocalizedStringResource = "Следующий вопрос"
-    func perform() async throws -> some IntentResult {
-        for a in Activity<IslandQuizAttributes>.activities {
-            let cur = a.content.state
-            if let s = IslandQuiz.makeState(correct: cur.correct, total: cur.total, excluding: cur.itemId) {
-                await a.update(.init(state: s, staleDate: nil))
-            }
-        }
-        return .result()
-    }
-}
-
-struct IslandStopIntent: LiveActivityIntent {
-    static var title: LocalizedStringResource = "Убрать мини-тест"
-    func perform() async throws -> some IntentResult {
-        await IslandQuiz.stopAll()
+        IslandQuiz.scheduleSweep()
         return .result()
     }
 }

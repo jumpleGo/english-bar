@@ -20,6 +20,10 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Чтобы вы могли отвечать голосом и проверять произношение.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Распознавание речи прямо на телефоне — чтобы оценить, насколько понятно вы произносите фразы.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>Manrope-ExtraBold.ttf</string>

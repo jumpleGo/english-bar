@@ -47,17 +47,31 @@ struct PhoneQuizView: View {
         HStack(alignment: .top) {
             Text(q.prompt).font(Gel.manrope(q.kind == .grammar ? 21 : 24)).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            if q.kind == .listening || q.kind == .meaning {
+            if q.kind == .listening || q.kind == .meaning || q.kind == .echo {
                 Button { PhoneSpeaker.shared.say(q.item.en, slow: q.kind == .listening) } label: { Image(systemName: "speaker.wave.2.fill") }
                     .buttonStyle(GelButtonStyle(primary: true))
             }
         }
-        .onAppear { if q.kind == .listening { PhoneSpeaker.shared.say(q.item.en) } }
+        .onAppear { if q.kind == .listening || q.kind == .echo { PhoneSpeaker.shared.say(q.item.en) } }
         // Упражнение на правило: перевод предложения виден сразу (если задание не на русском)
         if q.kind == .grammar, !q.item.ru.isEmpty, q.prompt.range(of: "\\p{Cyrillic}", options: .regularExpression) == nil {
             Text(q.item.ru).font(Gel.manrope(15, heavy: false)).foregroundStyle(Gel.blue).fixedSize(horizontal: false, vertical: true)
         }
-        if q.kind == .build { buildBody(q) } else {
+        if q.kind == .echo {
+            // Фраза видна: задача — произнести её понятно
+            Text(q.item.en).font(Gel.manrope(20)).foregroundStyle(Gel.blue).fixedSize(horizontal: false, vertical: true)
+        }
+        if q.kind == .echo || q.kind == .speaking {
+            VoiceDrill(expected: q.answer, locale: "en-US", say: { PhoneSpeaker.shared.say($0) }) { score, words, heard in
+                voiceAttempt(q, score: score, words: words, heard: heard)
+            }
+            .id(q.id)
+        } else if q.kind == .typing {
+            TypingDrill(expected: q.answer) { r, text in
+                choose(r.ok ? q.answer : text, q, ok: r.ok)
+            }
+            .id(q.id)
+        } else if q.kind == .build { buildBody(q) } else {
             VStack(spacing: 10) {
                 ForEach(q.options, id: \.self) { opt in
                     Button { choose(opt, q) } label: {
@@ -74,7 +88,7 @@ struct PhoneQuizView: View {
             }
         }
         if picked == nil {
-            Button("Не знаю") { choose("—", q) }.buttonStyle(GelButtonStyle())
+            Button(q.kind == .echo || q.kind == .speaking ? "Не могу сейчас говорить" : "Не знаю") { choose("—", q) }.buttonStyle(GelButtonStyle())
         } else {
             feedback(q)
         }
@@ -145,15 +159,26 @@ struct PhoneQuizView: View {
         }
     }
 
-    private func choose(_ opt: String, _ q: Question) {
+    // Попытка произношения: в журнал пишется каждая, засчитывается первая
+    private func voiceAttempt(_ q: Question, score: Int, words: [SpokenWord], heard: String) {
+        state.store.speech.append(SpeechAttempt(t: Date(), id: q.item.id, lang: "en", score: score, heard: heard,
+                                                weak: words.filter { $0.grade != .good }.map(\.word)))
+        if picked == nil {
+            choose(score >= Pronunciation.passScore ? q.answer : "—", q, speak: false)
+        } else {
+            state.save()
+        }
+    }
+
+    private func choose(_ opt: String, _ q: Question, ok known: Bool? = nil, speak: Bool = true) {
         guard picked == nil else { return }
         picked = opt
-        let ok = opt == q.answer
+        let ok = known ?? (opt == q.answer)
         if ok { correct += 1 }
         state.tutor.record(itemId: q.item.id, correct: ok, skill: q.kind.rawValue, picked: opt)
         Stats.bump(correct: ok)
         state.save()
-        PhoneSpeaker.shared.say(q.item.en)
+        if speak { PhoneSpeaker.shared.say(q.item.en) }
     }
 
     private func next() {
@@ -182,6 +207,8 @@ struct PhoneQuizView: View {
         case .build: return "Соберите фразу"
         case .speaking: return "Скажите вслух"
         case .grammar: return "Правило"
+        case .typing: return "Напишите по-английски"
+        case .echo: return "Повторите за диктором"
         }
     }
 }
