@@ -111,11 +111,11 @@ public struct QuizBuilder {
     public func question(_ kind: QuestionKind, for item: Item) -> Question {
         switch kind {
         case .meaning, .listening:
-            let opts = options(correct: item.ru, from: store.items.filter { $0.kind == item.kind }.map(\.ru))
+            let opts = options(correct: item.ru, traps: item.trapsRu, from: store.items.filter { $0.kind == item.kind }.map(\.ru))
             let prompt = kind == .meaning ? item.en : "Прослушайте и выберите перевод"
             return Question(kind: kind, item: item, prompt: prompt, options: opts, answer: item.ru)
         case .reverse:
-            let opts = options(correct: item.en, from: store.items.filter { $0.kind == item.kind }.map(\.en))
+            let opts = options(correct: item.en, traps: item.traps, from: store.items.filter { $0.kind == item.kind }.map(\.en))
             return Question(kind: kind, item: item, prompt: item.ru, options: opts, answer: item.en)
         case .build:
             let words = item.en.split(separator: " ").map(String.init)
@@ -135,8 +135,22 @@ public struct QuizBuilder {
         }
     }
 
-    private func options(correct: String, from all: [String]) -> [String] {
-        let others = Array(Set(all.filter { $0 != correct })).shuffled().prefix(3)
-        return ([correct] + others).shuffled()
+    // Варианты: сначала ловушки от Claude, недостающие — самые похожие по словам и длине
+    func options(correct: String, traps: [String]?, from all: [String]) -> [String] {
+        let key = AnswerCheck.normalize(correct)
+        var used: Set<[String]> = [key]
+        var picked: [String] = []
+        for t in traps ?? [] where picked.count < 3 && used.insert(AnswerCheck.normalize(t)).inserted { picked.append(t) }
+        if picked.count < 3 {
+            let words = Set(key)
+            let near = Array(Set(all)).filter { !used.contains(AnswerCheck.normalize($0)) }.map { s -> (String, Int, Int) in
+                let w = AnswerCheck.normalize(s)
+                return (s, Set(w).intersection(words).count, abs(s.count - correct.count))
+            }.sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.2 < $1.2 }
+            let common = near.filter { $0.1 > 0 }.map(\.0)
+            let top = common.prefix(3) + near.filter { $0.1 == 0 }.prefix(6).map(\.0).shuffled()
+            for s in top where picked.count < 3 && used.insert(AnswerCheck.normalize(s)).inserted { picked.append(s) }
+        }
+        return ([correct] + picked).shuffled()
     }
 }

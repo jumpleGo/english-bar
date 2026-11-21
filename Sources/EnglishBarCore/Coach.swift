@@ -329,6 +329,32 @@ public enum Explainer {
         return n
     }
 
+    public static func trapsPrompt(_ items: [Item], language: String = "English") -> String {
+        let rows = items.map { "{\"id\":\"\($0.id)\",\"text\":\"\($0.en)\",\"ru\":\"\($0.ru)\"}" }.joined(separator: ",\n")
+        return """
+        For each \(language) phrase write 3 WRONG answer options for a multiple-choice test that look almost identical
+        to the correct one and differ in exactly one detail: tense, preposition, article, word order or a close word.
+        Same length, plausible, but clearly wrong for someone who knows the details. Do the same for the Russian translation
+        (trapsRu: 3 Russian variants that differ in one meaningful detail, so only the right one matches the phrase).
+        Phrases: [\(rows)]
+        Reply ONLY with a JSON array of {"id":"...","traps":["...","...","..."],"trapsRu":["...","...","..."]}.
+        """
+    }
+
+    public static func applyTraps(_ raw: String, to store: Store) -> Int {
+        guard let data = Claude.extractJSON(raw),
+              let arr = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return 0 }
+        var n = 0
+        for r in arr {
+            guard let id = r["id"] as? String, let i = store.items.firstIndex(where: { $0.id == id }),
+                  let t = r["traps"] as? [String], t.count >= 2 else { continue }
+            store.items[i].traps = t
+            store.items[i].trapsRu = r["trapsRu"] as? [String]
+            n += 1
+        }
+        return n
+    }
+
     // Один шаг дозаполнения: сначала упражнения, потом фразы, которые уже встречались
     public static func step(_ store: Store) async -> Int {
         let ds = store.drills.filter { $0.ru == nil }.prefix(25)
@@ -340,7 +366,14 @@ public enum Explainer {
         let seen = store.items.filter { need($0) && store.memory[$0.id] != nil }
         let rest = store.items.filter { need($0) && store.memory[$0.id] == nil }
         let batch = Array((seen + rest).prefix(40))
-        guard !batch.isEmpty, let raw = try? await Claude.ask(itemsPrompt(batch), timeout: 240) else { return 0 }
-        return applyItems(raw, to: store)
+        if !batch.isEmpty {
+            guard let raw = try? await Claude.ask(itemsPrompt(batch), timeout: 240) else { return 0 }
+            return applyItems(raw, to: store)
+        }
+        // Ловушки: сначала фразы, которые уже встречались
+        let noTraps = store.items.filter { $0.traps == nil }
+        let tb = Array((noTraps.filter { store.memory[$0.id] != nil } + noTraps.filter { store.memory[$0.id] == nil }).prefix(40))
+        guard !tb.isEmpty, let raw = try? await Claude.ask(trapsPrompt(tb), timeout: 240) else { return 0 }
+        return applyTraps(raw, to: store)
     }
 }

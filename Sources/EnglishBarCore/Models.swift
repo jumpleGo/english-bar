@@ -30,6 +30,9 @@ public struct Item: Codable, Identifiable, Hashable, Sendable {
     public var lit: String?
     // Перевод примера
     public var exRu: String?
+    // Почти правильные варианты для тестов: англ. и рус.
+    public var traps: [String]?
+    public var trapsRu: [String]?
 
     public init(id: String, kind: ItemKind, en: String, ru: String, example: String, topic: String, level: Level, tr: String? = nil, lit: String? = nil, exRu: String? = nil) {
         self.id = id; self.kind = kind; self.en = en; self.ru = ru
