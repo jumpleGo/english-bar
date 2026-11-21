@@ -28,6 +28,8 @@ public enum QuizScope: Sendable, Equatable {
 public struct QuizBuilder {
     public let store: Store
     public var speakingEnabled = true
+    // Телефон и Полиглот: голос с оценкой произношения, ~2 из 6
+    public var phoneVoice = false
     public var listeningEnabled = true
 
     public init(store: Store) { self.store = store }
@@ -69,11 +71,13 @@ public struct QuizBuilder {
         items = items.filter { seen.insert($0.id).inserted }
         let picked = Array(items.prefix(count))
         // Чередуем виды вопросов, упор на слух и речь; слабые навыки — чаще
-        var cycle: [QuestionKind] = speakingEnabled
+        var cycle: [QuestionKind] = phoneVoice
+            ? [.listening, .echo, .meaning, .typing, .speaking, .reverse]
+            : speakingEnabled
             ? [.listening, .meaning, .build, .speaking, .reverse, .typing]
             : [.listening, .meaning, .build, .reverse, .typing]
         if scope == .learned {
-            for k in coach.weakSkills().prefix(2) where k != .grammar && (k != .speaking || speakingEnabled) {
+            for k in coach.weakSkills().prefix(2) where k != .grammar && ((k != .speaking && k != .echo) || speakingEnabled || phoneVoice) && (k != .echo || phoneVoice) {
                 cycle.insert(k, at: 1); cycle.append(k)
             }
         }

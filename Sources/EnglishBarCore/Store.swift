@@ -56,10 +56,11 @@ private struct Snapshot: Codable {
     var goals: [Goal] = []
     var plan: CoachPlan?
     var stats: [String: [String: Int]] = [:]
+    var speech: [SpeechAttempt] = []
 
-    init(items: [Item], memory: [String: Memory], profile: Profile, rules: [GrammarRule], drills: [Drill], log: [Answer], goals: [Goal], plan: CoachPlan?, stats: [String: [String: Int]]) {
+    init(items: [Item], memory: [String: Memory], profile: Profile, rules: [GrammarRule], drills: [Drill], log: [Answer], goals: [Goal], plan: CoachPlan?, stats: [String: [String: Int]], speech: [SpeechAttempt]) {
         self.items = items; self.memory = memory; self.profile = profile; self.rules = rules; self.drills = drills
-        self.log = log; self.goals = goals; self.plan = plan; self.stats = stats
+        self.log = log; self.goals = goals; self.plan = plan; self.stats = stats; self.speech = speech
     }
 
     // Старые файлы без правил тоже читаются
@@ -76,6 +77,7 @@ private struct Snapshot: Codable {
         goal = nil
         plan = try c.decodeIfPresent(CoachPlan.self, forKey: .plan)
         stats = try c.decodeIfPresent([String: [String: Int]].self, forKey: .stats) ?? [:]
+        speech = try c.decodeIfPresent([SpeechAttempt].self, forKey: .speech) ?? []
     }
 }
 
@@ -118,6 +120,8 @@ public final class Store: @unchecked Sendable {
     public var plan: CoachPlan?
     // Статистика по дням навсегда: ключ «устройство|день» → счётчики (ответы, карточки, видео…)
     public var stats: [String: [String: Int]] = [:]
+    // Журнал попыток произношения (телефон и Полиглот)
+    public var speech: [SpeechAttempt] = []
     // Чьи счётчики пишем: мак и телефон считают отдельно, при синхронизации не задваиваются
     nonisolated(unsafe) public static var device = "mac"
 
@@ -211,7 +215,7 @@ public final class Store: @unchecked Sendable {
     // MARK: синхронизация мак ↔ iPhone
 
     public func exportData() -> Data? {
-        try? JSONEncoder().encode(Snapshot(items: items, memory: memory, profile: profile, rules: rules, drills: drills, log: log, goals: goals, plan: plan, stats: stats))
+        try? JSONEncoder().encode(Snapshot(items: items, memory: memory, profile: profile, rules: rules, drills: drills, log: log, goals: goals, plan: plan, stats: stats, speech: speech))
     }
 
     // Объединение: элементы и наборы — союз, прогресс — у того, кто повторял больше
@@ -220,10 +224,11 @@ public final class Store: @unchecked Sendable {
         mergeVolatile(remote)
         let known = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         for it in remote.items where known[it.id] == nil { items.append(it) }
-        for it in remote.items where it.lit != nil || it.exRu != nil {
+        for it in remote.items where it.lit != nil || it.exRu != nil || it.traps != nil {
             guard let i = items.firstIndex(where: { $0.id == it.id }) else { continue }
             if items[i].lit == nil { items[i].lit = it.lit }
             if items[i].exRu == nil { items[i].exRu = it.exRu }
+            if items[i].traps == nil { items[i].traps = it.traps; items[i].trapsRu = it.trapsRu }
         }
         for (k, t) in remote.profile.customSets where profile.customSets[k] == nil {
             profile.customSets[k] = t
@@ -261,6 +266,10 @@ public final class Store: @unchecked Sendable {
                 goals.append(g)
             }
         }
+        var seenSpeech = Set(speech.map { "\($0.t.timeIntervalSince1970)|\($0.id)" })
+        speech += remote.speech.filter { seenSpeech.insert("\($0.t.timeIntervalSince1970)|\($0.id)").inserted }
+        speech.sort { $0.t < $1.t }
+        if speech.count > Pronunciation.logLimit { speech.removeFirst(speech.count - Pronunciation.logLimit) }
         if let p = remote.plan, p.date > (plan?.date ?? .distantPast) { plan = p }
         for (k, counters) in remote.stats {
             for (name, v) in counters where v > (stats[k]?[name] ?? 0) { stats[k, default: [:]][name] = v }
@@ -289,7 +298,7 @@ public final class Store: @unchecked Sendable {
     public func save() {
         // Файл мог изменить кто-то ещё (виджет, остров, синхронизация) — сначала подмешиваем его
         if let data = try? Data(contentsOf: url), let disk = try? JSONDecoder().decode(Snapshot.self, from: data) { mergeVolatile(disk) }
-        let snap = Snapshot(items: items, memory: memory, profile: profile, rules: rules, drills: drills, log: log, goals: goals, plan: plan, stats: stats)
+        let snap = Snapshot(items: items, memory: memory, profile: profile, rules: rules, drills: drills, log: log, goals: goals, plan: plan, stats: stats, speech: speech)
         let enc = JSONEncoder()
         enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         if let data = try? enc.encode(snap) { try? data.write(to: url, options: .atomic) }
