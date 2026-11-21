@@ -1,0 +1,85 @@
+import Foundation
+
+public struct TypedWord: Sendable, Hashable {
+    public var word: String
+    public var ok: Bool
+}
+
+public struct TypedResult: Sendable {
+    public var ok: Bool
+    public var typo: Bool
+    // Слова эталона и совпали ли они
+    public var words: [TypedWord]
+}
+
+// Проверка введённого перевода: прощаем регистр, пунктуацию, апострофы и одну опечатку в длинном слове
+public enum AnswerCheck {
+    public static func normalize(_ s: String) -> [String] {
+        let low = s.lowercased().replacingOccurrences(of: "’", with: "'")
+        let drop = Set(".,!?;:\"«»“”()—–'")
+        let clean = String(low.filter { !drop.contains($0) })
+        return clean.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+    }
+
+    public static func typed(_ input: String, expected: String) -> TypedResult {
+        let got = normalize(input)
+        let exp = normalize(expected)
+        // Исходные слова эталона для показа
+        let shown = expected.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+        guard !got.isEmpty else {
+            return TypedResult(ok: false, typo: false, words: shown.map { TypedWord(word: $0, ok: false) })
+        }
+        let pairs = align(exp, got)
+        var typo = false
+        var oks: [Bool] = []
+        for (i, e) in exp.enumerated() {
+            guard let g = pairs[i] else { oks.append(false); continue }
+            if g == e { oks.append(true) }
+            else if e.count >= 4 && distance(e, g) <= 1 { oks.append(true); typo = true }
+            else { oks.append(false) }
+        }
+        let ok = got.count == exp.count && oks.allSatisfy { $0 }
+        let words = shown.count == exp.count
+            ? zip(shown, oks).map { TypedWord(word: $0, ok: $1) }
+            : zip(exp, oks).map { TypedWord(word: $0, ok: $1) }
+        return TypedResult(ok: ok, typo: ok && typo, words: words)
+    }
+
+    // Сопоставление слов эталона со сказанным/введённым: LCS с допуском похожих слов
+    public static func align(_ exp: [String], _ got: [String]) -> [String?] {
+        let n = exp.count, m = got.count
+        var dp = Array(repeating: Array(repeating: 0, count: m + 1), count: n + 1)
+        for i in stride(from: n - 1, through: 0, by: -1) {
+            for j in stride(from: m - 1, through: 0, by: -1) {
+                dp[i][j] = similar(exp[i], got[j]) ? dp[i + 1][j + 1] + 1 : max(dp[i + 1][j], dp[i][j + 1])
+            }
+        }
+        var out = [String?](repeating: nil, count: n)
+        var i = 0, j = 0
+        while i < n && j < m {
+            if similar(exp[i], got[j]) && dp[i][j] == dp[i + 1][j + 1] + 1 { out[i] = got[j]; i += 1; j += 1 }
+            else if dp[i + 1][j] >= dp[i][j + 1] { i += 1 }
+            else { j += 1 }
+        }
+        return out
+    }
+
+    static func similar(_ a: String, _ b: String) -> Bool {
+        a == b || (a.count >= 4 && distance(a, b) <= 1)
+    }
+
+    public static func distance(_ a: String, _ b: String) -> Int {
+        let x = Array(a), y = Array(b)
+        if x.isEmpty { return y.count }
+        if y.isEmpty { return x.count }
+        var prev = Array(0...y.count)
+        for i in 1...x.count {
+            var cur = [i] + Array(repeating: 0, count: y.count)
+            for j in 1...y.count {
+                cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x[i - 1] == y[j - 1] ? 0 : 1))
+            }
+            prev = cur
+        }
+        return prev[y.count]
+    }
+}

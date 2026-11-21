@@ -7,6 +7,8 @@ public enum QuestionKind: String, Codable, Sendable {
     case build     // собрать фразу из слов
     case speaking  // ответить голосом в ситуации
     case grammar   // упражнение на правило
+    case typing    // рус → написать английский
+    case echo      // повторить за диктором
 }
 
 public struct Question: Identifiable, Sendable {
@@ -68,8 +70,8 @@ public struct QuizBuilder {
         let picked = Array(items.prefix(count))
         // Чередуем виды вопросов, упор на слух и речь; слабые навыки — чаще
         var cycle: [QuestionKind] = speakingEnabled
-            ? [.listening, .meaning, .build, .speaking, .reverse, .listening]
-            : [.listening, .meaning, .build, .reverse, .listening]
+            ? [.listening, .meaning, .build, .speaking, .reverse, .typing]
+            : [.listening, .meaning, .build, .reverse, .typing]
         if scope == .learned {
             for k in coach.weakSkills().prefix(2) where k != .grammar && (k != .speaking || speakingEnabled) {
                 cycle.insert(k, at: 1); cycle.append(k)
@@ -123,6 +125,10 @@ public struct QuizBuilder {
         case .grammar:
             if let d = store.drills.first(where: { $0.id == item.id }) { return grammarQuestion(d) }
             return question(.meaning, for: item)
+        case .typing:
+            return Question(kind: kind, item: item, prompt: item.ru, options: [], answer: item.en)
+        case .echo:
+            return Question(kind: kind, item: item, prompt: "Повторите за диктором", options: [], answer: item.en)
         case .speaking:
             let prompt = "Скажите по-английски: «\(item.ru)»"
             return Question(kind: kind, item: item, prompt: prompt, options: [], answer: item.en)

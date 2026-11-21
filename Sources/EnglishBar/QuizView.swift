@@ -37,6 +37,8 @@ final class QuizModel: ObservableObject {
     @Published var mistakes: [Item] = []
     @Published var levelResult: Level?
     @Published var micError: String?
+    @Published var draft = ""
+    @Published var typed: TypedResult?
 
     private let recorder = Recorder()
 
@@ -64,12 +66,13 @@ final class QuizModel: ObservableObject {
         guard let q = question else { return false }
         switch q.kind {
         case .speaking: if case .done(_, let j) = speak { return j.score >= 3 } else { return false }
+        case .typing: return typed?.ok ?? false
         default: return picked == q.answer
         }
     }
 
     func advance() {
-        picked = nil; built = []; speak = .idle; micError = nil; markedKnown = false
+        picked = nil; built = []; draft = ""; typed = nil; speak = .idle; micError = nil; markedKnown = false
         switch mode {
         case .quiz(let qs):
             if index < qs.count { question = qs[index] } else { finish() }
@@ -97,6 +100,16 @@ final class QuizModel: ObservableObject {
             commit(correct: attempt == q.answer, item: q.item)
             Speaker.shared.say(q.item.en)
         }
+    }
+
+    // Проверка введённого перевода
+    func submitTyped() {
+        guard let q = question, picked == nil, !draft.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        let r = AnswerCheck.typed(draft, expected: q.answer)
+        typed = r
+        picked = draft
+        commit(correct: r.ok, item: q.item)
+        Speaker.shared.say(q.item.en)
     }
 
     func undoWord() { if picked == nil, !built.isEmpty { built.removeLast() } }
@@ -241,6 +254,7 @@ struct QuizView: View {
             switch q.kind {
             case .build: buildBody(q)
             case .speaking: speakBody(q)
+            case .typing: typeBody(q)
             default: optionsBody(q)
             }
             if model.answered { feedback(q) }
@@ -296,6 +310,32 @@ struct QuizView: View {
             if let i = q.options.indices.first(where: { q.options[$0] == w && !used.contains($0) }) { used.insert(i) }
         }
         return used
+    }
+
+    private func typeBody(_ q: Question) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                TextField("Напишите по-английски", text: $model.draft)
+                    .textFieldStyle(.roundedBorder).font(.title3)
+                    .disableAutocorrection(true)
+                    .disabled(model.picked != nil)
+                    .onSubmit(model.submitTyped)
+                if model.picked == nil {
+                    Button("Проверить", action: model.submitTyped)
+                    Button("Не знаю", action: model.skip).buttonStyle(.link)
+                }
+            }
+            if let r = model.typed {
+                // Слова эталона: зелёные — совпали, красные — ошибка
+                WrapLayout(spacing: 6) {
+                    ForEach(Array(r.words.enumerated()), id: \.offset) { _, w in
+                        Text(w.word).font(.title3.weight(.semibold))
+                            .foregroundStyle(w.ok ? Color.green : Color.red)
+                    }
+                }
+                if r.typo { Text("Засчитано, но есть опечатка").font(.callout).foregroundStyle(.orange) }
+            }
+        }
     }
 
     private func speakBody(_ q: Question) -> some View {
@@ -394,6 +434,8 @@ struct QuizView: View {
         case .build: return "Соберите фразу"
         case .speaking: return "Скажите вслух"
         case .grammar: return "Правило"
+        case .typing: return "Напишите по-английски"
+        case .echo: return "Повторите за диктором"
         }
     }
 }

@@ -177,6 +177,8 @@ public struct Coach {
         case .build: "сборка фраз"
         case .speaking: "говорение"
         case .grammar: "грамматика"
+        case .typing: "перевод письменно"
+        case .echo: "произношение"
         }
     }
 
