@@ -57,3 +57,8 @@ private func heard(_ s: String, _ c: Float = 0.9) -> [HeardWord] {
     let voice = qs.filter { $0.kind == .echo || $0.kind == .speaking }.count
     #expect(voice == 2)
 }
+
+@Test func foreignPunctuationIsIgnored() {
+    #expect(Pronunciation.score(expected: "你好。", heard: [HeardWord(text: "你好", confidence: 0.9)], lang: "zh").score == 100)
+    #expect(AnswerCheck.normalize("¿Y tú?") == ["y", "tú"])
+}

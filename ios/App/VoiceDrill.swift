@@ -8,6 +8,8 @@ struct VoiceDrill: View {
     let expected: String
     let locale: String
     let say: (String) -> Void
+    // Ответ уже зафиксирован снаружи («Не знаю») — запись надо прервать
+    var locked = false
     // Каждая попытка: оценка, слова, что услышано. Первая решает, засчитан ли ответ
     let onAttempt: (Int, [SpokenWord], String) -> Void
 
@@ -54,6 +56,7 @@ struct VoiceDrill: View {
             }
         }
         .onDisappear { mic.cancel() }
+        .onChange(of: locked) { _, l in if l && mic.listening && !busy { mic.cancel() } }
     }
 
     private func toggle() {
@@ -65,8 +68,9 @@ struct VoiceDrill: View {
                 heard = words.map(\.text).joined(separator: " ")
                 let lang = String(locale.prefix(2))
                 let r = Pronunciation.score(expected: expected, heard: words, lang: lang)
+                // Тишина или сбой распознавания — не попытка, ответ не засчитываем
+                guard !words.isEmpty else { error = "Не расслышал — попробуйте ещё раз ближе к микрофону."; return }
                 result = r
-                if words.isEmpty { error = "Не расслышал — попробуйте ближе к микрофону." }
                 onAttempt(r.score, r.words, heard)
             }
             return

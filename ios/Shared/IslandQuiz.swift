@@ -69,14 +69,16 @@ enum IslandQuiz {
 struct IslandAnswerIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "Ответить в острове"
     @Parameter(title: "Вариант") var index: Int
+    @Parameter(title: "Фраза") var itemId: String
 
     init() {}
-    init(index: Int) { self.index = index }
+    init(index: Int, itemId: String) { self.index = index; self.itemId = itemId }
 
     func perform() async throws -> some IntentResult {
         for a in Activity<IslandQuizAttributes>.activities {
             let cur = a.content.state
-            guard index < cur.options.count else { continue }
+            // Двойной тап или устаревший экран — ответ к другому вопросу не применяем
+            guard cur.itemId == itemId, index < cur.options.count else { continue }
             let picked = cur.options[index]
             let ok = picked == cur.answer
             let store = Shared.store()

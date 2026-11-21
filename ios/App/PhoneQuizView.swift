@@ -62,7 +62,7 @@ struct PhoneQuizView: View {
             Text(q.item.en).font(Gel.manrope(20)).foregroundStyle(Gel.blue).fixedSize(horizontal: false, vertical: true)
         }
         if q.kind == .echo || q.kind == .speaking {
-            VoiceDrill(expected: q.answer, locale: "en-US", say: { PhoneSpeaker.shared.say($0) }) { score, words, heard in
+            VoiceDrill(expected: q.answer, locale: "en-US", say: { PhoneSpeaker.shared.say($0) }, locked: picked != nil) { score, words, heard in
                 voiceAttempt(q, score: score, words: words, heard: heard)
             }
             .id(q.id)

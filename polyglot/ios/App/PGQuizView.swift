@@ -79,7 +79,7 @@ struct PGQuizView: View {
             if let tr = q.item.tr { Text(tr).font(Gel.manrope(15, heavy: false)).foregroundStyle(Gel.blue) }
         }
         if q.kind == .echo || q.kind == .speaking {
-            VoiceDrill(expected: q.answer, locale: state.lang.locale, say: { Voice.shared.say($0) }) { score, words, heard in
+            VoiceDrill(expected: q.answer, locale: state.lang.locale, say: { Voice.shared.say($0) }, locked: picked != nil) { score, words, heard in
                 state.store.speech.append(SpeechAttempt(t: Date(), id: q.item.id, lang: state.lang.rawValue, score: score, heard: heard,
                                                         weak: words.filter { $0.grade != .good }.map(\.word)))
                 if picked == nil { choose(score >= Pronunciation.passScore ? q.answer : "—", q, speak: false) } else { state.save() }

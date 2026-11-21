@@ -15,6 +15,9 @@ public final class SpeechListener: ObservableObject {
     private var recognizer: SFSpeechRecognizer?
     private var last: SFSpeechRecognitionResult?
     private var finished: CheckedContinuation<[HeardWord], Never>?
+    private var fallback: Task<Void, Never>?
+    // Распознавание оборвалось ошибкой до «Стоп»
+    private var failed = false
 
     public init() {}
 
@@ -42,6 +45,7 @@ public final class SpeechListener: ObservableObject {
         guard !listening, let r = SFSpeechRecognizer(locale: Locale(identifier: locale)), r.isAvailable else { return false }
         recognizer = r
         last = nil
+        failed = false
         partial = ""
         let session = AVAudioSession.sharedInstance()
         do {
@@ -64,7 +68,9 @@ public final class SpeechListener: ObservableObject {
                     self.last = result
                     self.partial = result.bestTranscription.formattedString
                 }
-                if error != nil || result?.isFinal == true { self.complete() }
+                if error != nil || result?.isFinal == true {
+                    if self.finished == nil { self.failed = true; self.stopAudio() } else { self.complete() }
+                }
             }
         }
         listening = true
@@ -74,31 +80,42 @@ public final class SpeechListener: ObservableObject {
     // Остановка: ждём финальный результат с уверенностью по словам
     public func stop() async -> [HeardWord] {
         guard listening else { return [] }
-        engine.stop()
-        engine.inputNode.removeTap(onBus: 0)
+        stopAudio()
         request?.endAudio()
         return await withCheckedContinuation { c in
             finished = c
+            // Уже закончилось ошибкой или финалом — отдаём сразу
+            if failed { complete(); return }
             // Страховка: если финала нет за 3 секунды — берём что есть
-            Task { @MainActor in
+            fallback = Task { @MainActor in
                 try? await Task.sleep(for: .seconds(3))
-                self.complete()
+                if !Task.isCancelled { self.complete() }
             }
         }
     }
 
     public func cancel() {
-        engine.stop()
-        engine.inputNode.removeTap(onBus: 0)
+        guard listening || finished != nil else { return }
+        stopAudio()
         task?.cancel()
+        fallback?.cancel()
+        task = nil; request = nil; last = nil
         listening = false
         finished?.resume(returning: [])
         finished = nil
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    private func stopAudio() {
+        if engine.isRunning { engine.stop() }
+        engine.inputNode.removeTap(onBus: 0)
     }
 
     private func complete() {
         guard let c = finished else { return }
         finished = nil
+        fallback?.cancel()
+        fallback = nil
         listening = false
         task = nil
         request = nil

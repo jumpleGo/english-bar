@@ -16,8 +16,8 @@ public struct TypedResult: Sendable {
 public enum AnswerCheck {
     public static func normalize(_ s: String) -> [String] {
         let low = s.lowercased().replacingOccurrences(of: "’", with: "'")
-        let drop = Set(".,!?;:\"«»“”()—–'")
-        let clean = String(low.filter { !drop.contains($0) })
+        // Любая пунктуация, включая китайскую и испанскую (。，？¿¡)
+        let clean = String(low.unicodeScalars.filter { !CharacterSet.punctuationCharacters.contains($0) && !CharacterSet.symbols.contains($0) }.map(Character.init))
         return clean.split(whereSeparator: { $0.isWhitespace }).map(String.init)
     }
 

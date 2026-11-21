@@ -66,7 +66,7 @@ struct IslandQuizBody: View {
             // Варианты в один ряд — так всё влезает в высоту острова
             HStack(spacing: 6) {
                 ForEach(Array(s.options.enumerated()), id: \.offset) { i, opt in
-                    Button(intent: IslandAnswerIntent(index: i)) { pill(opt, primary: false) }.buttonStyle(.plain)
+                    Button(intent: IslandAnswerIntent(index: i, itemId: s.itemId)) { pill(opt, primary: false) }.buttonStyle(.plain)
                 }
             }
         }
