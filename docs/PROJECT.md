@@ -14,7 +14,7 @@
 |---|---|
 | `Sources/EnglishBarCore/` | общее ядро (Mac и iPhone): модели, SRS, Store, тесты, тренер, Claude |
 | `Sources/EnglishBar/` | Mac-приложение: `App.swift` (меню, таймеры, разбор), `QuizView`, `BarCard`, `RulesView`, `MaterialsView`, `GrammarInbox`, `Player`, `Services` (Kokoro, Whisper), `SyncServer` |
-| `Tests/EnglishBarCoreTests/` | тесты ядра (Swift Testing), сейчас 63 |
+| `Tests/EnglishBarCoreTests/` | тесты ядра (Swift Testing), сейчас 64 |
 | `ios/` | iPhone: `App/` (HomeView, PhoneQuizView, `VoiceDrill.swift` — голос и ввод, общий с Полиглотом, SyncClient, Notifier, IslandSweeper в App.swift), `Widget/` (виджеты, IslandWidget), `Shared/` (стиль, IslandQuiz, WidgetState, шрифты), `Shots/` (цель для рендера виджетов в PNG), `project.yml` (xcodegen) |
 | `polyglot/` | `Content/*.json` (≈190 фраз на язык, с lit/exRu), `Audio/<lang>/`, `ios/`, `tools/` (генерация контента и аудио) |
 | `design/` | фоны, иконка Gelato |
@@ -84,6 +84,7 @@ cd polyglot/ios && ./install.sh        # Полиглот
 - Мак — без лишнего голоса (в основном текстовые упражнения); голос с оценкой — на телефоне и в Полиглоте, ~2 из 6.
 - Dynamic Island: после ответа сразу следующий вопрос и перевод прошлого, кнопок «Дальше/Хватит» нет. Без ответов остров живёт; после ≥1 ответа снимается через 2 мин тишины (BGAppRefresh `dev.emil.englishbar.island` + проверка при уходе из приложения) — iOS не сообщает о блокировке экрана.
 - Полиглот: без упражнения на ввод (раскладки), вместо него «как сказать».
+- Тишина при записи не считается попыткой произношения; «Не знаю» останавливает запись; пунктуация CJK и испанская (¿¡) не мешает проверке ввода.
 
 ## Открытые задачи
 - Полиглот: средняя оценка произношения на главном экране (журнал уже пишется).
