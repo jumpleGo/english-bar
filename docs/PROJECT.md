@@ -14,8 +14,8 @@
 |---|---|
 | `Sources/EnglishBarCore/` | общее ядро (Mac и iPhone): модели, SRS, Store, тесты, тренер, Claude |
 | `Sources/EnglishBar/` | Mac-приложение: `App.swift` (меню, таймеры, разбор), `QuizView`, `BarCard`, `RulesView`, `MaterialsView`, `GrammarInbox`, `Player`, `Services` (Kokoro, Whisper), `SyncServer` |
-| `Tests/EnglishBarCoreTests/` | тесты ядра (Swift Testing), сейчас 44 |
-| `ios/` | iPhone: `App/` (HomeView, PhoneQuizView, SyncClient, Notifier), `Widget/` (виджеты, IslandWidget), `Shared/` (стиль, IslandQuiz, WidgetState, шрифты), `Shots/` (цель для рендера виджетов в PNG), `project.yml` (xcodegen) |
+| `Tests/EnglishBarCoreTests/` | тесты ядра (Swift Testing), сейчас 63 |
+| `ios/` | iPhone: `App/` (HomeView, PhoneQuizView, `VoiceDrill.swift` — голос и ввод, общий с Полиглотом, SyncClient, Notifier, IslandSweeper в App.swift), `Widget/` (виджеты, IslandWidget), `Shared/` (стиль, IslandQuiz, WidgetState, шрифты), `Shots/` (цель для рендера виджетов в PNG), `project.yml` (xcodegen) |
 | `polyglot/` | `Content/*.json` (≈190 фраз на язык, с lit/exRu), `Audio/<lang>/`, `ios/`, `tools/` (генерация контента и аудио) |
 | `design/` | фоны, иконка Gelato |
 | `docs/superpowers/` | исходные спека и план v1 (20.11.2026) |
@@ -31,17 +31,24 @@
 - `QuizBuilder.swift` — сборка теста: доля цели, вставка слабых навыков, грамматика (перевод + «как построено»).
 - `Coach.swift` — тренер: статистика тем/навыков, цели (до 3, общая доля 60%, id `title|start`, старые хранятся в истории), прогресс цели = 0.5·охват + 0.5·точность.
   Разбор Claude: после 20 ответов (не карточек), окно 3:00–6:00, запасной — если разбора не было 30 ч. Счётчик идёт и сверх 20. `Coach.apply` создаёт набор «Фокус от тренера». `Explainer` дописывает ru/how к упражнениям и lit/exRu к фразам.
+- `AnswerCheck.swift` — проверка введённого перевода (регистр, пунктуация, апострофы, 1 опечатка на слово ≥ 4 букв) и выравнивание слов.
+- `Pronunciation.swift` — оценка произношения 0–100 по распознаванию (good 1 / unsure 0.6 / bad 0, zh — по иероглифам), засчитано ≥ 70; `SpeechAttempt` — журнал.
+- `SpeechListener.swift` (только iOS) — микрофон + `SFSpeechRecognizer`, строго на устройстве.
+- Ловушки: `Item.traps/trapsRu` — почти правильные варианты, Claude дописывает их в `Explainer.step`; без них `QuizBuilder.options` берёт ближайшие по словам.
+- Виды вопросов: + `typing` (написать перевод), `echo` (повторить за диктором). Мак: цикл с одним `speaking` и `typing`; телефон/Полиглот (`phoneVoice`): ~2 голосовых из 6.
 - `Grammar.swift` — правила и упражнения из скринов домашки.
 - `Claude.swift` — вызов локального `claude -p`.
 
 ## ИИ, голос, речь — откуда берутся
 - **Claude**: локальный CLI `claude -p` по подписке (`~/.local/bin/claude`, `/opt/homebrew/bin/claude`). Запуск с чистым окружением и `USER`, иначе не видит логин. API-ключей нет. На iPhone claude нет — всё через мак.
 - **Голос**: Kokoro (onnx) через `uv run` и `Resources/kokoro_tts.py`, модель в `~/Library/Application Support/EnglishBar/kokoro/`, кеш — `voice-cache/`. Системного робот-голоса нет (убран специально). iPhone скачивает озвучку с мака (`/voice`), недостающее догружает по запросу.
-- **Распознавание**: `whisper-cli` + `ggml-base.en.bin` там же.
+- **Распознавание**: мак — `whisper-cli` + `ggml-base.en.bin` там же; iPhone и Полиглот — распознавание Apple офлайн (язык надо скачать в настройках диктовки), без ключей.
+- **Ночной разбор** включает блок «Говорение» (если ≥ 5 попыток за 14 дней): `plan.speaking` и набор «Произношение от тренера».
 - **Куки YouTube**: `Resources/chrome_cookies.py` (лог `chrome-import.log`).
 
 ## Данные
 - Mac: `~/Library/Application Support/EnglishBar/` — `store.json`, `inbox/` (скрины домашки), `kokoro/`, `piper/`, `voice-cache/`, whisper-модель.
+- `Store.speech` — попытки произношения (до 5 000, слияние по `t|id` в `mergeVolatile`); `CoachPlan.speaking`; `Item.traps/trapsRu` (при merge дозаполняются).
 - iPhone: app group `group.dev.emil.englishbar.shared` (приложение + виджеты). Полиглот — `group.dev.emil.polyglot.shared`.
 
 ## Синхронизация Mac ↔ iPhone
@@ -73,8 +80,13 @@ cd polyglot/ios && ./install.sh        # Полиглот
 - Смена цели — только с подтверждением; старые цели не удаляются.
 - Окно теста на маке 540×600 (меньше — обрезается разбор).
 - В тестах «Собери фразу» есть стирание и снятие слова тапом.
+- Оценка произношения — распознавание Apple на устройстве. Azure Pronunciation Assessment пробовали — не принял карту; можно добавить поверх того же журнала.
+- Мак — без лишнего голоса (в основном текстовые упражнения); голос с оценкой — на телефоне и в Полиглоте, ~2 из 6.
+- Dynamic Island: после ответа сразу следующий вопрос и перевод прошлого, кнопок «Дальше/Хватит» нет. Без ответов остров живёт; после ≥1 ответа снимается через 2 мин тишины (BGAppRefresh `dev.emil.englishbar.island` + проверка при уходе из приложения) — iOS не сообщает о блокировке экрана.
+- Полиглот: без упражнения на ввод (раскладки), вместо него «как сказать».
 
 ## Открытые задачи
+- Полиглот: средняя оценка произношения на главном экране (журнал уже пишется).
 - Полиглот: курс «с нуля» по урокам — предложен, ждёт решения.
 
 ## Доступы
@@ -83,4 +95,5 @@ cd polyglot/ios && ./install.sh        # Полиглот
 
 ## Журнал изменений
 - 2026-11-20 — v1 за день: Mac, ядро, iPhone, виджеты, Полиглот.
+- 2026-11-21 — говорение с оценкой произношения (iPhone, Полиглот), «Напиши перевод», ловушки в вариантах, остров без кнопок, блок «Говорение» в разборе.
 - 2026-11-21 — тренер и цели, ночной разбор, статистика, Dynamic Island, переводы в тестах, оборот карточки, статья в блоге, эта дока.
