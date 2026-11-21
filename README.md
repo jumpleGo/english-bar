@@ -20,3 +20,5 @@ cd ios && ./install.sh     # на подключённый iPhone (xcodegen, с�
 ```
 
 ИИ работает через локальный `claude -p` по подписке Claude, без API-ключей.
+
+Подробная карта проекта для разработки — [docs/PROJECT.md](docs/PROJECT.md).
