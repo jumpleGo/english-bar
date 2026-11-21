@@ -134,3 +134,29 @@ private func goalSet(_ s: Store) -> String {
     s.save()
     #expect(Store(url: s.url).goals.count == 3)
 }
+
+@Test func reviewPromptIncludesSpeaking() {
+    let s = Store(url: FileManager.default.temporaryDirectory.appendingPathComponent("eb-\(UUID().uuidString)/s.json"))
+    let now = Date()
+    s.speech = (0..<5).map { SpeechAttempt(t: now.addingTimeInterval(Double(-$0) * 60), id: "x", lang: "en", score: 50, heard: "tree", weak: ["three"]) }
+    let p = Coach(store: s).reviewPrompt(now: now)
+    #expect(p.contains("often misheard"))
+    #expect(p.contains("three"))
+    let st = Coach(store: s).speechStats(now: now)
+    #expect(st.avg == 50)
+    #expect(st.weak.first?.word == "three")
+}
+
+@Test func reviewPromptSkipsSpeakingWithFewAttempts() {
+    let s = Store(url: FileManager.default.temporaryDirectory.appendingPathComponent("eb-\(UUID().uuidString)/s.json"))
+    s.speech = [SpeechAttempt(t: Date(), id: "x", lang: "en", score: 50, heard: "", weak: ["a"])]
+    #expect(!Coach(store: s).reviewPrompt().contains("often misheard"))
+}
+
+@Test func applySpeakingCreatesSet() {
+    let s = Store(url: FileManager.default.temporaryDirectory.appendingPathComponent("eb-\(UUID().uuidString)/s.json"))
+    let raw = #"{"summary":"ok","focus":[],"items":[],"speaking":{"summary":"Звук th.","items":[{"kind":"phrase","en":"Three things","ru":"Три вещи","ex":"Three things matter."}]}}"#
+    #expect(Coach(store: s).apply(raw))
+    #expect(s.plan?.speaking == "Звук th.")
+    #expect(s.topics.values.contains("Произношение от тренера"))
+}

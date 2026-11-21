@@ -40,9 +40,11 @@ public struct CoachPlan: Codable, Equatable, Sendable {
     public var date: Date
     public var summary: String
     public var focus: [String]
+    // Отдельный разбор произношения
+    public var speaking: String?
 
-    public init(date: Date, summary: String, focus: [String]) {
-        self.date = date; self.summary = summary; self.focus = focus
+    public init(date: Date, summary: String, focus: [String], speaking: String? = nil) {
+        self.date = date; self.summary = summary; self.focus = focus; self.speaking = speaking
     }
 }
 
@@ -197,6 +199,30 @@ public struct Coach {
         return parts.joined(separator: " ")
     }
 
+    // MARK: произношение
+
+    public struct SpeechStats: Sendable {
+        public var count: Int
+        public var avg: Int
+        public var weak: [(word: String, misses: Int)]
+        public var solid: [String]
+    }
+
+    // За 14 дней: средняя оценка, слова со сбоями (≥2), слова без сбоев (≥3 попыток)
+    public func speechStats(now: Date = Date()) -> SpeechStats {
+        let recent = store.speech.filter { now.timeIntervalSince($0.t) < 14 * 86_400 }
+        let avg = recent.isEmpty ? 0 : recent.map(\.score).reduce(0, +) / recent.count
+        var miss: [String: Int] = [:]
+        for a in recent { for w in Set(a.weak) { miss[w, default: 0] += 1 } }
+        let weak = miss.filter { $0.value >= 2 }.sorted { $0.value > $1.value }.prefix(20).map { (word: $0.key, misses: $0.value) }
+        var said: [String: Int] = [:]
+        for a in recent where a.score >= Pronunciation.passScore {
+            for w in Set(AnswerCheck.normalize(a.heard)) where miss[w] == nil { said[w, default: 0] += 1 }
+        }
+        let solid = said.filter { $0.value >= 3 }.sorted { $0.value > $1.value }.prefix(20).map(\.key)
+        return SpeechStats(count: recent.count, avg: avg, weak: Array(weak), solid: solid)
+    }
+
     // MARK: разбор от Claude (только на маке)
 
     public func reviewPrompt(language: String = "English", now: Date = Date()) -> String {
@@ -216,19 +242,28 @@ public struct Coach {
             let rules = store.rules.filter { g.rules.contains($0.id) }.map { "\($0.title) (key \($0.id.dropFirst(2)))" }
             goalText = "Learner's own goal for this week: \"\(g.title)\", \(daysLeft(g, now: now)) days left, progress \(Int(goalProgress(g) * 100))%. Rules: \(rules.joined(separator: "; ")). Sample material: \(sample.joined(separator: " | "))"
         }
+        let sp = speechStats(now: now)
+        var speakText = ""
+        var speakFormat = ""
+        if sp.count >= 5 {
+            speakText = "Speaking (on-device speech recognition, 0-100, \(sp.count) attempts in 14 days): avg \(sp.avg); often misheard: \(sp.weak.map { "\($0.word) ×\($0.misses)" }.joined(separator: ", ")); solid: \(sp.solid.joined(separator: ", "))"
+            speakFormat = #", "speaking":{"summary":"2-3 sentences in Russian: which words sound wrong, which sound is the likely cause, how to practise it, what improved","items":[{"kind":"phrase"|"word","en":"...","ru":"...","ex":"..."}]}"#
+        }
         return """
         You are a personal \(language) tutor for a Russian speaker (level \((store.profile.level ?? .b1).title)) whose aim is to speak freely on work calls and understand videos without subtitles.
         Analyse their recent results and decide what to drill next.
         Accuracy by topic: \(stats.joined(separator: "; "))
         Accuracy by skill: \(skills.joined(separator: "; "))
         Recent mistakes: \(mistakes.joined(separator: "; "))
+        \(speakText)
         \(goalText)
         Reply ONLY with JSON:
         {"summary":"2-3 short sentences in Russian addressed to the learner: what is weak, what to focus on today, what can be skipped",
          "focus":["2-4 short focus labels in Russian"],
          "items":[{"kind":"phrase"|"word","en":"...","ru":"...","ex":"example sentence"}],
-         "rules":[...], "drills":[...]}
+         "rules":[...], "drills":[...]\(speakFormat)}
         items: 10-15 NEW items that target exactly the weak spots and the goal (not repeating material above).
+        \(speakFormat.isEmpty ? "" : "speaking.items: 6-10 short items with the same difficult sounds/words, taken from the learner's topics where possible.")
         rules/drills: for weak grammar or the goal rules write 8-12 new drills, reusing existing rule keys where they fit; may be empty.
         \(Grammar.format.replacingOccurrences(of: "Reply ONLY with JSON:", with: "Format for rules and drills:"))
         """
@@ -240,7 +275,12 @@ public struct Coach {
         guard let data = Claude.extractJSON(raw),
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let summary = obj["summary"] as? String else { return false }
-        store.plan = CoachPlan(date: now, summary: summary, focus: (obj["focus"] as? [String]) ?? [])
+        let speaking = obj["speaking"] as? [String: Any]
+        store.plan = CoachPlan(date: now, summary: summary, focus: (obj["focus"] as? [String]) ?? [], speaking: speaking?["summary"] as? String)
+        if let rows = speaking?["items"], let rd = try? JSONSerialization.data(withJSONObject: rows) {
+            let items = ContentGenerator.parse(String(decoding: rd, as: UTF8.self), level: store.profile.level ?? .b1, topic: "")
+            if !items.isEmpty { store.addSet(title: "Произношение от тренера", items: items) }
+        }
         if let rows = obj["items"], let rd = try? JSONSerialization.data(withJSONObject: rows) {
             let level = store.profile.level ?? .b1
             let items = ContentGenerator.parse(String(decoding: rd, as: UTF8.self), level: level, topic: "")
