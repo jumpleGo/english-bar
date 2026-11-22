@@ -84,14 +84,47 @@ public struct QuizBuilder {
         let extraGrammar = scope == .learned && goalDrills.isEmpty
             ? grammarQuiz(ruleId: nil, count: coach.weakSkills().contains(.grammar) ? 3 : 2, now: now) : []
         let grammar = goalDrills + extraGrammar
-        let qs = picked.prefix(max(0, count - grammar.count)).enumerated().map { i, item in
+        let chosen = Array(picked.prefix(max(0, count - grammar.count)))
+        var kinds = chosen.enumerated().map { i, item in
             var kind = cycle[i % cycle.count]
             if kind == .build && item.en.split(separator: " ").count < 3 { kind = .meaning }
             if kind == .speaking && item.kind == .word { kind = .reverse }
             if kind == .listening && !listeningEnabled { kind = .meaning }
-            return question(kind, for: item)
-        } + grammar
+            return kind
+        }
+        kinds = ensureTyping(kinds, protect: Set(scope == .learned ? coach.weakSkills().prefix(2) : []))
+        let qs = zip(kinds, chosen).map { question($0, for: $1) } + grammar
         return goal == nil ? qs : qs.shuffled()
+    }
+
+    // Доля письменного перевода (рус → англ): в коротком тесте цикл до него не доходил
+    public static let typingShare = 0.25
+
+    // Гарантируем ~25% вопросов «напишите по-английски», равномерно по тесту; слабые навыки не вытесняем
+    func ensureTyping(_ kinds: [QuestionKind], protect: Set<QuestionKind>) -> [QuestionKind] {
+        guard !kinds.isEmpty else { return kinds }
+        let need = max(1, Int((Double(kinds.count) * Self.typingShare).rounded()))
+        var out = kinds
+        var have = out.filter { $0 == .typing }.count
+        guard have < need else { return out }
+        // Сначала заменяем выбор английского (ближайший родственник); голосовые вопросы не трогаем
+        let order: [QuestionKind] = [.reverse, .meaning, .listening, .build]
+        let step = Double(out.count) / Double(need)
+        for slot in 0..<need where have < need {
+            let target = Int(Double(slot) * step + step / 2)
+            if out[target] == .typing { continue }
+            // Ищем ближайший к целевой позиции заменяемый вопрос
+            let candidates = out.indices.filter { order.contains(out[$0]) && !protect.contains(out[$0]) }
+                .sorted { a, b in
+                    let da = abs(a - target), db = abs(b - target)
+                    if da != db { return da < db }
+                    return (order.firstIndex(of: out[a]) ?? 0) < (order.firstIndex(of: out[b]) ?? 0)
+                }
+            guard let i = candidates.first else { break }
+            out[i] = .typing
+            have += 1
+        }
+        return out
     }
 
     // Тест по правилам: просроченные и с ошибками — первыми, потом новые

@@ -58,21 +58,13 @@ public final class SpeechListener: ObservableObject {
         request = req
         let input = engine.inputNode
         input.removeTap(onBus: 0)
-        input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { buf, _ in req.append(buf) }
+        let format = input.outputFormat(forBus: 0)
+        // Нет входа (микрофон занят или недоступен) — installTap с нулевым форматом роняет приложение
+        guard format.sampleRate > 0, format.channelCount > 0 else { return false }
+        input.installTap(onBus: 0, bufferSize: 1024, format: format, block: Self.tapBlock(req))
         engine.prepare()
         do { try engine.start() } catch { input.removeTap(onBus: 0); return false }
-        task = r.recognitionTask(with: req) { [weak self] result, error in
-            Task { @MainActor in
-                guard let self else { return }
-                if let result {
-                    self.last = result
-                    self.partial = result.bestTranscription.formattedString
-                }
-                if error != nil || result?.isFinal == true {
-                    if self.finished == nil { self.failed = true; self.stopAudio() } else { self.complete() }
-                }
-            }
-        }
+        task = r.recognitionTask(with: req, resultHandler: Self.resultBlock(self))
         listening = true
         return true
     }
@@ -104,6 +96,31 @@ public final class SpeechListener: ObservableObject {
         finished?.resume(returning: [])
         finished = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    // Замыкания для аудиопотока и распознавателя собираются вне MainActor:
+    // иначе в Swift 6 они наследуют изоляцию главного потока, и рантайм роняет
+    // приложение на первом же буфере с микрофона (проверка очереди не на main)
+    nonisolated private static func tapBlock(_ req: SFSpeechAudioBufferRecognitionRequest) -> AVAudioNodeTapBlock {
+        { buf, _ in req.append(buf) }
+    }
+
+    nonisolated private static func resultBlock(_ listener: SpeechListener) -> @Sendable (SFSpeechRecognitionResult?, Error?) -> Void {
+        { [weak listener] result, error in
+            let failed = error != nil
+            // Результат распознавания неизменяемый — передать на main безопасно
+            nonisolated(unsafe) let result = result
+            Task { @MainActor in
+                guard let self = listener else { return }
+                if let result {
+                    self.last = result
+                    self.partial = result.bestTranscription.formattedString
+                }
+                if failed || result?.isFinal == true {
+                    if self.finished == nil { self.failed = true; self.stopAudio() } else { self.complete() }
+                }
+            }
+        }
     }
 
     private func stopAudio() {

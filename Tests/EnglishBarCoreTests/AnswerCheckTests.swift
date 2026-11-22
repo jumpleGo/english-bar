@@ -32,3 +32,26 @@ import Testing
     #expect(q.answer == "I'm late")
     #expect(q.options.isEmpty)
 }
+
+@Test func typedIgnoresArticlesAndContractions() {
+    #expect(AnswerCheck.typed("I need car", expected: "I need a car.").ok)
+    #expect(AnswerCheck.typed("i do not know", expected: "I don't know").ok)
+    #expect(AnswerCheck.typed("I don't know", expected: "I do not know").ok)
+    #expect(!AnswerCheck.typed("I know", expected: "I don't know").ok)
+}
+
+@Test func quizAlwaysHasTypingShare() {
+    let s = Store(url: FileManager.default.temporaryDirectory.appendingPathComponent("eb-\(UUID().uuidString)/s.json"))
+    let t = Tutor(store: s)
+    for it in s.items.prefix(30) { t.record(itemId: it.id, correct: true, skill: "meaning") }
+    for voice in [false, true] {
+        var b = QuizBuilder(store: s)
+        b.speakingEnabled = false
+        b.phoneVoice = voice
+        let qs = b.quiz(scope: .learned, count: 8).filter { $0.kind != .grammar }
+        let typing = qs.filter { $0.kind == .typing }
+        #expect(typing.count >= 1)
+        #expect(typing.count >= Int((Double(qs.count) * QuizBuilder.typingShare).rounded()))
+        #expect(typing.allSatisfy { $0.prompt == $0.item.ru && $0.answer == $0.item.en })
+    }
+}

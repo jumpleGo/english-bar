@@ -38,11 +38,34 @@ public enum AnswerCheck {
             else if e.count >= 4 && distance(e, g) <= 1 { oks.append(true); typo = true }
             else { oks.append(false) }
         }
-        let ok = got.count == exp.count && oks.allSatisfy { $0 }
+        // Зачёт — по смысловым словам: артикли не важны, сокращения равны полной форме
+        let gc = core(got), ec = core(exp)
+        let ok = gc.count == ec.count && zip(ec, gc).allSatisfy { similar($0, $1) }
+        if ok && zip(ec, gc).contains(where: { $0 != $1 }) { typo = true }
+        // При зачёте пропущенный артикль не красим красным
+        if ok { oks = exp.map { _ in true } }
         let words = shown.count == exp.count
             ? zip(shown, oks).map { TypedWord(word: $0, ok: $1) }
             : zip(exp, oks).map { TypedWord(word: $0, ok: $1) }
         return TypedResult(ok: ok, typo: ok && typo, words: words)
+    }
+
+    static let articles: Set<String> = ["a", "an", "the"]
+    // Ключи без апострофа: normalize его выкидывает. Двусмысленные (its, well, were, id, lets) не раскрываем
+    static let contractions: [String: [String]] = [
+        "im": ["i", "am"], "youre": ["you", "are"], "theyre": ["they", "are"],
+        "hes": ["he", "is"], "shes": ["she", "is"], "thats": ["that", "is"], "whats": ["what", "is"],
+        "theres": ["there", "is"], "ive": ["i", "have"], "youve": ["you", "have"], "weve": ["we", "have"],
+        "theyve": ["they", "have"], "ill": ["i", "will"], "youll": ["you", "will"], "itll": ["it", "will"],
+        "youd": ["you", "would"], "dont": ["do", "not"], "doesnt": ["does", "not"], "didnt": ["did", "not"],
+        "isnt": ["is", "not"], "arent": ["are", "not"], "wasnt": ["was", "not"], "werent": ["were", "not"],
+        "havent": ["have", "not"], "hasnt": ["has", "not"], "wont": ["will", "not"], "wouldnt": ["would", "not"],
+        "cant": ["can", "not"], "cannot": ["can", "not"], "couldnt": ["could", "not"], "shouldnt": ["should", "not"],
+    ]
+
+    // Смысловые слова: без артиклей, сокращения раскрыты
+    static func core(_ words: [String]) -> [String] {
+        words.flatMap { contractions[$0] ?? [$0] }.filter { !articles.contains($0) }
     }
 
     // Сопоставление слов эталона со сказанным/введённым: LCS с допуском похожих слов
