@@ -8,6 +8,8 @@ public struct Memory: Codable, Equatable, Sendable {
     public var due: Date
     public var lapses: Int
     public var seen: Int
+    // Когда карточку последний раз показывали (для круга по всей базе)
+    public var shown: Date?
 
     // Уверенно знает: пауза до повтора 14+ дней — слово уходит из активных
     public var isMastered: Bool { interval >= 14 }

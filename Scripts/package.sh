@@ -32,3 +32,4 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 PLIST
 codesign --force --deep --sign - "$APP"
 echo "Готово: $(pwd)/$APP"
+./Scripts/clean-copies.sh

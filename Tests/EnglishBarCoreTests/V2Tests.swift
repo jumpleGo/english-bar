@@ -140,3 +140,53 @@ private func freshStore() -> Store {
     for id in s.items.prefix(7).map(\.id) { t.markKnown(id) }
     #expect(s.profile.level == .b1)
 }
+
+// Длинная сессия: карточки идут по кругу по всей базе, а не по десятку «просроченных»
+@Test func longSessionCyclesWholeVocabulary() {
+    let s = Store(url: FileManager.default.temporaryDirectory.appendingPathComponent("eb-\(UUID().uuidString)/s.json"))
+    let words = (0..<40).map { Item(id: "m:w\($0)", kind: .word, en: "w\($0)", ru: "с\($0)", example: "", topic: "", level: .b1) }
+    s.addSet(title: "Урок", items: words)
+    let key = s.topics.first { $0.value == "Урок" }!.key
+    s.profile.enabledSets = [key]
+    let t = Tutor(store: s)
+    var now = Date()
+    var recent: [String] = []
+    var order: [String] = []
+    // Три круга: «Дальше» каждую минуту, часть карточек «Знаю», часть «Сложно»
+    for i in 0..<120 {
+        let it = t.nextForBar(now: now, excluding: Set(recent))
+        t.markShown(it, now: now)
+        if i % 3 == 0 { t.markKnown(it.id, now: now) }
+        recent = Array((recent + [it.id]).suffix(15))
+        order.append(it.id)
+        now = now.addingTimeInterval(60)
+    }
+    let ids = Set(words.map(\.id))
+    // Первые 40 показов — все слова набора без повторов
+    #expect(Set(order.prefix(40)) == ids)
+    // И дальше каждые 50 показов охватывают почти всю базу
+    #expect(Set(order[40..<90]).count >= 35)
+    #expect(Set(order[70..<120]).count >= 35)
+}
+
+// Просроченное по-прежнему первым, но показанная без ответа карточка не возвращается сразу
+@Test func dueFirstButShownDueDoesNotLoop() {
+    let s = Store(url: FileManager.default.temporaryDirectory.appendingPathComponent("eb-\(UUID().uuidString)/s.json"))
+    let words = (0..<10).map { Item(id: "m:d\($0)", kind: .word, en: "d\($0)", ru: "д\($0)", example: "", topic: "", level: .b1) }
+    s.addSet(title: "Срок", items: words)
+    s.profile.enabledSets = [s.topics.first { $0.value == "Срок" }!.key]
+    let t = Tutor(store: s)
+    let now = Date()
+    for w in words {
+        t.markShown(w, now: now.addingTimeInterval(-86_400))
+        t.markKnown(w.id, now: now.addingTimeInterval(-86_400))
+    }
+    t.markHard("m:d3", now: now.addingTimeInterval(-3600))
+    // d3 просрочено и не показывалось после срока — первым
+    #expect(t.nextForBar(now: now).id == "m:d3")
+    t.markShown(words[3], now: now)
+    #expect(t.nextForBar(now: now.addingTimeInterval(60)).id != "m:d3")
+    // Ошибка снова — вернётся через 10 минут
+    t.markHard("m:d3", now: now)
+    #expect(t.nextForBar(now: now.addingTimeInterval(700)).id == "m:d3")
+}

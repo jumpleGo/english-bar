@@ -36,36 +36,57 @@ public struct Tutor {
         return out.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
     }
 
+    // Просроченное, но ещё не показанное после наступления срока.
+    // Показанная без ответа карточка не должна крутиться по кругу как вечно просроченная.
+    func dueUnshown(now: Date) -> [Item] {
+        due(now: now).filter { item in
+            guard let m = store.memory[item.id], let s = m.shown else { return true }
+            return s < m.due
+        }
+    }
+
+    // Круг по всей базе: давно не показанные (и ни разу не показанные) первыми, среди ближайших — случайно
+    func rotation(excluding: Set<String>) -> Item? {
+        let cands = pool.filter { !excluding.contains($0.id) }
+            .sorted { (store.memory[$0.id]?.shown ?? .distantPast) < (store.memory[$1.id]?.shown ?? .distantPast) }
+        return cands.prefix(5).randomElement()
+    }
+
     // Что показать из цели: просроченное, новое, затем ещё не выученное
     func goalCandidate(now: Date, excluding: Set<String>) -> Item? {
         guard let g = coach.activeGoal(now: now) else { return nil }
         let items = coach.goalItems(g).filter { !excluding.contains($0.id) }
-        if let d = items.filter({ (store.memory[$0.id]?.due ?? .distantFuture) <= now }).min(by: { store.memory[$0.id]!.due < store.memory[$1.id]!.due }) { return d }
+        let ready = Set(dueUnshown(now: now).map(\.id))
+        if let d = items.filter({ ready.contains($0.id) }).min(by: { store.memory[$0.id]!.due < store.memory[$1.id]!.due }) { return d }
         if let f = items.first(where: { store.memory[$0.id] == nil }) { return f }
-        return items.filter { !(store.memory[$0.id]?.isMastered ?? false) }.randomElement()
+        // Не выученное из цели — давно не показанное первым, чтобы не крутить одни и те же
+        return items.filter { !(store.memory[$0.id]?.isMastered ?? false) }
+            .sorted { (store.memory[$0.id]?.shown ?? .distantPast) < (store.memory[$1.id]?.shown ?? .distantPast) }
+            .prefix(3).randomElement()
     }
 
     // excluding — недавно показанные, чтобы «Дальше» не возвращала ту же фразу
     public func nextForBar(now: Date, excluding: Set<String> = []) -> Item {
         // Цель недели занимает свою долю показов (по умолчанию 60%)
         if let g = coach.activeGoal(now: now), roll() < g.share, let it = goalCandidate(now: now, excluding: excluding) { return it }
-        let dueList = due(now: now).filter { !excluding.contains($0.id) }
+        let dueList = dueUnshown(now: now).filter { !excluding.contains($0.id) }
         if let d = dueList.first(where: { pool.contains($0) }) ?? dueList.first { return d }
         if let f = fresh().first(where: { !excluding.contains($0.id) }) { return f }
-        // Всё выучено и не просрочено — ближайшее по сроку среди активных
-        let active = pool.filter { !(store.memory[$0.id]?.isMastered ?? false) && !excluding.contains($0.id) }
-        if let a = active.min(by: { (store.memory[$0.id]?.due ?? now) < (store.memory[$1.id]?.due ?? now) }) { return a }
+        // Просроченное кончилось, новых нет — идём по кругу по всей базе, а не по десятку активных
+        if let r = rotation(excluding: excluding) { return r }
         return pool.min { (store.memory[$0.id]?.due ?? now) < (store.memory[$1.id]?.due ?? now) } ?? store.items.first ?? Item(id: "empty", kind: .phrase, en: "EnglishBar", ru: "Нет фраз — пополните базу", example: "", topic: "calls", level: .b1)
     }
 
     // Элемент показан в статус-баре: попадает в «пройденное»
     public func markShown(_ item: Item, now: Date) {
         store.bump("cards", now: now)
-        if store.memory[item.id] == nil {
-            var m = Memory.new(now: now)
-            m.due = now.addingTimeInterval(3600)
-            store.memory[item.id] = m
-        }
+        var m = store.memory[item.id] ?? {
+            var n = Memory.new(now: now)
+            n.due = now.addingTimeInterval(3600)
+            return n
+        }()
+        m.shown = now
+        store.memory[item.id] = m
     }
 
     // skill — вид задания, picked — что выбрал (для разбора ошибок)

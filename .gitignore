@@ -1,3 +1,5 @@
 .build/
 *.app
 .superpowers/
+ios/build-sim
+polyglot/ios/build-sim
