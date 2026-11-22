@@ -14,7 +14,7 @@
 |---|---|
 | `Sources/EnglishBarCore/` | общее ядро (Mac и iPhone): модели, SRS, Store, тесты, тренер, Claude |
 | `Sources/EnglishBar/` | Mac-приложение: `App.swift` (меню, таймеры, разбор), `QuizView`, `BarCard`, `RulesView`, `MaterialsView`, `GrammarInbox`, `Player`, `Services` (Kokoro, Whisper), `SyncServer` |
-| `Tests/EnglishBarCoreTests/` | тесты ядра (Swift Testing), сейчас 68 |
+| `Tests/EnglishBarCoreTests/` | тесты ядра (Swift Testing), сейчас 77 |
 | `ios/` | iPhone: `App/` (HomeView, PhoneQuizView, `VoiceDrill.swift` — голос и ввод, общий с Полиглотом, SyncClient, Notifier, IslandSweeper в App.swift), `Widget/` (виджеты, IslandWidget), `Shared/` (стиль, IslandQuiz, WidgetState, шрифты), `Shots/` (цель для рендера виджетов в PNG), `project.yml` (xcodegen) |
 | `polyglot/` | `Content/*.json` (≈190 фраз на язык, с lit/exRu), `Audio/<lang>/`, `ios/`, `tools/` (генерация контента и аудио) |
 | `design/` | фоны, иконка Gelato |
@@ -24,6 +24,7 @@
 ## Ключевые модули ядра
 - `Models.swift` — `Item` (en, ru, example, exRu, lit, topic…).
 - `SRS.swift` — интервальное повторение.
+- `Dialogue.swift` — разбор диалогов для озвучки: метки «A:», «B -», «Tom:», «A：» не читаются, реплики по говорящим; `cacheKey` — отдельный ключ кеша озвучки диалогов (мак и iPhone).
 - `Store.swift` — `store.json`: items, память, log ответов (до 20 000), goals, plan, stats.
   `save()` сначала сливает с диском (лог объединением, цели по `updated`, статистика по максимуму) — пишут несколько процессов, без этого терялись цели и прогресс. Новые поля добавлять в `Snapshot` и в `mergeVolatile`.
   `Store.device` = `mac` / `phone`, статистика по ключу `device|день` хранится навсегда.
@@ -34,14 +35,14 @@
 - `AnswerCheck.swift` — проверка введённого перевода (регистр, пунктуация, апострофы, 1 опечатка на слово ≥ 4 букв) и выравнивание слов.
 - `Pronunciation.swift` — оценка произношения 0–100 по распознаванию (good 1 / unsure 0.6 / bad 0, zh — по иероглифам), засчитано ≥ 70; `SpeechAttempt` — журнал.
 - `SpeechListener.swift` (только iOS) — микрофон + `SFSpeechRecognizer`, строго на устройстве.
-- Ловушки: `Item.traps/trapsRu` — почти правильные варианты, Claude дописывает их в `Explainer.step`; без них `QuizBuilder.options` берёт ближайшие по словам.
+- Ловушки: `Item.traps/trapsRu` — трудные неверные варианты (та же часть речи и форма, близкая длина, близкий смысл/тема, типичные путаницы), Claude дописывает их в `Explainer.step` (промпт `trapsPrompt`). `Item.trapsV` — версия промпта; `Explainer.needsTraps` = нет ловушек, нет `trapsRu` или `trapsV < Explainer.trapsVersion` → перегенерация пачками по 40 (сначала встречавшиеся). Подняв `trapsVersion`, перегенерируешь все. Без ловушек `QuizBuilder.options` ранжирует кандидатов того же вида по `similarity`: общие слова и корни, тот же набор, окончание, длина и число слов.
 - Виды вопросов: + `typing` (написать перевод), `echo` (повторить за диктором). Мак: цикл с одним `speaking` и `typing`; телефон/Полиглот (`phoneVoice`): ~2 голосовых из 6. `QuizBuilder.ensureTyping` гарантирует `typing` ≥25% (минимум 1) вопросов теста, заменяя `reverse`/`meaning`/`listening`/`build`, но не голосовые и не слабые навыки (Полиглот потом меняет `typing` на `reverse`). `AnswerCheck.typed` прощает регистр, пунктуацию, одну опечатку в слове от 4 букв, артикли a/an/the и сокращения (`don't` = `do not`).
 - `Grammar.swift` — правила и упражнения из скринов домашки.
 - `Claude.swift` — вызов локального `claude -p`.
 
 ## ИИ, голос, речь — откуда берутся
 - **Claude**: локальный CLI `claude -p` по подписке (`~/.local/bin/claude`, `/opt/homebrew/bin/claude`). Запуск с чистым окружением и `USER`, иначе не видит логин. API-ключей нет. На iPhone claude нет — всё через мак.
-- **Голос**: Kokoro (onnx) через `uv run` и `Resources/kokoro_tts.py`, модель в `~/Library/Application Support/EnglishBar/kokoro/`, кеш — `voice-cache/`. Системного робот-голоса нет (убран специально). iPhone скачивает озвучку с мака (`/voice`), недостающее догружает по запросу.
+- **Голос**: Kokoro (onnx) через `uv run` и `Resources/kokoro_tts.py`, модель в `~/Library/Application Support/EnglishBar/kokoro/`, кеш — `voice-cache/`. Системного робот-голоса нет (убран специально). iPhone скачивает озвучку с мака (`/voice`), недостающее догружает по запросу. Диалоги: Kokoro озвучивает реплики разными голосами (выбранный + `NeuralVoice.partner` — тот же акцент, другой пол) и склеивает с паузой 0,35 с (`parts` в задании `kokoro_tts.py`); системный запасной голос на маке — другой голос или пониженный тон. Полиглот: `polyglot/tools/gen_audio.py` делает то же при предозвучке (китайский — `zm_yunxi` вторым голосом).
 - **Распознавание**: мак — `whisper-cli` + `ggml-base.en.bin` там же; iPhone и Полиглот — распознавание Apple офлайн (язык надо скачать в настройках диктовки), без ключей.
 - **Ночной разбор** включает блок «Говорение» (если ≥ 5 попыток за 14 дней): `plan.speaking` и набор «Произношение от тренера».
 - **Куки YouTube**: `Resources/chrome_cookies.py` (лог `chrome-import.log`).
@@ -49,7 +50,7 @@
 ## Данные
 - Mac: `~/Library/Application Support/EnglishBar/` — `store.json`, `inbox/` (скрины домашки), `kokoro/`, `piper/`, `voice-cache/`, whisper-модель.
 - `Memory.shown` — когда карточку последний раз показали (`markShown`); опционально, старые базы читаются. Отдельного слияния не нужно — едет внутри `memory`.
-- `Store.speech` — попытки произношения (до 5 000, слияние по `t|id` в `mergeVolatile`); `CoachPlan.speaking`; `Item.traps/trapsRu` (при merge дозаполняются).
+- `Store.speech` — попытки произношения (до 5 000, слияние по `t|id` в `mergeVolatile`); `CoachPlan.speaking`; `Item.traps/trapsRu/trapsV` (при merge берутся, если своих нет или удалённая `trapsV` новее; это поле `Item`, не `Snapshot`, поэтому `mergeVolatile` не трогали).
 - iPhone: app group `group.dev.emil.englishbar.shared` (приложение + виджеты). Полиглот — `group.dev.emil.polyglot.shared`.
 
 ## Синхронизация Mac ↔ iPhone
@@ -98,6 +99,8 @@ cd polyglot/ios && ./install.sh        # Полиглот
 - Блог (gelato.education): репо `ai-platform-learn-gelato-blog`, пост в `src/lib/blog.ts`, картинки `public/blog/english-bar/`. Пуш в main → сборка Docker в GitHub → деплой на VM `pipo-prod` (`sudo -u emil /home/emil/deploy.sh`, аккаунт gcloud emiltmob4).
 
 ## Журнал изменений
+- 2026-11-22 — озвучка диалогов читала метки говорящих («эй», «би»). Метки вырезаются (`Dialogue.parse`), реплики звучат двумя голосами; кеш озвучки диалогов с новым ключом, поэтому старые записи не используются. В Полиглоте переозвучены 2 китайских диалога.
+- 2026-11-22 — варианты в тестах на выбор были очевидными: у фраз без `trapsRu`/`traps` недостающие варианты брались почти случайно (при нуле общих слов — 6 случайных), а старый промпт просил отличие «в одной детали». Новый промпт (v2) требует ту же часть речи, длину, близкий смысл и путаницы; старые ловушки помечены как устаревшие и перегенерируются фоном на маке (`explainMissing` по таймеру 30 с, пачка 40 фраз за вызов Claude, пока есть что делать; вне «тишины»), на телефон приходят синхронизацией. Локальный подбор — по похожести, а не случайно.
 - 2026-11-22: `Scripts/clean-copies.sh` удаляет промежуточные сборки (build, build-sim, DerivedData) и снимает их регистрацию в Launchpad; вызывается в конце `package.sh`. Суть продукта (повторение материалов от преподавателя, без курса с нуля) записана в CLAUDE.md.
 - 2026-11-22 — карточки «по кругу»: показанная, но не оценённая карточка оставалась просроченной навсегда, и `nextForBar` бесконечно крутил ~16 таких (15 исключались как недавние), а после новых брал ближайшее по сроку из активных. Добавлено `Memory.shown`, фильтр `dueUnshown` и круг по всей базе (`rotation`); цель тоже берёт давно не показанное.
 - 2026-11-22 — краш при начале речи в голосовых упражнениях: ядро собирается в Swift 6, и замыкания `installTap`/`recognitionTask` внутри `@MainActor SpeechListener` наследовали изоляцию main — рантайм ронял приложение на первом аудиобуфере. Замыкания теперь строятся в `nonisolated static`-функциях; плюс проверка нулевого формата входа перед `installTap`.

@@ -369,14 +369,26 @@ public enum Explainer {
         return n
     }
 
+    // Версия промпта ловушек: поднять — и старые ловушки перегенерируются пачками в step
+    public static let trapsVersion = 2
+
     public static func trapsPrompt(_ items: [Item], language: String = "English") -> String {
-        let rows = items.map { "{\"id\":\"\($0.id)\",\"text\":\"\($0.en)\",\"ru\":\"\($0.ru)\"}" }.joined(separator: ",\n")
+        let rows = items.map { "{\"id\":\"\($0.id)\",\"text\":\"\($0.en)\",\"ru\":\"\($0.ru)\",\"topic\":\"\($0.topic)\"}" }.joined(separator: ",\n")
         return """
-        For each \(language) phrase write 3 WRONG answer options for a multiple-choice test that look almost identical
-        to the correct one and differ in exactly one detail: tense, preposition, article, word order or a close word.
-        Same length, plausible, but clearly wrong for someone who knows the details. Do the same for the Russian translation
-        (trapsRu: 3 Russian variants that differ in one meaningful detail, so only the right one matches the phrase).
-        Phrases: [\(rows)]
+        You write distractors for a multiple-choice vocabulary test for a Russian speaker (B1–B2) learning \(language).
+        For each item give 3 WRONG options for both directions. They must be HARD: a learner who only vaguely remembers
+        the item should hesitate. Rules for every distractor:
+        - same part of speech and same grammatical form as the correct answer (verb phrase → verb phrase, noun → noun, idiom → idiom);
+        - similar length and structure (±30% characters, same number of words where possible);
+        - close in meaning or topic: near-synonyms, a related idiom with a different nuance, a word that is easy to confuse
+          (false friends, similar spelling or sound, typical learner confusions), or the same phrase with one key word changed;
+        - each must be a natural, real expression, but definitely NOT a correct translation of this item;
+        - never an obviously unrelated phrase, never a paraphrase that is also correct.
+        traps: 3 \(language) options (for "choose the \(language) phrase for this Russian").
+        trapsRu: 3 Russian options (for "choose the Russian translation"), same style and register as "ru".
+        Example: "not a big deal" / "ничего страшного" → traps ["not a big chance","no big surprise","not a good deal"],
+        trapsRu ["ничего особенного","не так уж важно","ничего не поделаешь"].
+        Items: [\(rows)]
         Reply ONLY with a JSON array of {"id":"...","traps":["...","...","..."],"trapsRu":["...","...","..."]}.
         """
     }
@@ -389,10 +401,16 @@ public enum Explainer {
             guard let id = r["id"] as? String, let i = store.items.firstIndex(where: { $0.id == id }),
                   let t = r["traps"] as? [String], t.count >= 2 else { continue }
             store.items[i].traps = t
-            store.items[i].trapsRu = r["trapsRu"] as? [String]
+            store.items[i].trapsRu = r["trapsRu"] as? [String] ?? []
+            store.items[i].trapsV = trapsVersion
             n += 1
         }
         return n
+    }
+
+    // Ловушки нужно (пере)сделать: их нет, нет русских или сделаны старым промптом
+    public static func needsTraps(_ it: Item) -> Bool {
+        it.traps == nil || it.trapsRu == nil || (it.trapsV ?? 1) < trapsVersion
     }
 
     // Один шаг дозаполнения: сначала упражнения, потом фразы, которые уже встречались
@@ -410,8 +428,8 @@ public enum Explainer {
             guard let raw = try? await Claude.ask(itemsPrompt(batch), timeout: 240) else { return 0 }
             return applyItems(raw, to: store)
         }
-        // Ловушки: сначала фразы, которые уже встречались
-        let noTraps = store.items.filter { $0.traps == nil }
+        // Ловушки: сначала фразы, которые уже встречались; старые слабые — перегенерируем
+        let noTraps = store.items.filter(needsTraps)
         let tb = Array((noTraps.filter { store.memory[$0.id] != nil } + noTraps.filter { store.memory[$0.id] == nil }).prefix(40))
         guard !tb.isEmpty, let raw = try? await Claude.ask(trapsPrompt(tb), timeout: 240) else { return 0 }
         return applyTraps(raw, to: store)

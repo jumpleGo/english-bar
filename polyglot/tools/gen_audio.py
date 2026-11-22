@@ -1,7 +1,28 @@
 # Озвучка базы «Полиглота» заранее: Kokoro (китайский через misaki, испанский, французский), Piper (немецкий)
 # Запуск: uv run --python 3.12 --with kokoro-onnx --with soundfile --with "misaki[zh]" --with piper-tts python gen_audio.py <lang>
-import hashlib, json, os, subprocess, sys, tempfile
+import hashlib, json, os, re, subprocess, sys, tempfile
+import numpy as np
 import soundfile as sf
+
+# Метки говорящих диалога («A:», «B -», «Tom:») — как Dialogue.parse в EnglishBarCore
+LABEL = re.compile(r'(?:^|(?<=[\n.!?。！？…"”»)]))[ \t]*(?:([A-Z])[ \t]*(?:[:：]|[ \t][-–—](?=[ \t]))|([A-Z][a-z]{1,14})[ \t]*[:：])[ \t]*', re.M)
+
+
+def dialogue(text):
+    """Реплики [(говорящий, текст)] или None, если это не диалог."""
+    ms = list(LABEL.finditer(text))
+    if len(ms) < 2 or text[:ms[0].start()].strip():
+        return None
+    names, lines = [], []
+    for i, m in enumerate(ms):
+        body = text[m.end():ms[i + 1].start() if i + 1 < len(ms) else len(text)].strip()
+        if not body:
+            continue
+        name = m.group(1) or m.group(2)
+        if name not in names:
+            names.append(name)
+        lines.append((names.index(name), body))
+    return lines if len(names) >= 2 else None
 
 lang = sys.argv[1]
 root = os.path.join(os.path.dirname(__file__), "..")
@@ -47,10 +68,29 @@ else:
             s, r = k.create(text, voice=cfg, speed=0.92, lang=kl)
         sf.write(wav, s, r)
 
+# Голос собеседника в диалогах: другой пол
+partner = {"zh": "zm_yunxi", "es": "em_alex", "fr": "ff_siwis"}
+
 for i, t in enumerate(texts):
     wav = tempfile.mktemp(suffix=".wav")
     try:
-        synth(t, wav)
+        lines = dialogue(t)
+        if lines and lang != "de":
+            # Диалог: метки не читаем, реплики разными голосами с паузой между ними
+            main, chunks, rate = cfg, [], 24000
+            for n, (who, line) in enumerate(lines):
+                cfg = main if who % 2 == 0 else partner[lang]
+                synth(line, wav)
+                s, rate = sf.read(wav, dtype="float32")
+                if n:
+                    chunks.append(np.zeros(int(rate * 0.35), dtype="float32"))
+                chunks.append(s)
+            cfg = main
+            sf.write(wav, np.concatenate(chunks), rate)
+        elif lines:
+            synth(" ".join(l for _, l in lines), wav)
+        else:
+            synth(t, wav)
         # Сжимаем в m4a: ~15 КБ на фразу
         subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", "48000", wav, os.path.join(out_dir, name(t))], check=True)
     except Exception as e:

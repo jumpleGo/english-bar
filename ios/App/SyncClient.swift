@@ -175,7 +175,8 @@ enum PhoneVoice {
     }
 
     static func path(_ text: String) -> URL {
-        let h = SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+        // Ключ как на маке: у диалогов свой, без старых записей с прочитанными метками
+        let h = SHA256.hash(data: Data(Dialogue.cacheKey(text).utf8)).map { String(format: "%02x", $0) }.joined()
         return dir.appendingPathComponent(String(h.prefix(24)) + ".m4a")
     }
 

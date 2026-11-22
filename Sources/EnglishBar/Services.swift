@@ -18,6 +18,17 @@ final class Speaker {
             ?? AVSpeechSynthesisVoice(language: "en-US")
     }()
 
+    // Голос собеседника в диалоге: английский другого пола, иначе любой другой английский
+    private lazy var partnerVoice: AVSpeechSynthesisVoice? = {
+        guard let main = voice else { return nil }
+        let en = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("en-") && $0.identifier != main.identifier }
+        let other = en.filter { $0.gender != main.gender && $0.gender != .unspecified }
+        return other.first { $0.language == main.language && $0.quality != .default }
+            ?? other.first { $0.language == main.language }
+            ?? other.first
+            ?? en.first { $0.language == main.language }
+    }()
+
     private var player: AVAudioPlayer?
     private var lastRequest = UUID()
 
@@ -37,10 +48,18 @@ final class Speaker {
             }
             return
         }
-        let u = AVSpeechUtterance(string: text)
-        u.voice = voice
-        u.rate = slow ? 0.38 : 0.48
-        synth.speak(u)
+        // Диалог — реплики по очереди разными голосами, метки говорящих не читаем
+        let lines = Dialogue.parse(text) ?? [Dialogue.Line(speaker: 0, text: text)]
+        for line in lines {
+            let u = AVSpeechUtterance(string: line.text)
+            let alt = line.speaker % 2 == 1
+            u.voice = alt ? (partnerVoice ?? voice) : voice
+            // Второго голоса нет — отличаем собеседника высотой
+            if alt && partnerVoice == nil { u.pitchMultiplier = 0.8 }
+            u.rate = slow ? 0.38 : 0.48
+            u.postUtteranceDelay = lines.count > 1 ? 0.25 : 0
+            synth.speak(u)
+        }
     }
 
     private func play(_ url: URL, slow: Bool) {
@@ -77,7 +96,20 @@ enum NeuralVoice {
         uv != nil && FileManager.default.fileExists(atPath: modelDir.appendingPathComponent("kokoro-v1.0.onnx").path)
     }
 
-    private struct Job { let text: String; let out: URL; let voice: String; let lang: String }
+    // parts — реплики диалога со своими голосами; пусто для обычной фразы
+    private struct Part: Encodable { let text: String; let voice: String }
+    private struct Job { let text: String; let out: URL; let voice: String; let lang: String; let parts: [Part] }
+    private struct Wire: Encodable { let text: String; let out: String; let voice: String; let lang: String; let parts: [Part] }
+
+    // Голос собеседника: тот же акцент, другой пол
+    static func partner(of v: String) -> String {
+        switch v.prefix(2) {
+        case "af": return "am_michael"
+        case "am": return "af_heart"
+        case "bf": return "bm_george"
+        default: return "bf_emma"
+        }
+    }
 
     private static var server: Process?
     private static var input: FileHandle?
@@ -89,7 +121,7 @@ enum NeuralVoice {
     private static var waiters: [String: [(URL?) -> Void]] = [:]
 
     static func file(_ text: String) -> URL {
-        let digest = SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+        let digest = SHA256.hash(data: Data(Dialogue.cacheKey(text).utf8)).map { String(format: "%02x", $0) }.joined()
         return cacheDir.appendingPathComponent(String(digest.prefix(24)) + ".wav")
     }
 
@@ -103,7 +135,11 @@ enum NeuralVoice {
         background.removeAll()
     }
 
-    private static func job(_ text: String) -> Job { Job(text: text, out: file(text), voice: voice, lang: lang) }
+    private static func job(_ text: String) -> Job {
+        let voices = [voice, partner(of: voice)]
+        let parts = (Dialogue.parse(text) ?? []).map { Part(text: $0.text, voice: voices[$0.speaker % 2]) }
+        return Job(text: text, out: file(text), voice: voice, lang: lang, parts: parts)
+    }
 
     // Срочно: нужна прямо сейчас (вызывать с главного потока)
     static func request(_ text: String, done: @escaping (URL?) -> Void) {
@@ -133,8 +169,8 @@ enum NeuralVoice {
         guard let j = next else { return }
         inFlight = j
         try? FileManager.default.createDirectory(at: j.out.deletingLastPathComponent(), withIntermediateDirectories: true)
-        let obj: [String: String] = ["text": j.text, "out": j.out.path, "voice": j.voice, "lang": j.lang]
-        if var data = try? JSONSerialization.data(withJSONObject: obj) {
+        let wire = Wire(text: j.text, out: j.out.path, voice: j.voice, lang: j.lang, parts: j.parts)
+        if var data = try? JSONEncoder().encode(wire) {
             data.append(0x0A)
             input?.write(data)
         }

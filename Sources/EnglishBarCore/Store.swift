@@ -228,7 +228,10 @@ public final class Store: @unchecked Sendable {
             guard let i = items.firstIndex(where: { $0.id == it.id }) else { continue }
             if items[i].lit == nil { items[i].lit = it.lit }
             if items[i].exRu == nil { items[i].exRu = it.exRu }
-            if items[i].traps == nil { items[i].traps = it.traps; items[i].trapsRu = it.trapsRu }
+            // Ловушки берём, если своих нет или у удалённых версия новее
+            if it.traps != nil, items[i].traps == nil || (it.trapsV ?? 0) > (items[i].trapsV ?? 0) {
+                items[i].traps = it.traps; items[i].trapsRu = it.trapsRu; items[i].trapsV = it.trapsV
+            }
         }
         for (k, t) in remote.profile.customSets where profile.customSets[k] == nil {
             profile.customSets[k] = t

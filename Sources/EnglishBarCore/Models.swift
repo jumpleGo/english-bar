@@ -33,6 +33,8 @@ public struct Item: Codable, Identifiable, Hashable, Sendable {
     // Почти правильные варианты для тестов: англ. и рус.
     public var traps: [String]?
     public var trapsRu: [String]?
+    // Версия промпта, которым сделаны ловушки; nil — самые первые (слабые), их перегенерируем
+    public var trapsV: Int?
 
     public init(id: String, kind: ItemKind, en: String, ru: String, example: String, topic: String, level: Level, tr: String? = nil, lit: String? = nil, exRu: String? = nil) {
         self.id = id; self.kind = kind; self.en = en; self.ru = ru

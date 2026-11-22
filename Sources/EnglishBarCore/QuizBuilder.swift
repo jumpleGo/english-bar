@@ -148,11 +148,13 @@ public struct QuizBuilder {
     public func question(_ kind: QuestionKind, for item: Item) -> Question {
         switch kind {
         case .meaning, .listening:
-            let opts = options(correct: item.ru, traps: item.trapsRu, from: store.items.filter { $0.kind == item.kind }.map(\.ru))
+            let p = pool(for: item)
+            let opts = options(correct: item.ru, traps: item.trapsRu, from: p.map(\.ru), sameTopic: Set(p.filter { $0.topic == item.topic }.map(\.ru)))
             let prompt = kind == .meaning ? item.en : "Прослушайте и выберите перевод"
             return Question(kind: kind, item: item, prompt: prompt, options: opts, answer: item.ru)
         case .reverse:
-            let opts = options(correct: item.en, traps: item.traps, from: store.items.filter { $0.kind == item.kind }.map(\.en))
+            let p = pool(for: item)
+            let opts = options(correct: item.en, traps: item.traps, from: p.map(\.en), sameTopic: Set(p.filter { $0.topic == item.topic }.map(\.en)))
             return Question(kind: kind, item: item, prompt: item.ru, options: opts, answer: item.en)
         case .build:
             let words = item.en.split(separator: " ").map(String.init)
@@ -172,21 +174,39 @@ public struct QuizBuilder {
         }
     }
 
-    // Варианты: сначала ловушки от Claude, недостающие — самые похожие по словам и длине
-    func options(correct: String, traps: [String]?, from all: [String]) -> [String] {
+    // Кандидаты в варианты: того же вида (слово/фраза), кроме самой карточки
+    func pool(for item: Item) -> [Item] {
+        store.items.filter { $0.kind == item.kind && $0.id != item.id }
+    }
+
+    // Насколько вариант похож на правильный ответ: общие слова и корни, длина, число слов, тот же набор
+    static func similarity(_ s: String, to correct: String, sameTopic: Bool) -> Double {
+        let a = AnswerCheck.normalize(correct), b = AnswerCheck.normalize(s)
+        guard !a.isEmpty, !b.isEmpty else { return -10 }
+        // Корень — первые 4 буквы: «опаздываю»/«опоздал» не совпадут, но «running»/«run» и падежи — да
+        let stem: (String) -> String = { String($0.prefix(4)) }
+        let shared = Double(Set(a).intersection(b).count)
+        let stems = Double(Set(a.map(stem)).intersection(b.map(stem)).count)
+        let la = Double(correct.count), lb = Double(s.count)
+        let lenGap = abs(la - lb) / max(la, lb)
+        let wordGap = Double(abs(a.count - b.count))
+        // Окончание последнего слова — грубая замена части речи и формы (-ing, -ed, -ться, -ние)
+        let tail = a.last.map { String($0.suffix(2)) } == b.last.map { String($0.suffix(2)) } ? 1.0 : 0
+        return shared * 3 + stems * 1.5 + (sameTopic ? 2 : 0) + tail - lenGap * 4 - wordGap
+    }
+
+    // Варианты: сначала ловушки от Claude, недостающие — самые похожие на правильный ответ
+    func options(correct: String, traps: [String]?, from all: [String], sameTopic: Set<String> = []) -> [String] {
         let key = AnswerCheck.normalize(correct)
         var used: Set<[String]> = [key]
         var picked: [String] = []
         for t in traps ?? [] where picked.count < 3 && used.insert(AnswerCheck.normalize(t)).inserted { picked.append(t) }
         if picked.count < 3 {
-            let words = Set(key)
-            let near = Array(Set(all)).filter { !used.contains(AnswerCheck.normalize($0)) }.map { s -> (String, Int, Int) in
-                let w = AnswerCheck.normalize(s)
-                return (s, Set(w).intersection(words).count, abs(s.count - correct.count))
-            }.sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.2 < $1.2 }
-            let common = near.filter { $0.1 > 0 }.map(\.0)
-            let top = common.prefix(3) + near.filter { $0.1 == 0 }.prefix(6).map(\.0).shuffled()
-            for s in top where picked.count < 3 && used.insert(AnswerCheck.normalize(s)).inserted { picked.append(s) }
+            // Небольшой шум только разводит равные по похожести, порядок по похожести сохраняется
+            let ranked = Array(Set(all)).filter { !used.contains(AnswerCheck.normalize($0)) }
+                .map { ($0, Self.similarity($0, to: correct, sameTopic: sameTopic.contains($0)) + Double.random(in: 0..<0.3)) }
+                .sorted { $0.1 > $1.1 }
+            for (s, _) in ranked where picked.count < 3 && used.insert(AnswerCheck.normalize(s)).inserted { picked.append(s) }
         }
         return ([correct] + picked).shuffled()
     }
