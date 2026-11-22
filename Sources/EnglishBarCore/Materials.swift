@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 // Разбор своих материалов: слова, фразы или любой текст → элементы набора
 public enum Materials {
