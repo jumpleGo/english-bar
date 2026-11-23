@@ -14,16 +14,20 @@ struct PhoneQuizView: View {
     @State private var matching: PairMatchingState?
     @State private var matchingPrepared = false
     @State private var matchingError = false
+    @State private var audioResult: Bool?
+    @State private var audioToken: UUID?
+    @State private var active = true
+    @State private var skippedAudio = 0
 
     private var questionTotal: Int { questions.count + (matching == nil ? 0 : 1) }
-    private var answerTotal: Int { questions.count + (matching?.items.count ?? 0) }
+    private var answerTotal: Int { questions.count - skippedAudio + (matching?.items.count ?? 0) }
 
     var body: some View {
         ZStack(alignment: .top) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     HStack {
-                        Button("Закрыть", action: close).font(Gel.manrope(15))
+                        Button("Закрыть", action: finish).font(Gel.manrope(15))
                         Spacer()
                         Text(title).font(Gel.hand(20)).foregroundStyle(Gel.blue).lineLimit(1)
                         Spacer()
@@ -43,10 +47,12 @@ struct PhoneQuizView: View {
         .foregroundStyle(Gel.navy)
         .background { paper.ignoresSafeArea() }
         .onAppear {
+            active = true
             guard !matchingPrepared else { return }
             matching = QuizBuilder(store: state.store).matchingForQuiz(questions)
             matchingPrepared = true
         }
+        .onDisappear { active = false; stopAudio() }
     }
 
     private var paper: some View {
@@ -61,11 +67,21 @@ struct PhoneQuizView: View {
             Text(q.prompt).font(Gel.manrope(q.kind == .grammar ? 21 : 24)).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             if q.kind == .listening || q.kind == .meaning || q.kind == .echo {
-                Button { PhoneSpeaker.shared.say(q.item.en, slow: q.kind == .listening) } label: { Image(systemName: "speaker.wave.2.fill") }
+                Button { playQuestion(q, slow: q.kind == .listening) } label: { Image(systemName: "speaker.wave.2.fill") }
                     .buttonStyle(GelButtonStyle(primary: true))
             }
         }
-        .onAppear { if q.kind == .listening || q.kind == .echo { PhoneSpeaker.shared.say(q.item.en) } }
+        .task(id: q.id) { if !Task.isCancelled, needsAudio(q) { playQuestion(q) } }
+        if needsAudio(q), picked == nil {
+            if audioResult == false {
+                Text("Звук недоступен. Проверьте связь с компьютером.")
+                    .font(Gel.manrope(15)).foregroundStyle(Gel.red)
+                Button("Повторить попытку") { playQuestion(q) }.buttonStyle(GelButtonStyle(primary: true))
+                Button("Пропустить без оценки") { skipAudio(q) }.buttonStyle(GelButtonStyle())
+            } else if audioResult == nil {
+                Text("Загружаем звук…").font(Gel.manrope(15))
+            }
+        }
         // Упражнение на правило: перевод предложения виден сразу (если задание не на русском)
         if q.kind == .grammar, !q.item.ru.isEmpty, q.prompt.range(of: "\\p{Cyrillic}", options: .regularExpression) == nil {
             Text(q.item.ru).font(Gel.manrope(15, heavy: false)).foregroundStyle(Gel.blue).fixedSize(horizontal: false, vertical: true)
@@ -75,10 +91,11 @@ struct PhoneQuizView: View {
             Text(q.item.en).font(Gel.manrope(20)).foregroundStyle(Gel.blue).fixedSize(horizontal: false, vertical: true)
         }
         if q.kind == .echo || q.kind == .speaking {
-            VoiceDrill(expected: q.answer, locale: "en-US", say: { PhoneSpeaker.shared.say($0) }, locked: picked != nil) { score, words, heard in
+            VoiceDrill(expected: q.answer, locale: "en-US", say: { _ in playQuestion(q) }, locked: picked != nil || (q.kind == .echo && audioResult != true)) { score, words, heard in
                 voiceAttempt(q, score: score, words: words, heard: heard)
             }
             .id(q.id)
+            .disabled(q.kind == .echo && audioResult != true)
         } else if q.kind == .typing {
             TypingDrill(expected: q.answer) { r, text in
                 choose(r.ok ? q.answer : text, q, ok: r.ok)
@@ -97,11 +114,13 @@ struct PhoneQuizView: View {
                             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Gel.navy).offset(y: 4))
                     }
                     .buttonStyle(.plain)
+                    .disabled(needsAudio(q) && audioResult != true)
                 }
             }
         }
         if picked == nil {
             Button(q.kind == .echo || q.kind == .speaking ? "Не могу сейчас говорить" : "Не знаю") { choose("—", q) }.buttonStyle(GelButtonStyle())
+                .disabled(needsAudio(q) && audioResult != true)
         } else {
             feedback(q)
         }
@@ -260,13 +279,15 @@ struct PhoneQuizView: View {
     private var summary: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("\(correct) из \(answerTotal)").font(Gel.manrope(38))
-            Text(correct == answerTotal ? "Без ошибок" : "Ошибки вернутся на повторение чуть позже").font(Gel.hand(22)).foregroundStyle(Gel.blue)
-            Button("Готово", action: close).buttonStyle(GelButtonStyle(primary: true, big: true))
+            Text(answerTotal == 0 ? "Нет ответов для оценки" : correct == answerTotal ? "Без ошибок" : "Ошибки вернутся на повторение чуть позже").font(Gel.hand(22)).foregroundStyle(Gel.blue)
+            if skippedAudio > 0 { Text("Без звука пропущено: \(skippedAudio) — без оценки.").font(Gel.manrope(15)) }
+            Button("Готово", action: finish).buttonStyle(GelButtonStyle(primary: true, big: true))
         }
     }
 
     // Попытка произношения: в журнал пишется каждая, засчитывается первая
     private func voiceAttempt(_ q: Question, score: Int, words: [SpokenWord], heard: String) {
+        guard isCurrent(q), !needsAudio(q) || audioResult == true else { return }
         state.store.speech.append(SpeechAttempt(t: Date(), id: q.item.id, lang: "en", score: score, heard: heard,
                                                 weak: words.filter { $0.grade != .good }.map(\.word)))
         if picked == nil {
@@ -277,17 +298,52 @@ struct PhoneQuizView: View {
     }
 
     private func choose(_ opt: String, _ q: Question, ok known: Bool? = nil, speak: Bool = true) {
-        guard picked == nil else { return }
+        guard isCurrent(q), picked == nil, !needsAudio(q) || audioResult == true else { return }
         picked = opt
         let ok = known ?? (opt == q.answer)
         if ok { correct += 1 }
         state.tutor.record(itemId: q.item.id, correct: ok, skill: q.kind.rawValue, picked: opt)
         Stats.bump(correct: ok)
         state.save()
-        if speak { PhoneSpeaker.shared.say(q.item.en) }
+        if speak { audioToken = PhoneSpeaker.shared.say(q.item.en) }
     }
 
+    private func needsAudio(_ q: Question) -> Bool { q.kind == .listening || q.kind == .echo }
+
+    private func isCurrent(_ q: Question) -> Bool {
+        active && index < questions.count && questions[index].id == q.id
+    }
+
+    private func playQuestion(_ q: Question, slow: Bool = false) {
+        guard isCurrent(q) else { return }
+        if needsAudio(q), picked == nil { audioResult = nil }
+        audioToken = PhoneSpeaker.shared.say(q.item.en, slow: slow) { ok in
+            guard isCurrent(q), picked == nil, needsAudio(q) else { return }
+            audioResult = ok
+        }
+    }
+
+    private func stopAudio() {
+        audioResult = nil
+        if let token = audioToken { PhoneSpeaker.shared.cancel(token) }
+        audioToken = nil
+    }
+
+    private func skipAudio(_ q: Question) {
+        guard isCurrent(q), picked == nil, needsAudio(q), audioResult == false else { return }
+        skippedAudio += 1
+        advance()
+    }
+
+    private func finish() { active = false; stopAudio(); close() }
+
     private func next() {
+        guard index < questionTotal, picked != nil || matching?.isFinished == true else { return }
+        advance()
+    }
+
+    private func advance() {
+        stopAudio()
         picked = nil
         built = []
         matchingError = false

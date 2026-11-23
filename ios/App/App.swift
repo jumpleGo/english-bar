@@ -43,7 +43,8 @@ final class AppState: ObservableObject {
     }
 }
 
-// Озвучка на iPhone — системный голос лучшего доступного качества
+// Озвучка с мака; системный запасной голос не включаем.
+@MainActor
 final class PhoneSpeaker {
     static let shared = PhoneSpeaker()
     private let synth = AVSpeechSynthesizer()
@@ -54,35 +55,54 @@ final class PhoneSpeaker {
 
     private var player: AVAudioPlayer?
 
-    func say(_ text: String, slow: Bool = false) {
-        // После записи сессия остаётся в режиме measurement и выключенной — без явного возврата звук молчит
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .default, options: [.duckOthers])
-        try? session.setActive(true)
+    private var attempt = UUID()
+
+    func cancel(_ token: UUID? = nil) {
+        guard token == nil || token == attempt else { return }
+        attempt = UUID()
         synth.stopSpeaking(at: .immediate)
-        player?.stop()
-        pending = nil
-        // Голос с мака (Kokoro), если уже скачан; иначе системный
-        if let url = PhoneVoice.file(text), let p = try? AVAudioPlayer(contentsOf: url) {
-            p.enableRate = true
-            p.rate = slow ? 0.8 : 1.0
-            player = p
-            p.play()
-            return
-        }
-        // Нет в кеше — просим мак озвучить сейчас; системный робот-голос не включаем
-        guard let ep = SyncClient.lastEndpoint else { return }
-        let code = Shared.defaults.string(forKey: "syncCode") ?? ""
-        let wanted = text
-        pending = wanted
-        Task {
-            guard let r = await HTTP.request(ep, path: "/voice", code: code, body: Data(wanted.utf8)), r.status == 200, !r.body.isEmpty else { return }
-            PhoneVoice.save(r.body, for: wanted)
-            await MainActor.run { if self.pending == wanted { self.say(wanted, slow: slow) } }
-        }
+        player?.stop(); player = nil
     }
 
-    private var pending: String?
+    @discardableResult
+    func say(_ text: String, slow: Bool = false, completion: ((Bool) -> Void)? = nil) -> UUID {
+        cancel()
+        let token = attempt
+        // После записи сессия остаётся в режиме measurement и выключенной — без явного возврата звук молчит
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.playback, mode: .default, options: [.duckOthers])
+            try session.setActive(true)
+        } catch {
+            completion?(false)
+            return token
+        }
+        if let url = PhoneVoice.file(text), play(try? AVAudioPlayer(contentsOf: url), slow: slow) {
+            completion?(true)
+            return token
+        }
+        // Нет в кеше — просим мак озвучить сейчас; системный робот-голос не включаем
+        guard let ep = SyncClient.lastEndpoint else { completion?(false); return token }
+        let code = Shared.defaults.string(forKey: "syncCode") ?? ""
+        Task {
+            let r = await HTTP.request(ep, path: "/voice", code: code, body: Data(text.utf8))
+            guard self.attempt == token else { return }
+            guard let r, r.status == 200, !r.body.isEmpty else { completion?(false); return }
+            let ok = self.play(try? AVAudioPlayer(data: r.body), slow: slow)
+            if ok { PhoneVoice.save(r.body, for: text) }
+            completion?(ok)
+        }
+        return token
+    }
+
+    private func play(_ p: AVAudioPlayer?, slow: Bool) -> Bool {
+        guard let p else { return false }
+        p.enableRate = true
+        p.rate = slow ? 0.8 : 1.0
+        guard p.prepareToPlay(), p.play() else { return false }
+        player = p
+        return true
+    }
 }
 
 @main
