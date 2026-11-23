@@ -73,10 +73,10 @@ public struct QuizBuilder {
         let picked = Array(items.prefix(count))
         // Чередуем виды вопросов, упор на слух и речь; слабые навыки — чаще
         var cycle: [QuestionKind] = phoneVoice
-            ? [.listening, .echo, .meaning, .cloze, .typing, .speaking, .reverse]
+            ? [.listening, .echo, .meaning, .typing, .speaking, .reverse]
             : speakingEnabled
-            ? [.listening, .meaning, .build, .cloze, .speaking, .reverse, .typing]
-            : [.listening, .meaning, .build, .cloze, .reverse, .typing]
+            ? [.listening, .meaning, .build, .speaking, .reverse, .typing]
+            : [.listening, .meaning, .build, .reverse, .typing]
         if scope == .learned {
             for k in coach.weakSkills().prefix(2) where k != .grammar && ((k != .speaking && k != .echo) || speakingEnabled || phoneVoice) && (k != .echo || phoneVoice) {
                 cycle.insert(k, at: 1); cycle.append(k)
@@ -93,8 +93,18 @@ public struct QuizBuilder {
             if kind == .listening && !listeningEnabled { kind = .meaning }
             return kind
         }
-        kinds = ensureTyping(kinds, protect: Set(scope == .learned ? coach.weakSkills().prefix(2) : []))
-        let qs = zip(kinds, chosen).map { question($0, for: $1) } + grammar
+        let protected = Set(scope == .learned ? coach.weakSkills().prefix(2) : [])
+        kinds = ensureTyping(kinds, protect: protected)
+        // Пропуск занимает место выбора ответа после обеспечения ввода, не сдвигая голос и слабые навыки.
+        var hasCloze = kinds.contains(.cloze)
+        let qs = zip(kinds, chosen).map { kind, item in
+            if !hasCloze, [.meaning, .reverse].contains(kind), !protected.contains(kind),
+               let cloze = clozeQuestion(for: item) {
+                hasCloze = true
+                return cloze
+            }
+            return question(kind, for: item)
+        } + grammar
         return goal == nil ? qs : qs.shuffled()
     }
 
@@ -213,7 +223,8 @@ public struct QuizBuilder {
     }
 
     private func clozeQuestion(for item: Item) -> Question? {
-        guard item.kind == .phrase, !item.en.contains("___") else { return nil }
+        guard store.profile.customSets[item.topic] != nil,
+              item.kind == .phrase, !item.en.contains("___") else { return nil }
         let words = Self.clozeWords(in: item.en)
         guard words.count >= 3 else { return nil }
         let content = words.filter { Self.clozeContentWord($0.word) }
@@ -223,7 +234,7 @@ public struct QuizBuilder {
         guard let omitted = (unique.isEmpty ? content : unique).randomElement() else { return nil }
         // Варианты только из других материалов, без ловушек или вызова ИИ.
         let phraseKeys = Set(words.map { Self.clozeKey($0.word) })
-        let alternatives = store.items.filter { $0.id != item.id }
+        let alternatives = store.items.filter { $0.id != item.id && store.profile.customSets[$0.topic] != nil }
             .flatMap { Self.clozeWords(in: $0.en).map(\.word) }
             .filter { Self.clozeContentWord($0) && !phraseKeys.contains(Self.clozeKey($0)) }
         let opts = options(correct: omitted.word, traps: nil, from: alternatives)
