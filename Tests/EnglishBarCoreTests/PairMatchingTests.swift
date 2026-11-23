@@ -1,0 +1,136 @@
+import Foundation
+import Testing
+@testable import EnglishBarCore
+
+private func matchingItem(_ en: String, _ ru: String, kind: ItemKind = .word) -> Item {
+    Item(id: "m:" + en, kind: kind, en: en, ru: ru, example: "", topic: "lesson", level: .b1)
+}
+
+private let matchingItems = [matchingItem("report", "отчёт"), matchingItem("screen", "экран"),
+                             matchingItem("deadline", "срок"), matchingItem("budget", "бюджет")]
+
+private func matchingStore(_ items: [Item], starter: [Item] = []) -> Store {
+    let store = Store(url: FileManager.default.temporaryDirectory
+        .appendingPathComponent("eb-matching-\(UUID().uuidString)/store.json"), starter: starter)
+    store.addSet(title: "Материалы урока", items: items)
+    return store
+}
+
+@Test func pairMatchingBuildsOnlyFromImportedWords() {
+    let imported = Materials.parse("""
+        [{"kind":"word","en":"report","ru":"отчёт","ex":""},
+         {"kind":"word","en":"screen","ru":"экран","ex":""},
+         {"kind":"word","en":"deadline","ru":"срок","ex":""},
+         {"kind":"word","en":"budget","ru":"бюджет","ex":""}]
+        """, setKey: "lesson")
+    let store = matchingStore(imported + [matchingItem("Send the report", "Отправь отчёт", kind: .phrase)],
+                              starter: [matchingItem("harbor", "гавань")])
+    guard case .matching(let state) = QuizBuilder(store: store).matchingTask(for: store.items[1]) else {
+        Issue.record("Ожидались пары из материалов"); return
+    }
+    #expect(state.items.count == 4)
+    #expect(Set(state.items.map(\.id)) == Set(imported.map(\.id)))
+    #expect(state.items.allSatisfy { store.profile.customSets[$0.topic] != nil })
+    #expect(Set(state.wordIDs) == Set(state.translationIDs))
+    #expect(state.wordIDs != state.translationIDs)
+    #expect(state.items.first?.id == store.items[1].id)
+    guard case .fallback(let q) = QuizBuilder(store: store).matchingTask(for: store.items[0]) else {
+        Issue.record("Встроенное слово не должно открывать пары"); return
+    }
+    #expect(q.kind == .meaning)
+}
+
+@Test func pairMatchingFallsBackBelowFourAndAcceptsFour() {
+    for size in 0...4 {
+        let store = matchingStore(Array(matchingItems.prefix(size)), starter: [matchingItem("harbor", "гавань")])
+        let item = size == 0 ? store.items[0] : store.items[1]
+        let task = QuizBuilder(store: store).matchingTask(for: item, fallback: .reverse)
+        if size < 4 {
+            guard case .fallback(let q) = task else {
+                Issue.record("При \(size) парах нужен прежний вопрос"); continue
+            }
+            #expect(q.kind == .reverse)
+            #expect(q.item == item)
+            #expect(q.answer == item.en)
+        } else {
+            guard case .matching(let state) = task else { Issue.record("Четырёх пар достаточно"); return }
+            #expect(state.items.count == 4)
+        }
+    }
+    let store = matchingStore(matchingItems)
+    let item = store.items[0]
+    for count in 0...3 {
+        guard case .fallback(let q) = QuizBuilder(store: store).matchingTask(for: item, count: count,
+                                                                           fallback: .reverse) else {
+            Issue.record("При запросе \(count) пар нужен прежний вопрос"); continue
+        }
+        #expect(q.kind == .reverse)
+        #expect(q.item == item)
+        #expect(q.answer == item.en)
+    }
+}
+
+@Test func pairMatchingRejectsAmbiguousAndEmptyPairs() {
+    let store = matchingStore([matchingItems[0], matchingItem(" Report! ", "доклад"),
+        matchingItem("summary", "ОТЧЁТ!"), matchingItem(" ", "пусто"), matchingItem("blank", "...")])
+    for count in [0, 1, 4] {
+        guard case .fallback(let q) = QuizBuilder(store: store).matchingTask(for: store.items[0], count: count) else {
+            Issue.record("Нет четырёх однозначных пар"); return
+        }
+        #expect(q.kind == .meaning)
+    }
+}
+
+@Test func pairMatchingPinsErrorToWordAndEmitsResultOnce() throws {
+    let store = matchingStore(matchingItems)
+    guard case .matching(var state) = QuizBuilder(store: store).matchingTask(for: store.items[0]) else {
+        Issue.record("Ожидались пары"); return
+    }
+    let a = state.items[0].id, b = state.items[1].id
+    #expect(state.takeResult() == nil)
+    #expect(state.selectTranslation(b) == nil)
+    state.selectWord(a)
+    #expect(state.selectTranslation("unknown") == nil)
+    #expect(state.selectTranslation(b) == false)
+    #expect(state.selectedWordID == a)
+    #expect(state.mistakenIDs == [a])
+    state.selectWord(b)
+    #expect(state.selectTranslation(b) == true)
+    state.selectWord(a)
+    #expect(state.selectTranslation(b) == nil)
+    for item in state.items where !state.matchedIDs.contains(item.id) {
+        state.selectWord(item.id)
+        #expect(state.selectTranslation(item.id) == true)
+    }
+    #expect(state.isFinished)
+    let emitted = state.takeResult()
+    let result = try #require(emitted)
+    #expect(result.map(\.item) == state.items)
+    #expect(result.filter { !$0.ok }.map { $0.item.id } == [a])
+    state.dontKnow()
+    state.selectWord(b)
+    #expect(state.selectTranslation(b) == nil)
+    #expect(state.mistakenIDs == [a])
+    #expect(state.takeResult() == nil)
+}
+
+@Test func pairMatchingDontKnowFinishesRemainingPairs() throws {
+    let store = matchingStore(matchingItems)
+    guard case .matching(var state) = QuizBuilder(store: store).matchingTask(for: store.items[0]) else {
+        Issue.record("Ожидались пары"); return
+    }
+    let first = state.items[0].id
+    state.selectWord(first)
+    #expect(state.selectTranslation(first) == true)
+    state.selectWord(state.items[1].id)
+    state.dontKnow()
+    state.dontKnow()
+    #expect(state.isFinished)
+    #expect(state.selectedWordID == nil)
+    let emitted = state.takeResult()
+    let result = try #require(emitted)
+    #expect(result.count == 4)
+    #expect(result.filter(\.ok).map { $0.item.id } == [first])
+    #expect(state.mistakenIDs == Set(state.items.dropFirst().map(\.id)))
+    #expect(state.takeResult() == nil)
+}
