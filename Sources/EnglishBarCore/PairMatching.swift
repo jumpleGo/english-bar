@@ -67,10 +67,11 @@ extension QuizBuilder {
     // Шаг ядра: интерфейс позже обработает matching; при нехватке пар получит прежний вопрос.
     public func matchingTask(for item: Item, count: Int = 4,
                              fallback: QuestionKind = .meaning) -> PairMatchingTask {
+        let minimumPairCount = 4
         func eligible(_ candidate: Item) -> Bool {
             candidate.kind == .word && store.profile.customSets[candidate.topic] != nil
         }
-        guard count >= 2, let anchor = store.items.first(where: { $0.id == item.id }), eligible(anchor) else {
+        guard count >= minimumPairCount, let anchor = store.items.first(where: { $0.id == item.id }), eligible(anchor) else {
             return .fallback(question(fallback, for: item))
         }
         var ids = Set<String>(), words = Set<[String]>(), translations = Set<[String]>()
@@ -84,7 +85,7 @@ extension QuizBuilder {
             pairs.append(candidate)
             if pairs.count == count { break }
         }
-        guard pairs.count >= 2, pairs.first?.id == anchor.id else {
+        guard pairs.count >= minimumPairCount, pairs.first?.id == anchor.id else {
             return .fallback(question(fallback, for: item))
         }
         return .matching(PairMatchingState(items: pairs))

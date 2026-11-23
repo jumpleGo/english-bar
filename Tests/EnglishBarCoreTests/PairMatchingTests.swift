@@ -40,20 +40,33 @@ private func matchingStore(_ items: [Item], starter: [Item] = []) -> Store {
     #expect(q.kind == .meaning)
 }
 
-@Test func pairMatchingFallsBackBelowTwoAndAcceptsTwo() {
-    for size in 0...2 {
+@Test func pairMatchingFallsBackBelowFourAndAcceptsFour() {
+    for size in 0...4 {
         let store = matchingStore(Array(matchingItems.prefix(size)), starter: [matchingItem("harbor", "гавань")])
         let item = size == 0 ? store.items[0] : store.items[1]
         let task = QuizBuilder(store: store).matchingTask(for: item, fallback: .reverse)
-        if size < 2 {
-            guard case .fallback(let q) = task else { Issue.record("Нужен прежний вопрос"); return }
+        if size < 4 {
+            guard case .fallback(let q) = task else {
+                Issue.record("При \(size) парах нужен прежний вопрос"); continue
+            }
             #expect(q.kind == .reverse)
             #expect(q.item == item)
             #expect(q.answer == item.en)
         } else {
-            guard case .matching(let state) = task else { Issue.record("Двух пар достаточно"); return }
-            #expect(state.items.count == 2)
+            guard case .matching(let state) = task else { Issue.record("Четырёх пар достаточно"); return }
+            #expect(state.items.count == 4)
         }
+    }
+    let store = matchingStore(matchingItems)
+    let item = store.items[0]
+    for count in 0...3 {
+        guard case .fallback(let q) = QuizBuilder(store: store).matchingTask(for: item, count: count,
+                                                                           fallback: .reverse) else {
+            Issue.record("При запросе \(count) пар нужен прежний вопрос"); continue
+        }
+        #expect(q.kind == .reverse)
+        #expect(q.item == item)
+        #expect(q.answer == item.en)
     }
 }
 
@@ -62,7 +75,7 @@ private func matchingStore(_ items: [Item], starter: [Item] = []) -> Store {
         matchingItem("summary", "ОТЧЁТ!"), matchingItem(" ", "пусто"), matchingItem("blank", "...")])
     for count in [0, 1, 4] {
         guard case .fallback(let q) = QuizBuilder(store: store).matchingTask(for: store.items[0], count: count) else {
-            Issue.record("Нет двух однозначных пар"); return
+            Issue.record("Нет четырёх однозначных пар"); return
         }
         #expect(q.kind == .meaning)
     }
