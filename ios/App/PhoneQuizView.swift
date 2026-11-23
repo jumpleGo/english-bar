@@ -11,6 +11,12 @@ struct PhoneQuizView: View {
     @State private var picked: String?
     @State private var built: [Int] = []
     @State private var correct = 0
+    @State private var matching: PairMatchingState?
+    @State private var matchingPrepared = false
+    @State private var matchingError = false
+
+    private var questionTotal: Int { questions.count + (matching == nil ? 0 : 1) }
+    private var answerTotal: Int { questions.count + (matching?.items.count ?? 0) }
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -21,10 +27,12 @@ struct PhoneQuizView: View {
                         Spacer()
                         Text(title).font(Gel.hand(20)).foregroundStyle(Gel.blue).lineLimit(1)
                         Spacer()
-                        Text("\(min(index + 1, questions.count))/\(questions.count)").font(Gel.manrope(15)).monospacedDigit()
+                        Text("\(min(index + 1, questionTotal))/\(questionTotal)").font(Gel.manrope(15)).monospacedDigit()
                     }
-                    ProgressView(value: Double(index), total: Double(max(questions.count, 1))).tint(Gel.navy)
-                    if index < questions.count { question(questions[index]) } else { summary }
+                    ProgressView(value: Double(index), total: Double(max(questionTotal, 1))).tint(Gel.navy)
+                    if index < questions.count { question(questions[index]) }
+                    else if index == questions.count, let matching { matchingQuestion(matching) }
+                    else { summary }
                 }
                 .padding(20)
                 .padding(.top, 14)
@@ -34,6 +42,11 @@ struct PhoneQuizView: View {
         }
         .foregroundStyle(Gel.navy)
         .background { paper.ignoresSafeArea() }
+        .onAppear {
+            guard !matchingPrepared else { return }
+            matching = QuizBuilder(store: state.store).matchingForQuiz(questions)
+            matchingPrepared = true
+        }
     }
 
     private var paper: some View {
@@ -92,6 +105,99 @@ struct PhoneQuizView: View {
         } else {
             feedback(q)
         }
+    }
+
+    private func matchingQuestion(_ pairs: PairMatchingState) -> some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text("Сопоставьте пары").font(Gel.manrope(12)).opacity(0.6).textCase(.uppercase)
+            Text("Выберите английское слово, затем его перевод.").font(Gel.manrope(20))
+            HStack(alignment: .top, spacing: 12) {
+                matchingColumn(pairs, translations: false)
+                matchingColumn(pairs, translations: true)
+            }
+            if matchingError {
+                Text("Не та пара — попробуйте ещё раз.").font(Gel.manrope(15)).foregroundStyle(Gel.red)
+            }
+            if pairs.isFinished {
+                GelCard {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Верных пар: \(pairs.items.count - pairs.mistakenIDs.count) из \(pairs.items.count)")
+                            .font(Gel.manrope(17))
+                        ForEach(pairs.items, id: \.id) { item in
+                            Text("\(item.en) — \(item.ru)").font(Gel.manrope(15, heavy: false))
+                                .foregroundStyle(pairs.mistakenIDs.contains(item.id) ? Gel.red : Gel.green)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        HStack {
+                            Spacer()
+                            Button("Дальше", action: next).buttonStyle(GelButtonStyle(primary: true))
+                        }
+                    }
+                }
+            } else {
+                Button("Не знаю", action: skipMatching).buttonStyle(GelButtonStyle())
+            }
+        }
+    }
+
+    private func matchingColumn(_ pairs: PairMatchingState, translations: Bool) -> some View {
+        VStack(spacing: 10) {
+            Text(translations ? "Перевод" : "Слово").font(Gel.manrope(12)).opacity(0.6)
+            ForEach(translations ? pairs.translationIDs : pairs.wordIDs, id: \.self) { id in
+                if let item = pairs.items.first(where: { $0.id == id }) {
+                    Button {
+                        if translations { selectMatchingTranslation(id) } else { selectMatchingWord(id) }
+                    } label: {
+                        Text(translations ? item.ru : item.en).font(Gel.manrope(15))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .padding(.horizontal, 10).padding(.vertical, 8)
+                            .foregroundStyle(pairs.matchedIDs.contains(id) ? Gel.cream : Gel.navy)
+                            .background(RoundedRectangle(cornerRadius: 14).fill(matchingFill(id, pairs, translations: translations)))
+                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Gel.navy, lineWidth: 2))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(pairs.isFinished || pairs.matchedIDs.contains(id) || (translations && pairs.selectedWordID == nil))
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func matchingFill(_ id: String, _ pairs: PairMatchingState, translations: Bool) -> Color {
+        if pairs.matchedIDs.contains(id) { return pairs.mistakenIDs.contains(id) ? Gel.red : Gel.green }
+        if !translations, pairs.selectedWordID == id { return Gel.yellow }
+        return Gel.cream
+    }
+
+    private func selectMatchingWord(_ id: String) {
+        guard var pairs = matching else { return }
+        pairs.selectWord(id)
+        matching = pairs
+        matchingError = false
+    }
+
+    private func selectMatchingTranslation(_ id: String) {
+        guard var pairs = matching else { return }
+        matchingError = pairs.selectTranslation(id) == false
+        matching = pairs
+        finishMatching()
+    }
+
+    private func skipMatching() {
+        guard var pairs = matching, !pairs.isFinished else { return }
+        pairs.dontKnow()
+        matching = pairs
+        matchingError = false
+        finishMatching()
+    }
+
+    private func finishMatching() {
+        guard var pairs = matching, let result = pairs.recordResult(in: state.store) else { return }
+        matching = pairs
+        correct += result.filter(\.ok).count
+        for answer in result { Stats.bump(correct: answer.ok) }
+        state.save()
     }
 
     private func buildBody(_ q: Question) -> some View {
@@ -153,8 +259,8 @@ struct PhoneQuizView: View {
 
     private var summary: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("\(correct) из \(questions.count)").font(Gel.manrope(38))
-            Text(correct == questions.count ? "Без ошибок" : "Ошибки вернутся на повторение чуть позже").font(Gel.hand(22)).foregroundStyle(Gel.blue)
+            Text("\(correct) из \(answerTotal)").font(Gel.manrope(38))
+            Text(correct == answerTotal ? "Без ошибок" : "Ошибки вернутся на повторение чуть позже").font(Gel.hand(22)).foregroundStyle(Gel.blue)
             Button("Готово", action: close).buttonStyle(GelButtonStyle(primary: true, big: true))
         }
     }
@@ -184,6 +290,7 @@ struct PhoneQuizView: View {
     private func next() {
         picked = nil
         built = []
+        matchingError = false
         index += 1
     }
 

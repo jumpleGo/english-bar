@@ -61,10 +61,21 @@ public struct PairMatchingState: Sendable {
         resultTaken = true
         return items.map { PairMatchingResult(item: $0, ok: !mistakenIDs.contains($0.id)) }
     }
+
+    // Тот же путь повторения, что у обычного ответа; интерфейс затем сохраняет Store.
+    public mutating func recordResult(in store: Store, now: Date = Date()) -> [PairMatchingResult]? {
+        guard let result = takeResult() else { return nil }
+        let tutor = Tutor(store: store)
+        for answer in result {
+            tutor.record(itemId: answer.item.id, correct: answer.ok, skill: "matching",
+                         picked: answer.ok ? answer.item.ru : "—", now: now)
+        }
+        return result
+    }
 }
 
 extension QuizBuilder {
-    // Шаг ядра: интерфейс позже обработает matching; при нехватке пар получит прежний вопрос.
+    // При нехватке пар интерфейс получает прежний вопрос.
     public func matchingTask(for item: Item, count: Int = 4,
                              fallback: QuestionKind = .meaning) -> PairMatchingTask {
         let minimumPairCount = 4
@@ -89,5 +100,16 @@ extension QuizBuilder {
             return .fallback(question(fallback, for: item))
         }
         return .matching(PairMatchingState(items: pairs))
+    }
+
+    // Дополнительное задание обычного теста; порог и фильтрация остаются в matchingTask.
+    public func matchingForQuiz(_ questions: [Question]) -> PairMatchingState? {
+        guard questions.contains(where: { $0.kind != .grammar }) else { return nil }
+        var seen = Set<String>()
+        for item in questions.map(\.item) + store.items
+            where item.kind == .word && store.profile.customSets[item.topic] != nil && seen.insert(item.id).inserted {
+            if case .matching(let state) = matchingTask(for: item) { return state }
+        }
+        return nil
     }
 }

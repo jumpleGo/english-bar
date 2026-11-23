@@ -134,3 +134,72 @@ private func matchingStore(_ items: [Item], starter: [Item] = []) -> Store {
     #expect(state.mistakenIDs == Set(state.items.dropFirst().map(\.id)))
     #expect(state.takeResult() == nil)
 }
+
+@Test func pairMatchingQuizAvailabilityHasFourPairBoundary() {
+    for size in [3, 4] {
+        for phoneVoice in [false, true] {
+            let store = matchingStore(Array(matchingItems.prefix(size)))
+            var builder = QuizBuilder(store: store)
+            builder.phoneVoice = phoneVoice
+            let questions = builder.quiz(scope: .topic(store.items[0].topic), count: 6)
+            let matching = builder.matchingForQuiz(questions)
+            if size == 3 {
+                #expect(matching == nil)
+            } else {
+                #expect(matching?.items.count == 4)
+                #expect(Set(matching?.items.map(\.id) ?? []) == Set(store.items.map(\.id)))
+            }
+        }
+    }
+}
+
+@Test func pairMatchingQuizSkipsGrammarAndBuiltinWordsAndFindsValidAnchor() {
+    let store = matchingStore([matchingItem(" ", "пусто")] + matchingItems)
+    let builder = QuizBuilder(store: store)
+    #expect(builder.matchingForQuiz([]) == nil)
+    let grammar = Question(kind: .grammar, item: store.items[1], prompt: "Правило", options: [], answer: "")
+    #expect(builder.matchingForQuiz([grammar]) == nil)
+    let questions = [builder.question(.meaning, for: store.items[0])]
+    #expect(builder.matchingForQuiz(questions)?.items.count == 4)
+
+    let builtin = Store(url: FileManager.default.temporaryDirectory
+        .appendingPathComponent("eb-matching-\(UUID().uuidString)/store.json"), starter: matchingItems)
+    let builtinBuilder = QuizBuilder(store: builtin)
+    #expect(builtinBuilder.matchingForQuiz([builtinBuilder.question(.meaning, for: builtin.items[0])]) == nil)
+}
+
+@Test func pairMatchingRecordsEachItemInRepetitionOnce() throws {
+    let store = matchingStore(matchingItems)
+    guard case .matching(var state) = QuizBuilder(store: store).matchingTask(for: store.items[0]) else {
+        Issue.record("Ожидались пары"); return
+    }
+    let now = Date(timeIntervalSince1970: 1_000)
+    #expect(state.recordResult(in: store, now: now) == nil)
+    #expect(store.log.isEmpty)
+    let mistaken = state.items[0].id
+    state.selectWord(mistaken)
+    #expect(state.selectTranslation(state.items[1].id) == false)
+    for item in state.items {
+        state.selectWord(item.id)
+        #expect(state.selectTranslation(item.id) == true)
+    }
+    let emitted = state.recordResult(in: store, now: now)
+    let result = try #require(emitted)
+    #expect(result.count == 4)
+    #expect(result.filter(\.ok).count == 3)
+    #expect(state.recordResult(in: store, now: now) == nil)
+    #expect(store.log.count == 4)
+    #expect(Set(store.log.map(\.id)) == Set(state.items.map(\.id)))
+    #expect(store.log.allSatisfy { $0.skill == "matching" })
+    #expect(store.log.filter { !$0.ok }.map(\.id) == [mistaken])
+    #expect(store.memory[mistaken]?.due == now.addingTimeInterval(600))
+    #expect(store.memory[mistaken]?.lapses == 1)
+    for item in state.items where item.id != mistaken {
+        #expect(store.memory[item.id]?.reps == 1)
+        #expect(store.memory[item.id]?.due == now.addingTimeInterval(86_400))
+    }
+    store.save()
+    let reloaded = Store(url: store.url, starter: [])
+    #expect(reloaded.log.count == 4)
+    #expect(reloaded.memory == store.memory)
+}
