@@ -220,6 +220,7 @@ struct PGQuizView: View {
         case .reverse: "Как сказать"
         case .listening: "На слух"
         case .build: "Соберите фразу"
+        case .cloze: "Вставьте слово"
         case .speaking: "Скажите вслух"
         case .grammar: "Правило"
         case .typing: "Напишите"
