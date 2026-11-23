@@ -39,6 +39,11 @@ final class QuizModel: ObservableObject {
     @Published var micError: String?
     @Published var draft = ""
     @Published var typed: TypedResult?
+    @Published var matching: PairMatchingState?
+    @Published var matchingError = false
+
+    let answerTotal: Int
+    private let matchingTask: PairMatchingState?
 
     private let recorder = Recorder()
 
@@ -47,13 +52,21 @@ final class QuizModel: ObservableObject {
         self.title = title
         self.mode = mode
         switch mode {
-        case .quiz(let qs): total = qs.count
-        case .level: total = LevelTest.length
+        case .quiz(let qs):
+            let task = QuizBuilder(store: store).matchingForQuiz(qs)
+            matchingTask = task
+            total = qs.count + (task == nil ? 0 : 1)
+            answerTotal = qs.count + (task?.items.count ?? 0)
+        case .level:
+            matchingTask = nil
+            total = LevelTest.length
+            answerTotal = LevelTest.length
         }
         advance()
     }
 
     var answered: Bool {
+        if let matching { return matching.isFinished }
         guard let q = question else { return false }
         switch q.kind {
         case .build: return picked != nil
@@ -75,15 +88,43 @@ final class QuizModel: ObservableObject {
 
     func advance() {
         picked = nil; built = []; draft = ""; typed = nil; speak = .idle; micError = nil; markedKnown = false
+        matching = nil; matchingError = false
         switch mode {
         case .quiz(let qs):
-            if index < qs.count { question = qs[index] } else { finish() }
+            if index < qs.count {
+                question = qs[index]
+            } else if index == qs.count, let task = matchingTask {
+                question = nil
+                matching = task
+            } else { finish() }
         case .level(var t):
             if let q = t.next() { question = q; mode = .level(t) } else { finish() }
         }
         if let q = question, q.kind == .listening, !finished {
             Speaker.shared.say(q.item.en)
         }
+    }
+
+    func selectMatchingWord(_ id: String) {
+        guard var state = matching else { return }
+        state.selectWord(id)
+        matching = state
+        matchingError = false
+    }
+
+    func selectMatchingTranslation(_ id: String) {
+        guard var state = matching else { return }
+        matchingError = state.selectTranslation(id) == false
+        matching = state
+        finishMatching()
+    }
+
+    private func finishMatching() {
+        guard var state = matching, let result = state.recordResult(in: store) else { return }
+        matching = state
+        correctCount += result.filter(\.ok).count
+        mistakes += result.filter { !$0.ok }.map(\.item)
+        store.save()
     }
 
     func choose(_ option: String) {
@@ -149,6 +190,14 @@ final class QuizModel: ObservableObject {
     }
 
     func skip() {
+        if var state = matching {
+            guard !state.isFinished else { return }
+            state.dontKnow()
+            matching = state
+            matchingError = false
+            finishMatching()
+            return
+        }
         guard let q = question, !answered else { return }
         if recorder.isRecording { recorder.stop() }
         if q.kind == .speaking {
@@ -210,6 +259,7 @@ struct QuizView: View {
         VStack(alignment: .leading, spacing: 18) {
             header
             if model.finished { summary } else if let q = model.question { card(q) }
+            else if let matching = model.matching { matchingCard(matching) }
             Spacer(minLength: 0)
         }
         .padding(24)
@@ -265,6 +315,67 @@ struct QuizView: View {
         .transition(.opacity.combined(with: .move(edge: .trailing)))
         .id(q.id)
         .animation(.easeOut(duration: 0.25), value: model.answered)
+    }
+
+    private func matchingCard(_ state: PairMatchingState) -> some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Сопоставьте пары").font(.caption.weight(.semibold)).foregroundStyle(.secondary).textCase(.uppercase)
+                Text("Выберите английское слово, затем его перевод.").font(.title3)
+                HStack(alignment: .top, spacing: 12) {
+                    matchingColumn(state, translations: false)
+                    matchingColumn(state, translations: true)
+                }
+                if model.matchingError {
+                    Text("Не та пара — попробуйте ещё раз.").font(.callout).foregroundStyle(.red)
+                }
+                if state.isFinished {
+                    Text("Верных пар: \(state.items.count - state.mistakenIDs.count) из \(state.items.count)")
+                        .font(.callout.weight(.semibold))
+                    ForEach(state.items, id: \.id) { item in
+                        Text("\(item.en) — \(item.ru)").font(.callout)
+                            .foregroundStyle(state.mistakenIDs.contains(item.id) ? Color.red : Color.green)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    HStack {
+                        Spacer()
+                        Button("Дальше", action: model.next).keyboardShortcut(.return, modifiers: []).controlSize(.large)
+                    }
+                } else {
+                    Button("Не знаю", action: model.skip).buttonStyle(.link)
+                }
+            }
+        }
+    }
+
+    private func matchingColumn(_ state: PairMatchingState, translations: Bool) -> some View {
+        VStack(spacing: 8) {
+            Text(translations ? "Перевод" : "Слово").font(.caption).foregroundStyle(.secondary)
+            ForEach(translations ? state.translationIDs : state.wordIDs, id: \.self) { id in
+                if let item = state.items.first(where: { $0.id == id }) {
+                    Button {
+                        if translations { model.selectMatchingTranslation(id) } else { model.selectMatchingWord(id) }
+                    } label: {
+                        Text(translations ? item.ru : item.en)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .padding(.horizontal, 10).padding(.vertical, 6)
+                            .background(RoundedRectangle(cornerRadius: 9).fill(matchingColor(id, state, translations: translations)))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(state.isFinished || state.matchedIDs.contains(id) || (translations && state.selectedWordID == nil))
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func matchingColor(_ id: String, _ state: PairMatchingState, translations: Bool) -> Color {
+        if state.matchedIDs.contains(id) {
+            return state.mistakenIDs.contains(id) ? Color.red.opacity(0.22) : Color.green.opacity(0.25)
+        }
+        if !translations, state.selectedWordID == id { return Color.accentColor.opacity(0.25) }
+        return Color.primary.opacity(0.06)
     }
 
     private func optionsBody(_ q: Question) -> some View {
@@ -407,7 +518,7 @@ struct QuizView: View {
                 Text("Ваш уровень: \(level.title)").font(.largeTitle.weight(.bold))
                 Text("Фразы и тесты подстроены под него. Пройти заново можно в меню.").foregroundStyle(.secondary)
             } else {
-                Text("\(model.correctCount) из \(model.total)").font(.largeTitle.weight(.bold))
+                Text("\(model.correctCount) из \(model.answerTotal)").font(.largeTitle.weight(.bold))
                 Text(model.mistakes.isEmpty ? "Без ошибок." : "Повторим чуть позже:").foregroundStyle(.secondary)
             }
             if model.levelResult == nil {
