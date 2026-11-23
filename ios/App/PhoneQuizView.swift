@@ -205,6 +205,7 @@ struct PhoneQuizView: View {
         case .reverse: return "Как сказать по-английски"
         case .listening: return "На слух"
         case .build: return "Соберите фразу"
+        case .cloze: return "Вставьте слово"
         case .speaking: return "Скажите вслух"
         case .grammar: return "Правило"
         case .typing: return "Напишите по-английски"

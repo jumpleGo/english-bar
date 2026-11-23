@@ -5,6 +5,7 @@ public enum QuestionKind: String, Codable, Sendable {
     case reverse   // рус → выбрать английский
     case listening // услышать → выбрать перевод
     case build     // собрать фразу из слов
+    case cloze     // вставить слово во фразу из материалов
     case speaking  // ответить голосом в ситуации
     case grammar   // упражнение на правило
     case typing    // рус → написать английский
@@ -92,8 +93,18 @@ public struct QuizBuilder {
             if kind == .listening && !listeningEnabled { kind = .meaning }
             return kind
         }
-        kinds = ensureTyping(kinds, protect: Set(scope == .learned ? coach.weakSkills().prefix(2) : []))
-        let qs = zip(kinds, chosen).map { question($0, for: $1) } + grammar
+        let protected = Set(scope == .learned ? coach.weakSkills().prefix(2) : [])
+        kinds = ensureTyping(kinds, protect: protected)
+        // Пропуск занимает место выбора ответа после обеспечения ввода, не сдвигая голос и слабые навыки.
+        var hasCloze = kinds.contains(.cloze)
+        let qs = zip(kinds, chosen).map { kind, item in
+            if !hasCloze, [.meaning, .reverse].contains(kind), !protected.contains(kind),
+               let cloze = clozeQuestion(for: item) {
+                hasCloze = true
+                return cloze
+            }
+            return question(kind, for: item)
+        } + grammar
         return goal == nil ? qs : qs.shuffled()
     }
 
@@ -161,6 +172,8 @@ public struct QuizBuilder {
             var shuffled = words.shuffled()
             if shuffled == words && words.count > 1 { shuffled.reverse() }
             return Question(kind: kind, item: item, prompt: item.ru, options: shuffled, answer: item.en)
+        case .cloze:
+            return clozeQuestion(for: item) ?? question(.meaning, for: item)
         case .grammar:
             if let d = store.drills.first(where: { $0.id == item.id }) { return grammarQuestion(d) }
             return question(.meaning, for: item)
@@ -172,6 +185,63 @@ public struct QuizBuilder {
             let prompt = "Скажите по-английски: «\(item.ru)»"
             return Question(kind: kind, item: item, prompt: prompt, options: [], answer: item.en)
         }
+    }
+
+    // Английские слова с сокращениями и дефисами; диапазоны сохраняют пунктуацию и пробелы фразы.
+    private static let clozeWordPattern = try! NSRegularExpression(
+        pattern: #"(?<![\p{L}\p{N}])[A-Za-z]+(?:['’\-][A-Za-z]+)*(?![\p{L}\p{N}])"#
+    )
+
+    // Артикли, предлоги и служебные слова не выбираем, если есть смысловое слово.
+    private static let clozeFunctionWords = Set("""
+        a an the about above across after against along among around as at before behind below
+        beneath beside between beyond by despite down during except for from in inside into like
+        near of off on onto out outside over past since through throughout till to toward towards
+        under underneath until up upon via with within without i me my mine we us our ours you
+        your yours he him his she her hers it its they them their theirs am is are was were be been
+        being do does did have has had can could may might must shall should will would and or but
+        if that this these those
+        """.split(whereSeparator: { $0.isWhitespace }).map(String.init))
+
+    private static func clozeWords(in text: String) -> [(word: String, range: Range<String.Index>)] {
+        clozeWordPattern.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { match in
+            guard let range = Range(match.range, in: text) else { return nil }
+            return (String(text[range]), range)
+        }
+    }
+
+    private static func clozeKey(_ word: String) -> String {
+        word.lowercased().replacingOccurrences(of: "’", with: "'")
+    }
+
+    private static func clozeContentWord(_ word: String) -> Bool {
+        let key = clozeKey(word)
+        // Сокращения местоимений и вспомогательных глаголов тоже служебные.
+        if AnswerCheck.contractions[AnswerCheck.normalize(word).joined()] != nil { return false }
+        let base = key.split(separator: "'").first.map(String.init) ?? key
+        return !clozeFunctionWords.contains(base)
+    }
+
+    private func clozeQuestion(for item: Item) -> Question? {
+        guard store.profile.customSets[item.topic] != nil,
+              item.kind == .phrase, !item.en.contains("___") else { return nil }
+        let words = Self.clozeWords(in: item.en)
+        guard words.count >= 3 else { return nil }
+        let content = words.filter { Self.clozeContentWord($0.word) }
+        guard !content.isEmpty else { return nil }
+        let counts = Dictionary(words.map { (Self.clozeKey($0.word), 1) }, uniquingKeysWith: +)
+        let unique = content.filter { counts[Self.clozeKey($0.word)] == 1 }
+        guard let omitted = (unique.isEmpty ? content : unique).randomElement() else { return nil }
+        // Варианты только из других материалов, без ловушек или вызова ИИ.
+        let phraseKeys = Set(words.map { Self.clozeKey($0.word) })
+        let alternatives = store.items.filter { $0.id != item.id && store.profile.customSets[$0.topic] != nil }
+            .flatMap { Self.clozeWords(in: $0.en).map(\.word) }
+            .filter { Self.clozeContentWord($0) && !phraseKeys.contains(Self.clozeKey($0)) }
+        let opts = options(correct: omitted.word, traps: nil, from: alternatives)
+        guard opts.count >= 2 else { return nil }
+        // Меняем один диапазон: повторяющееся слово не превращается в несколько пропусков.
+        let prompt = item.en.replacingCharacters(in: omitted.range, with: "___")
+        return Question(kind: .cloze, item: item, prompt: prompt, options: opts, answer: omitted.word)
     }
 
     // Кандидаты в варианты: того же вида (слово/фраза), кроме самой карточки

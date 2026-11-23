@@ -57,6 +57,7 @@ final class QuizModel: ObservableObject {
         guard let q = question else { return false }
         switch q.kind {
         case .build: return picked != nil
+        case .cloze: return picked != nil
         case .speaking: if case .done = speak { return true } else { return picked != nil }
         default: return picked != nil
         }
@@ -67,6 +68,7 @@ final class QuizModel: ObservableObject {
         switch q.kind {
         case .speaking: if case .done(_, let j) = speak { return j.score >= 3 } else { return false }
         case .typing: return typed?.ok ?? false
+        case .cloze: return picked == q.answer
         default: return picked == q.answer
         }
     }
@@ -255,6 +257,7 @@ struct QuizView: View {
             case .build: buildBody(q)
             case .speaking: speakBody(q)
             case .typing: typeBody(q)
+            case .cloze: optionsBody(q)
             default: optionsBody(q)
             }
             if model.answered { feedback(q) }
@@ -432,6 +435,7 @@ struct QuizView: View {
         case .reverse: return "Как сказать по-английски"
         case .listening: return "На слух"
         case .build: return "Соберите фразу"
+        case .cloze: return "Вставьте слово"
         case .speaking: return "Скажите вслух"
         case .grammar: return "Правило"
         case .typing: return "Напишите по-английски"
