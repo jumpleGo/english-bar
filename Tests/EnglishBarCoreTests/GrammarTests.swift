@@ -57,3 +57,27 @@ private let sample = #"""
     #expect(s.rules.isEmpty)
     #expect(!FileManager.default.fileExists(atPath: url.path + ".bak"))
 }
+
+@Test func findMistakeRevealShowsCorrection() {
+    let store = Store(url: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json"))
+    let d = Drill(id: "d:1", ruleId: "r:so", prompt: "Найди ошибку: «Anna has finished her part, and so did Mark.»", options: ["so did", "her part", "has finished", "ошибки нет"], answer: "so did", explain: "", full: "Anna has finished her part, and so has Mark.")
+    let q = QuizBuilder(store: store).grammarQuestion(d)
+    #expect(QuizBuilder.reveal(q) == "Ошибка в «so did». Верно: Anna has finished her part, and so has Mark.")
+}
+
+@Test func drillsWithBrokenOptionsAreDropped() {
+    let raw = #"{"drills":[{"rule":"a","prompt":"p1","options":["x","y"],"answer":"z"},{"rule":"a","prompt":"p2","options":["x","X"],"answer":"x"},{"rule":"a","prompt":"p3","options":["x","y"],"answer":"x"}]}"#
+    #expect(Grammar.parse(raw).drills.map(\.prompt) == ["p3"])
+}
+
+@Test func everyStarterQuestionHasItsAnswerAmongOptions() {
+    let store = Store(url: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json"))
+    let b = QuizBuilder(store: store)
+    for it in store.items {
+        for k in [QuestionKind.meaning, .listening, .reverse] {
+            let q = b.question(k, for: it)
+            #expect(q.options.filter { $0 == q.answer }.count == 1)
+            #expect(Set(q.options.map { AnswerCheck.normalize($0) }).count == q.options.count)
+        }
+    }
+}

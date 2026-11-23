@@ -156,15 +156,32 @@ public struct QuizBuilder {
         return Question(kind: .grammar, item: item, prompt: d.prompt, options: d.options.shuffled(), answer: d.answer)
     }
 
+    // «Найди ошибку»: верный вариант — ошибочный кусок, писать «Правильно: so did» нельзя
+    public static func isFindMistake(_ q: Question) -> Bool {
+        guard q.kind == .grammar else { return false }
+        let p = q.prompt.lowercased()
+        return p.contains("ошибк") || p.contains("mistake") || p.contains("error")
+    }
+
+    // Подпись после неверного ответа
+    public static func reveal(_ q: Question) -> String {
+        if isFindMistake(q) {
+            let full = q.item.en
+            return full.isEmpty || full == q.answer ? "Ошибка: \(q.answer)" : "Ошибка в «\(q.answer)». Верно: \(full)"
+        }
+        return "Правильно: \(q.answer)"
+    }
+
     public func question(_ kind: QuestionKind, for item: Item) -> Question {
         switch kind {
         case .meaning, .listening:
-            let p = pool(for: item)
+            // Другая карточка с тем же английским — тоже верный ответ, в варианты её не берём
+            let p = pool(for: item).filter { AnswerCheck.normalize($0.en) != AnswerCheck.normalize(item.en) }
             let opts = options(correct: item.ru, traps: item.trapsRu, from: p.map(\.ru), sameTopic: Set(p.filter { $0.topic == item.topic }.map(\.ru)))
             let prompt = kind == .meaning ? item.en : "Прослушайте и выберите перевод"
             return Question(kind: kind, item: item, prompt: prompt, options: opts, answer: item.ru)
         case .reverse:
-            let p = pool(for: item)
+            let p = pool(for: item).filter { AnswerCheck.normalize($0.ru) != AnswerCheck.normalize(item.ru) }
             let opts = options(correct: item.en, traps: item.traps, from: p.map(\.en), sameTopic: Set(p.filter { $0.topic == item.topic }.map(\.en)))
             return Question(kind: kind, item: item, prompt: item.ru, options: opts, answer: item.en)
         case .build:

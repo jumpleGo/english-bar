@@ -371,6 +371,16 @@ struct SettingsView: View {
                         IslandQuiz.enabled = $0
                         if !$0 { Task { await IslandQuiz.stopAll() } }
                     }))
+                    Picker("В острове", selection: Binding(get: { IslandQuiz.mode }, set: {
+                        IslandQuiz.mode = $0
+                        // Сменили режим — текущий остров снимаем, новый появится при уходе из приложения
+                        Task { await IslandQuiz.stopAll() }
+                    })) {
+                        Text("Тест").tag(IslandQuiz.Mode.quiz)
+                        Text("Напоминание").tag(IslandQuiz.Mode.remind)
+                        Text("Перевёртыш").tag(IslandQuiz.Mode.cards)
+                    }
+                    Text("На экране блокировки всегда тест.").font(.footnote).foregroundStyle(.secondary)
                     Toggle("Голосовые упражнения в тестах", isOn: Binding(get: { VoicePrefs.enabled }, set: { VoicePrefs.enabled = $0 }))
                 }
                 Section {
@@ -430,6 +440,11 @@ struct CoachInfoView: View {
                     if !plan.focus.isEmpty { Text(plan.focus.joined(separator: " · ")).font(Gel.hand(20)).foregroundStyle(Gel.blue) }
                     Text(plan.date.formatted(date: .abbreviated, time: .shortened)).font(Gel.manrope(12, heavy: false)).opacity(0.5)
                 }
+                if let w = state.store.plan?.writing {
+                    Divider()
+                    Text("Английский в переписке").font(Gel.manrope(18))
+                    Text(w).font(Gel.manrope(15, heavy: false)).fixedSize(horizontal: false, vertical: true)
+                }
                 let sp = coach.speechStats()
                 if sp.count > 0 || state.store.plan?.speaking != nil {
                     Divider()
@@ -438,7 +453,11 @@ struct CoachInfoView: View {
                         Text("Средняя оценка за 2 недели: \(sp.avg) из 100 (\(sp.count) попыток)").font(Gel.manrope(15, heavy: false))
                     }
                     if !sp.weak.isEmpty {
-                        Text("Сбиваются: " + sp.weak.prefix(8).map(\.word).joined(separator: ", "))
+                        Text("Телефон чаще всего не расслышал эти слова, когда вы говорили фразу вслух:")
+                            .font(Gel.manrope(14, heavy: false)).fixedSize(horizontal: false, vertical: true)
+                        Text(sp.weak.prefix(6).map { w in
+                            "«\(w.word)» — \(w.misses) раз" + (sp.phrase[w.word].map { " (в «\($0)»)" } ?? "")
+                        }.joined(separator: "\n"))
                             .font(Gel.manrope(14, heavy: false)).foregroundStyle(Gel.red).fixedSize(horizontal: false, vertical: true)
                     }
                     if let t = state.store.plan?.speaking {

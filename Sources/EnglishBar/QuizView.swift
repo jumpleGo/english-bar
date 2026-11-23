@@ -376,7 +376,7 @@ struct QuizView: View {
                 Text("Естественно: \(j.better)").font(.callout.weight(.semibold))
                 Text(j.note).font(.callout).foregroundStyle(.secondary)
             } else {
-                Text(model.lastCorrect ? "Верно" : "Правильно: \(q.answer)")
+                Text(model.lastCorrect ? "Верно" : QuizBuilder.reveal(q))
                     .font(.callout.weight(.semibold)).foregroundStyle(model.lastCorrect ? .green : .primary)
             }
             Text(q.item.ru.isEmpty ? q.item.en : "\(q.item.en) — \(q.item.ru)").font(.callout)

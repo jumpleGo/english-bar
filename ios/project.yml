@@ -38,7 +38,7 @@ targets:
         UIAppFonts: [Manrope-ExtraBold.ttf, Manrope-Medium.ttf, BIPs.ttf]
         NSSupportsLiveActivities: true
         BGTaskSchedulerPermittedIdentifiers: [dev.emil.englishbar.island]
-        UIBackgroundModes: [fetch]
+        UIBackgroundModes: [audio, fetch]
         NSMicrophoneUsageDescription: Чтобы вы могли отвечать голосом и проверять произношение.
         NSSpeechRecognitionUsageDescription: Распознавание речи прямо на телефоне — чтобы оценить, насколько понятно вы произносите фразы.
         NSBonjourServices: [_englishbar._tcp]

@@ -42,9 +42,11 @@ public struct CoachPlan: Codable, Equatable, Sendable {
     public var focus: [String]
     // Отдельный разбор произношения
     public var speaking: String?
+    // Разбор английского из переписки с Claude Code
+    public var writing: String?
 
-    public init(date: Date, summary: String, focus: [String], speaking: String? = nil) {
-        self.date = date; self.summary = summary; self.focus = focus; self.speaking = speaking
+    public init(date: Date, summary: String, focus: [String], speaking: String? = nil, writing: String? = nil) {
+        self.date = date; self.summary = summary; self.focus = focus; self.speaking = speaking; self.writing = writing
     }
 }
 
@@ -206,27 +208,52 @@ public struct Coach {
         public var count: Int
         public var avg: Int
         public var weak: [(word: String, misses: Int)]
+        // Фраза, в которой слово чаще всего не распозналось — для понятной подписи
+        public var phrase: [String: String] = [:]
         public var solid: [String]
     }
 
     // За 14 дней: средняя оценка, слова со сбоями (≥2), слова без сбоев (≥3 попыток)
     public func speechStats(now: Date = Date()) -> SpeechStats {
-        let recent = store.speech.filter { now.timeIntervalSince($0.t) < 14 * 86_400 }
+        // Только английский: попытки Полиглота на других языках тут не к месту
+        let recent = store.speech.filter { now.timeIntervalSince($0.t) < 14 * 86_400 && $0.lang.hasPrefix("en") }
         let avg = recent.isEmpty ? 0 : recent.map(\.score).reduce(0, +) / recent.count
         var miss: [String: Int] = [:]
-        for a in recent { for w in Set(a.weak) { miss[w, default: 0] += 1 } }
+        var phrase: [String: String] = [:]
+        // Одиночные буквы («w», «s» из сокращений) ничего не говорят о произношении
+        for a in recent { for w in Set(a.weak) where w.count >= 2 || w == "i" || w == "a" {
+            miss[w, default: 0] += 1
+            if phrase[w] == nil, let en = store.item(a.id)?.en { phrase[w] = en }
+        } }
         let weak = miss.filter { $0.value >= 2 }.sorted { $0.value > $1.value }.prefix(20).map { (word: $0.key, misses: $0.value) }
         var said: [String: Int] = [:]
         for a in recent where a.score >= Pronunciation.passScore {
             for w in Set(AnswerCheck.normalize(a.heard)) where miss[w] == nil { said[w, default: 0] += 1 }
         }
         let solid = said.filter { $0.value >= 3 }.sorted { $0.value > $1.value }.prefix(20).map(\.key)
-        return SpeechStats(count: recent.count, avg: avg, weak: Array(weak), solid: solid)
+        return SpeechStats(count: recent.count, avg: avg, weak: Array(weak), phrase: phrase, solid: solid)
+    }
+
+    // MARK: переписка на английском (хук Claude Code пишет chat.jsonl рядом со store.json)
+
+    public struct ChatMessage: Codable, Sendable {
+        public var t: Date
+        public var text: String
+    }
+
+    public var chatURL: URL { store.url.deletingLastPathComponent().appendingPathComponent("chat.jsonl") }
+
+    public func chatMessages(days: Double = 14, now: Date = Date()) -> [ChatMessage] {
+        guard let raw = try? String(contentsOf: chatURL, encoding: .utf8) else { return [] }
+        let dec = JSONDecoder()
+        dec.dateDecodingStrategy = .secondsSince1970
+        return raw.split(separator: "\n").compactMap { try? dec.decode(ChatMessage.self, from: Data($0.utf8)) }
+            .filter { now.timeIntervalSince($0.t) < days * 86_400 }
     }
 
     // MARK: разбор от Claude (только на маке)
 
-    public func reviewPrompt(language: String = "English", now: Date = Date()) -> String {
+    public func reviewPrompt(language: String = "English", now: Date = Date(), chat: [ChatMessage]? = nil) -> String {
         let stats = topicStats().sorted { $0.value.accuracy < $1.value.accuracy }.prefix(12)
             .map { "\(title(ofTopic: $0.key)): \(Int($0.value.accuracy * 100))% of \($0.value.total)" }
         let skills = skillStats().map { "\($0.key): \(Int($0.value.accuracy * 100))% of \($0.value.total)" }
@@ -250,6 +277,13 @@ public struct Coach {
             speakText = "Speaking (on-device speech recognition, 0-100, \(sp.count) attempts in 14 days): avg \(sp.avg); often misheard: \(sp.weak.map { "\($0.word) ×\($0.misses)" }.joined(separator: ", ")); solid: \(sp.solid.joined(separator: ", "))"
             speakFormat = #", "speaking":{"summary":"2-3 sentences in Russian: which words sound wrong, which sound is the likely cause, how to practise it, what improved","items":[{"kind":"phrase"|"word","en":"...","ru":"...","ex":"..."}]}"#
         }
+        let msgs = (chat ?? (language == "English" ? chatMessages(now: now) : [])).suffix(60)
+        var chatText = ""
+        var chatFormat = ""
+        if !msgs.isEmpty {
+            chatText = "Free English the learner wrote to an AI assistant in the last 14 days (dictated or typed, newest last; ignore code, names and typos from speech-to-text):\n" + msgs.map { "- " + String($0.text.prefix(500)).replacingOccurrences(of: "\n", with: " ") }.joined(separator: "\n")
+            chatFormat = #", "writing":"3-5 sentences in Russian: recurring grammar/word-choice mistakes in the learner's own messages with 2-3 short corrected examples (wrong → right), what got better""#
+        }
         return """
         You are a personal \(language) tutor for a Russian speaker (level \((store.profile.level ?? .b1).title)) whose aim is to speak freely on work calls and understand videos without subtitles.
         Analyse their recent results and decide what to drill next.
@@ -257,13 +291,14 @@ public struct Coach {
         Accuracy by skill: \(skills.joined(separator: "; "))
         Recent mistakes: \(mistakes.joined(separator: "; "))
         \(speakText)
+        \(chatText)
         \(goalText)
         Reply ONLY with JSON:
         {"summary":"2-3 short sentences in Russian addressed to the learner: what is weak, what to focus on today, what can be skipped",
          "focus":["2-4 short focus labels in Russian"],
          "items":[{"kind":"phrase"|"word","en":"...","ru":"...","ex":"example sentence"}],
-         "rules":[...], "drills":[...]\(speakFormat)}
-        items: 10-15 NEW items that target exactly the weak spots and the goal (not repeating material above).
+         "rules":[...], "drills":[...]\(speakFormat)\(chatFormat)}
+        items: 10-15 NEW items that target exactly the weak spots and the goal (not repeating material above)\(chatText.isEmpty ? "" : "; include 3-5 correct versions of phrases the learner got wrong in their own messages").
         \(speakFormat.isEmpty ? "" : "speaking.items: 6-10 short items with the same difficult sounds/words, taken from the learner's topics where possible.")
         rules/drills: for weak grammar or the goal rules write 8-12 new drills, reusing existing rule keys where they fit; may be empty.
         \(Grammar.format.replacingOccurrences(of: "Reply ONLY with JSON:", with: "Format for rules and drills:"))
@@ -277,7 +312,7 @@ public struct Coach {
               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let summary = obj["summary"] as? String else { return false }
         let speaking = obj["speaking"] as? [String: Any]
-        store.plan = CoachPlan(date: now, summary: summary, focus: (obj["focus"] as? [String]) ?? [], speaking: speaking?["summary"] as? String)
+        store.plan = CoachPlan(date: now, summary: summary, focus: (obj["focus"] as? [String]) ?? [], speaking: speaking?["summary"] as? String, writing: obj["writing"] as? String)
         if let rows = speaking?["items"], let rd = try? JSONSerialization.data(withJSONObject: rows) {
             let items = ContentGenerator.parse(String(decoding: rd, as: UTF8.self), level: store.profile.level ?? .b1, topic: "")
             if !items.isEmpty { store.addSet(title: "Произношение от тренера", items: items) }
@@ -299,7 +334,9 @@ public struct Coach {
 
     public var answersSinceReview: Int {
         let since = store.plan?.date ?? .distantPast
-        return store.log.filter { $0.t > since && $0.skill != "card" }.count
+        // Сообщения на английском тоже повод для разбора
+        let chat = chatMessages(days: 30).filter { $0.t > since }.count
+        return store.log.filter { $0.t > since && $0.skill != "card" }.count + chat
     }
 
     // Разбор ночью (3:00–6:00), если набралось достаточно ответов

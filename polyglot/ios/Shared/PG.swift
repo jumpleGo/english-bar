@@ -78,7 +78,10 @@ final class Voice {
     private let synth = AVSpeechSynthesizer()
 
     func say(_ text: String, slow: Bool = false) {
-        try? AVAudioSession.sharedInstance().setCategory(.playback, options: [.duckOthers])
+        // После записи сессия выключена и в режиме measurement — возвращаем воспроизведение явно
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .default, options: [.duckOthers])
+        try? session.setActive(true)
         player?.stop()
         synth.stopSpeaking(at: .immediate)
         if let url = PG.audio(text), let p = try? AVAudioPlayer(contentsOf: url) {

@@ -17,6 +17,10 @@ struct IslandQuizAttributes: ActivityAttributes {
         var prev: String? = nil
         var prevOk: Bool? = nil
         var lastAnswer: Date? = nil
+        // Режим острова (тест / напоминание / перевёртыш) и слово ленты; экран блокировки всегда показывает тест
+        var mode: String? = nil
+        var word: String? = nil
+        var flipped: Bool? = nil
     }
 }
 
@@ -28,6 +32,21 @@ enum IslandQuiz {
         set { Shared.defaults.set(newValue, forKey: "islandQuiz") }
     }
 
+    // Что в свёрнутом острове: тест, напоминание пройти тест или слово, которое само переворачивается
+    enum Mode: String, CaseIterable { case quiz, remind, cards }
+    static var mode: Mode {
+        get { Mode(rawValue: Shared.defaults.string(forKey: "islandMode") ?? "") ?? .quiz }
+        set { Shared.defaults.set(newValue.rawValue, forKey: "islandMode") }
+    }
+
+    // Влезает в свёрнутый остров слева от камеры
+    static let shortLimit = 12
+    static func isShort(_ it: Item) -> Bool { it.en.count <= shortLimit && it.ru.count <= shortLimit }
+
+    static func shortPool() -> [Item] {
+        Shared.upcoming(Shared.store(), count: 400).filter(isShort)
+    }
+
     static func makeState(correct: Int, total: Int, excluding: String? = nil) -> State? {
         let store = Shared.store()
         let pool = Shared.upcoming(store, count: 10).filter { $0.id != excluding }
@@ -36,7 +55,7 @@ enum IslandQuiz {
         // Три варианта (с ловушками, если есть) — влезают в остров
         var opts = [q.answer] + q.options.filter { $0 != q.answer }.prefix(2)
         opts.shuffle()
-        return State(itemId: it.id, prompt: it.en, options: opts, answer: q.answer, picked: nil, correct: correct, total: total)
+        return State(itemId: it.id, prompt: it.en, options: opts, answer: q.answer, picked: nil, correct: correct, total: total, mode: mode.rawValue)
     }
 
     // Запуск из приложения (системе нужно, чтобы приложение было на экране)
@@ -93,6 +112,8 @@ struct IslandAnswerIntent: LiveActivityIntent {
             s.prevOk = ok
             s.lastAnswer = now
             s.correct = correct; s.total = total
+            // Слово в острове не сбивается ответом с экрана блокировки
+            s.word = cur.word; s.flipped = cur.flipped
             await a.update(.init(state: s, staleDate: now.addingTimeInterval(IslandQuiz.idle)))
         }
         IslandQuiz.scheduleSweep()

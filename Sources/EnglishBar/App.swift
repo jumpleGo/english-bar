@@ -515,6 +515,11 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let coachMenu = NSMenu()
         let text = store.plan.map { $0.summary } ?? coach.insight()
         for line in wrap(text, width: 44) { coachMenu.addItem(disabled(line)) }
+        if let w = store.plan?.writing {
+            coachMenu.addItem(.separator())
+            coachMenu.addItem(disabled("Ваш английский в переписке:"))
+            for line in wrap(w, width: 44) { coachMenu.addItem(disabled(line)) }
+        }
         coachMenu.addItem(.separator())
         let today = store.day(Date())
         coachMenu.addItem(disabled("Сегодня: ответов \(today["answers"] ?? 0), верно \(today["correct"] ?? 0)"))

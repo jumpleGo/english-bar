@@ -73,7 +73,8 @@ public enum Grammar {
         }
         let drills: [Drill] = ((obj["drills"] as? [Any]) ?? []).compactMap { el in
             guard let d = decode(el), let r = try? JSONDecoder().decode(RawDrill.self, from: d),
-                  r.options.count >= 2, r.options.contains(r.answer) else { return nil }
+                  r.options.count >= 2, r.options.filter({ $0 == r.answer }).count == 1,
+                  Set(r.options.map { AnswerCheck.normalize($0) }).count == r.options.count else { return nil }
             let id = "d:" + stableHash(r.rule + "|" + r.prompt)
             return Drill(id: id, ruleId: ruleId(r.rule), prompt: r.prompt, options: r.options, answer: r.answer,
                          explain: r.explain ?? "", full: r.full ?? r.answer, ru: r.ru, how: r.how)

@@ -28,15 +28,9 @@ struct IslandQuizWidget: Widget {
                         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Gel.yellow, lineWidth: 2))
                 }
             } compactLeading: {
-                Text("EN").font(Gel.manrope(13)).foregroundStyle(Gel.navy)
-                    .padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(Capsule().fill(Gel.yellow))
+                IslandCompact(s: ctx.state, leading: true)
             } compactTrailing: {
-                Image(systemName: ctx.state.prevOk == nil ? "questionmark" : (ctx.state.prevOk == true ? "checkmark" : "xmark"))
-                    .font(.system(size: 13, weight: .heavy))
-                    .foregroundStyle(Gel.navy)
-                    .frame(width: 22, height: 22)
-                    .background(Circle().fill(ctx.state.prevOk == nil ? Gel.cream : (ctx.state.prevOk == true ? Gel.yellow : Gel.red)))
+                IslandCompact(s: ctx.state, leading: false)
             } minimal: {
                 Text("?").font(Gel.manrope(14)).foregroundStyle(Gel.navy)
                     .frame(width: 22, height: 22).background(Circle().fill(Gel.yellow))
@@ -81,5 +75,48 @@ struct IslandQuizBody: View {
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Gel.navy, lineWidth: 1.5))
             .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Gel.navy).offset(y: 2.5))
             .padding(.bottom, 2.5)
+    }
+}
+
+// Свёрнутый остров по режиму
+struct IslandCompact: View {
+    let s: IslandQuizAttributes.ContentState
+    let leading: Bool
+
+    var body: some View {
+        switch s.mode ?? "quiz" {
+        case "cards":
+            if leading {
+                // Одно слово на месте: английское сменяется переводом и обратно
+                Text(s.word ?? "EN").font(Gel.manrope(13)).foregroundStyle(s.flipped == true ? Gel.yellow : .white)
+                    .lineLimit(1).minimumScaleFactor(0.5)
+                    // Не шире ~9 букв: длиннее — ужимается шрифт, а не раздувается остров
+                    .frame(maxWidth: 64, alignment: .leading)
+                    .contentTransition(.opacity)
+                    .id(s.word)
+                    .transition(.asymmetric(insertion: .push(from: .bottom), removal: .push(from: .top)))
+            } else {
+                // Справа пусто — остров не растягивается лишним
+                EmptyView()
+            }
+        case "remind":
+            if leading { pill } else {
+                Text("тест").font(Gel.manrope(13)).foregroundStyle(Gel.yellow)
+            }
+        default:
+            if leading { pill } else {
+                Image(systemName: s.prevOk == nil ? "questionmark" : (s.prevOk == true ? "checkmark" : "xmark"))
+                    .font(.system(size: 13, weight: .heavy))
+                    .foregroundStyle(Gel.navy)
+                    .frame(width: 22, height: 22)
+                    .background(Circle().fill(s.prevOk == nil ? Gel.cream : (s.prevOk == true ? Gel.yellow : Gel.red)))
+            }
+        }
+    }
+
+    private var pill: some View {
+        Text("EN").font(Gel.manrope(13)).foregroundStyle(Gel.navy)
+            .padding(.horizontal, 6).padding(.vertical, 2)
+            .background(Capsule().fill(Gel.yellow))
     }
 }

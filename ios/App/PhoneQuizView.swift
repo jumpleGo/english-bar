@@ -126,7 +126,7 @@ struct PhoneQuizView: View {
     private func feedback(_ q: Question) -> some View {
         GelCard {
             VStack(alignment: .leading, spacing: 6) {
-                Text(picked == q.answer ? "Верно" : "Правильно: \(q.answer)").font(Gel.manrope(17))
+                Text(picked == q.answer ? "Верно" : QuizBuilder.reveal(q)).font(Gel.manrope(17))
                     .foregroundStyle(picked == q.answer ? Gel.green : Gel.navy)
                 // Предложение, перевод, как построено и почему так
                 Text(q.item.en).font(Gel.manrope(16)).fixedSize(horizontal: false, vertical: true)

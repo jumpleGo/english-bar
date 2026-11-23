@@ -160,3 +160,27 @@ private func goalSet(_ s: Store) -> String {
     #expect(s.plan?.speaking == "Звук th.")
     #expect(s.topics.values.contains("Произношение от тренера"))
 }
+
+@Test func chatMessagesGoIntoReview() throws {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let store = Store(url: dir.appendingPathComponent("store.json"))
+    let coach = Coach(store: store)
+    let now = Date()
+    let line = #"{"t":\#(now.timeIntervalSince1970 - 60),"text":"I want that you make it faster"}"# + "\n"
+        + #"{"t":\#(now.timeIntervalSince1970 - 40 * 86_400),"text":"old message here"}"# + "\n"
+    try line.write(to: coach.chatURL, atomically: true, encoding: .utf8)
+    #expect(coach.chatMessages(now: now).count == 1)
+    let prompt = coach.reviewPrompt(now: now)
+    #expect(prompt.contains("I want that you make it faster"))
+    #expect(prompt.contains("\"writing\""))
+    #expect(coach.answersSinceReview == 1)
+    #expect(coach.apply(#"{"summary":"ок","focus":[],"writing":"want that → want you to"}"#))
+    #expect(store.plan?.writing == "want that → want you to")
+}
+
+@Test func speechWeakSkipsSingleLetters() {
+    let s = Store(url: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".json"))
+    s.speech = [SpeechAttempt(t: Date(), id: "x", lang: "en", score: 50, heard: "", weak: ["w", "through"]),
+                SpeechAttempt(t: Date(), id: "x", lang: "en", score: 50, heard: "", weak: ["w", "through"])]
+    #expect(Coach(store: s).speechStats().weak.map(\.word) == ["through"])
+}
