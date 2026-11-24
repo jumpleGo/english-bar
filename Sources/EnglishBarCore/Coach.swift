@@ -190,8 +190,16 @@ public struct Coach {
     // Короткий вывод о том, куда сейчас двигаться
     public func insight() -> String {
         var parts: [String] = []
-        if let s = weakSkills().first {
-            let acc = Int((skillStats()[s.rawValue]?.accuracy ?? 0) * 100)
+        // Пары учитываются в подсказке отдельно от подбора обычных вопросов.
+        let stats = skillStats()
+        let ordinarySkill = weakSkills().first
+        let ordinaryAccuracy = ordinarySkill.flatMap { stats[$0.rawValue]?.accuracy } ?? 1
+        if let matching = stats["matching"], matching.total >= 5, matching.accuracy < 0.7,
+           matching.accuracy < ordinaryAccuracy {
+            let acc = Int(matching.accuracy * 100)
+            parts.append("Слабее всего сопоставление слов и переводов (\(acc)%) — повторите слова, в которых были ошибки.")
+        } else if let s = ordinarySkill {
+            let acc = Int((stats[s.rawValue]?.accuracy ?? 0) * 100)
             parts.append("Слабее всего \(Coach.skillTitle(s)) (\(acc)%) — таких заданий будет больше.")
         }
         if let w = weakTopics().first { parts.append("Подтянуть: «\(title(ofTopic: w))».") }
