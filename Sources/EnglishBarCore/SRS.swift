@@ -34,24 +34,35 @@ public enum SRS {
     // quality: 0…5, где ≥3 — правильный ответ
     public static func review(_ m: Memory, quality: Int, now: Date) -> Memory {
         var r = m
+        if !r.ease.isFinite { r.ease = 2.5 }
         r.seen += 1
         if quality < 3 {
             r.reps = 0
             r.lapses += 1
             r.interval = 0
             r.ease = max(1.3, r.ease - 0.2)
-            r.due = now.addingTimeInterval(600)
+            r.due = min(Date.distantFuture, now.addingTimeInterval(600))
             return r
         }
         r.reps += 1
         switch r.reps {
         case 1: r.interval = 1
         case 2: r.interval = 6
-        default: r.interval = Int((Double(r.interval) * r.ease).rounded())
+        default:
+            // В Int попадает только конечное число в безопасных границах.
+            let product = Double(r.interval) * r.ease
+            let days = product.rounded()
+            if days >= 365_000 {
+                r.interval = 365_000
+            } else if days.isFinite && product >= 0 {
+                r.interval = Int(days)
+            } else {
+                r.interval = min(365_000, max(0, r.interval))
+            }
         }
         let q = Double(quality)
         r.ease = max(1.3, r.ease + 0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))
-        r.due = now.addingTimeInterval(Double(r.interval) * 86_400)
+        r.due = min(Date.distantFuture, now.addingTimeInterval(Double(r.interval) * 86_400))
         return r
     }
 }
