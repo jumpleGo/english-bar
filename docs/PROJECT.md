@@ -23,6 +23,7 @@
 | `.claude/settings.json` | хук `UserPromptSubmit` → `log-english.py` (только сессии Claude Code в этом проекте) |
 
 ## Ключевые модули ядра
+- `MeaningChallengeDraft.swift` — JSON v1: `version`, строки `topic/construction/circumstances/misunderstanding`, `conditions` (2), `samples` (3: ответы A/B, исправление). `parse`: дословные тексты, переданная `SourceCopy.recheck`; статус `unapproved`. Проверки — `MeaningChallengeDraftTests.swift`.
 - `MeaningChallenge.swift` — `capture` и `SourceCopy.recheck`: связь с `customSets` или правилом, полные копии в памяти без нормализации. Регистрация не доказывает авторство; после перезапуска копии нет.
 - `MeaningChallengeFlow.swift` — память ответов; внешние content/meaning/language/grammar, `nil` — неизвестность.
 - `MeaningChallengeSession.swift` — русские условия; сверка копии при создании/старте. Два content=true → неверное понимание; исправление content=true → копия/образцы при любом meaning. `MeaningChallengeFlow` ведёт запись и отдельные оценки; nil и первые ответы сохранены.
@@ -90,6 +91,7 @@ cd polyglot/ios && ./install.sh        # Полиглот
 - Рамки «как на айфоне»: `emils-smt/content/2026-11-21-english-bar/compose_phone.py`.
 
 ## Важные решения (не откатывать)
+- №1261: структура черновика не одобряет показ и не создаёт сеанс; качество и достаточность материала проверяются отдельно. Ответ не выбирает источник. Эпизоды №1152 воображаемые; обход подстановкой в файлах уже описан, сложность не доказана.
 - Ошибки `matching` учитываются в подсказке тренера отдельно от `weakSkills`: пары не входят в `QuestionKind` и не меняют список слабых навыков для подбора обычных видов вопросов. Прежний учёт ошибок в повторении и статистике тем сохраняется. Совет для слабых пар — повторить слова с ошибками, без обещания учащения заданий с парами.
 - listening/echo: пропуск без звука не оценивается; повтор, переход и закрытие защищены UUID.
 - `SpeechListener`: колбэки аудиотапа и распознавателя не создавать прямо в методах `@MainActor` — только через `nonisolated static`-фабрики, иначе краш в Swift 6 на аудиопотоке.
@@ -122,6 +124,7 @@ cd polyglot/ios && ./install.sh        # Полиглот
 - Блог (gelato.education): репо `ai-platform-learn-gelato-blog`, пост в `src/lib/blog.ts`, картинки `public/blog/english-bar/`. Пуш в main → сборка Docker в GitHub → деплой на VM `pipo-prod` (`sudo -u emil /home/emil/deploy.sh`, аккаунт gcloud emiltmob4).
 
 ## Журнал изменений
+- 2026-11-25 — #1261: проверка черновика JSON v1; результаты в журнале запуска. Устройства и учебная польза не проверены.
 - 2026-11-25 — #1256: оба эпизода, закрытые образцы, nil без штрафа, раздельные оценки и полная история при повторах/поздних оценках закреплены через сеанс. Linux: 15/15 тестов (новый тест — 5 случаев); сборка 157.180 с, проверки 5.760 с. Фильтр: `meaningChallengeSessionCases|meaningChallengeSession|meaningChallengeFlow|meaningChallenge`. Устройства/учебный эффект не проверены.
 - 2026-11-25 — #1253: сеанс готового задания. Тесты: `meaningChallengeSession|meaningChallengeFlow|meaningChallenge`. №1256, генерация, оценка, интерфейсы, устройства и учебная польза впереди.
 - 2026-11-25 — #1179: копия источника и сверка; Store не меняется. Проверки 18/18: `meaningChallenge|typed|grammar`.
