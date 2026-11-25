@@ -27,6 +27,7 @@
 - `MeaningChallengeFlow.swift` — память ответов; внешние content/meaning/language/grammar, `nil` — неизвестность.
 - `MeaningChallengeSession.swift` — русские условия; сверка копии при создании/старте. Два content=true → неверное понимание; исправление content=true → копия/образцы при любом meaning. `MeaningChallengeFlow` ведёт запись и отдельные оценки; nil и первые ответы сохранены.
 - `MeaningChallengeSessionTests.swift` — два воображаемых эпизода №1152.
+- `MeaningChallengeSessionCasesTests.swift` — пять входов №1189 через сеанс; дословный источник с SHA-256.
 - `Models.swift` — `Item` (en, ru, example, exRu, lit, topic…).
 - `SRS.swift` — интервальное повторение.
 - `Dialogue.swift` — разбор диалогов для озвучки: метки «A:», «B -», «Tom:», «A：» не читаются, реплики по говорящим; `cacheKey` — отдельный ключ кеша озвучки диалогов (мак и iPhone).
@@ -111,7 +112,6 @@ cd polyglot/ios && ./install.sh        # Полиглот
 
 ## Открытые задачи
 - #1152: генерация и оценка впереди; учебная польза и устройства не проверены.
-- #1256: пять случаев №1189, 14 дословных английских строк и расширенная история через сеанс.
 - #1027: iPhone — звук, повтор, пропуск, закрытие, итог.
 - #1025: после сборки Эмилем проверить «Сопоставьте пары» на Mac и iPhone: три пары — задания нет, четыре — есть; исправление ошибки, «Не знаю», итог теста и сохранение повторений. Число ответов с навыком `matching` измеряется вручную после сборки для проверки гипотезы о разнообразии и доле выполненных повторений.
 - Проверить на iPhone перевёртыш в острове (фоновые обновления, батарея) и озвучку после записи.
@@ -122,6 +122,7 @@ cd polyglot/ios && ./install.sh        # Полиглот
 - Блог (gelato.education): репо `ai-platform-learn-gelato-blog`, пост в `src/lib/blog.ts`, картинки `public/blog/english-bar/`. Пуш в main → сборка Docker в GitHub → деплой на VM `pipo-prod` (`sudo -u emil /home/emil/deploy.sh`, аккаунт gcloud emiltmob4).
 
 ## Журнал изменений
+- 2026-11-25 — #1256: оба эпизода, закрытые образцы, nil без штрафа, раздельные оценки и полная история при повторах/поздних оценках закреплены через сеанс. Linux: 15/15 тестов (новый тест — 5 случаев); сборка 157.180 с, проверки 5.760 с. Фильтр: `meaningChallengeSessionCases|meaningChallengeSession|meaningChallengeFlow|meaningChallenge`. Устройства/учебный эффект не проверены.
 - 2026-11-25 — #1253: сеанс готового задания. Тесты: `meaningChallengeSession|meaningChallengeFlow|meaningChallenge`. №1256, генерация, оценка, интерфейсы, устройства и учебная польза впереди.
 - 2026-11-25 — #1179: копия источника и сверка; Store не меняется. Проверки 18/18: `meaningChallenge|typed|grammar`.
 - 2026-11-25 — #1202: поздний UUID дополняет nil; №4 language=false, grammar=true.
