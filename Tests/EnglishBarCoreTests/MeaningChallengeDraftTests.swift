@@ -158,3 +158,54 @@ func meaningChallengeDraftSource(_ kind: String, _ deletion: Bool) throws {
     }
   }
 }
+
+// №1261: сохранённые входы вставлены буквально, без сериализации повторов.
+private let control1261 = #"{"version":1,"topic":"train","construction":"if","circumstances":"road 20m; train 09:00","conditions":["today: leave 08:30","yesterday: left 08:50"],"misunderstanding":"left 08:30?","samples":["I will catch it.","I would have caught it.","I left at 08:50."]}"#
+private func refuse1261(_ text: String) throws {
+  let (s, c) = try fixture(), before = try state(s), copy = try frozen(c)
+  #expect(throws: MeaningChallengeDraftError.self) { _ = try D.parse(text, source: c, in: s) }
+  #expect(try state(s) == before && frozen(c) == copy)
+}
+@Test(arguments: [
+  #"{"version":1.0000000000000001,"topic":"train","construction":"if","circumstances":"road 20m; train 09:00","conditions":["today: leave 08:30","yesterday: left 08:50"],"misunderstanding":"left 08:30?","samples":["I will catch it.","I would have caught it.","I left at 08:50."]}"#,
+  #"{"version":1,"version":2,"topic":"train","construction":"if","circumstances":"road 20m; train 09:00","conditions":["today: leave 08:30","yesterday: left 08:50"],"misunderstanding":"left 08:30?","samples":["I will catch it.","I would have caught it.","I left at 08:50."]}"#,
+  #"{"version":2,"version":1,"topic":"train","construction":"if","circumstances":"road 20m; train 09:00","conditions":["today: leave 08:30","yesterday: left 08:50"],"misunderstanding":"left 08:30?","samples":["I will catch it.","I would have caught it.","I left at 08:50."]}"#,
+  #"{"version":1,"topic":"train","topic":null,"construction":"if","circumstances":"road 20m; train 09:00","conditions":["today: leave 08:30","yesterday: left 08:50"],"misunderstanding":"left 08:30?","samples":["I will catch it.","I would have caught it.","I left at 08:50."]}"#,
+  #"{"version":1,"topic":null,"topic":"train","construction":"if","circumstances":"road 20m; train 09:00","conditions":["today: leave 08:30","yesterday: left 08:50"],"misunderstanding":"left 08:30?","samples":["I will catch it.","I would have caught it.","I left at 08:50."]}"#,
+  #"{"version":1,"topic":"train","construction":"if","circumstances":"road 20m; train 09:00","conditions":["today: leave 08:30","yesterday: left 08:50"],"conditions":["today: leave 08:30"],"misunderstanding":"left 08:30?","samples":["I will catch it.","I would have caught it.","I left at 08:50."]}"#,
+  #"{"version":1,"topic":"train","construction":"if","circumstances":"road 20m; train 09:00","conditions":["today: leave 08:30"],"conditions":["today: leave 08:30","yesterday: left 08:50"],"misunderstanding":"left 08:30?","samples":["I will catch it.","I would have caught it.","I left at 08:50."]}"#,
+  #"{"version":1,"topic":"train","construction":"if","circumstances":"road 20m; train 09:00","conditions":["today: leave 08:30","yesterday: left 08:50"],"misunderstanding":"left 08:30?","samples":["I will catch it.","I would have caught it.","I left at 08:50."],"samples":["I will catch it.","I would have caught it."]}"#,
+  #"{"version":1,"topic":"train","construction":"if","circumstances":"road 20m; train 09:00","conditions":["today: leave 08:30","yesterday: left 08:50"],"misunderstanding":"left 08:30?","samples":["I will catch it.","I would have caught it."],"samples":["I will catch it.","I would have caught it.","I left at 08:50."]}"#])
+func meaningChallengeDraftAmbiguousJSON(_ text: String) throws { try refuse1261(text) }
+@Test(arguments: [
+  #""version":1"#, #""topic":"train""#, #""construction":"if""#,
+  #""circumstances":"road 20m; train 09:00""#,
+  #""conditions":["today: leave 08:30","yesterday: left 08:50"]"#,
+  #""misunderstanding":"left 08:30?""#,
+  #""samples":["I will catch it.","I would have caught it.","I left at 08:50."]"#
+])
+func meaningChallengeDraftIdenticalFields(_ field: String) throws {
+  try refuse1261(control1261.replacingOccurrences(of: field, with: field + "," + field))
+}
+@Test func meaningChallengeDraftEscapedName() throws {
+  try refuse1261(control1261.replacingOccurrences(of: #""topic":"train""#,
+    with: #""topic":"train","\u0074opic":null"#))
+}
+@Test func meaningChallengeDraftTokenControls() throws {
+  let (s, c) = try fixture(), before = try state(s), copy = try frozen(c)
+  let literal = #" { "samples":["A","B","C"],"misunderstanding":"x","conditions":["a","b"],"circumstances":"c","construction":"if","\u0076ersion":1.0,"topic":" \"topic\":null, \uD83D\uDE80\\ " } "#
+  for text in [control1261, literal] {
+    let d = try D.parse(text, source: c, in: s)
+    #expect(d.status == .unapproved && d.version == 1 && d.conditions.count == 2 && d.samples.count == 3)
+    #expect(d.topic == (text == control1261 ? "train" : " \"topic\":null, 🚀\\ "))
+    #expect(try frozen(d.source) == copy && state(s) == before)
+  }
+}
+
+@Test(arguments: ["version", "topic", "conditions", "samples"], [false, true])
+func meaningChallengeDraftUnicodeDuplicate(_ key: String, _ reverse: Bool) throws {
+  let escaped = "\\u" + String(format: "%04x", key.utf8.first!) + key.dropFirst()
+  let names = reverse ? [escaped, key] : [key, escaped]
+  let duplicate = names.map { "\"" + $0 + "\":null" }.joined(separator: ",")
+  try reject("{" + duplicate + "," + control1261.dropFirst(), "duplicate field: " + key)
+}

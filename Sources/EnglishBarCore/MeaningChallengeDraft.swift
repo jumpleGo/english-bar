@@ -26,19 +26,62 @@ public struct MeaningChallengeDraft: Sendable {
     conditions = form.conditions; samples = form.samples
   }
 
+  // Целочисленность проверяется по цифрам и степени, без округления.
+  private static func integerToken(_ token: String) -> Bool {
+    guard let first = token.utf8.first, first == 45 || (48...57).contains(first) else { return true }
+    let parts = token.lowercased().split(separator: "e", omittingEmptySubsequences: false)
+    guard parts.count <= 2, let exponent = Int(parts.count == 2 ? String(parts[1]) : "0") else { return false }
+    let mantissa = parts[0].split(separator: ".", omittingEmptySubsequences: false)
+    let decimals = mantissa.count == 2 ? mantissa[1].count : 0
+    if exponent >= decimals { return true }
+    let digits = parts[0].filter { $0 != "." && $0 != "-" }
+    if exponent < -digits.count { return digits.allSatisfy { $0 == "0" } }
+    let tail = digits.suffix(decimals - exponent)
+    return tail.count == decimals - exponent && tail.allSatisfy { $0 == "0" }
+  }
+
   public static func parse(_ response: String, source: SourceCopy, in store: Store) throws -> Self {
     // Лишняя запятая проверяется вне строк.
     var quoted = false, escaped = false, comma = false
-    for byte in response.utf8 {
+    let bytes = Array(response.utf8)
+    var names = [Set<String>](), start = 0
+    func skipSpace(_ offset: Int) -> Int {
+      var i = offset
+      while i < bytes.count && [9, 10, 13, 32].contains(bytes[i]) { i += 1 }
+      return i
+    }
+    for (index, byte) in bytes.enumerated() {
       if quoted {
         if escaped { escaped = false }
         else if byte == 92 { escaped = true }
-        else if byte == 34 { quoted = false }
-      } else if byte == 34 { quoted = true; comma = false }
+        else if byte == 34 {
+          quoted = false
+          let colon = skipSpace(index + 1)
+          if colon < bytes.count && bytes[colon] == 58 && !names.isEmpty {
+            guard let key = try? JSONSerialization.jsonObject(with: Data(bytes[start...index]),
+              options: .fragmentsAllowed) as? String else {
+              throw MeaningChallengeDraftError(reason: "invalid JSON object")
+            }
+            guard names[names.count - 1].insert(key).inserted else {
+              throw MeaningChallengeDraftError(reason: "duplicate field: " + key)
+            }
+            if key == "version" {
+              let begin = skipSpace(colon + 1)
+              var end = begin
+              while end < bytes.count && ![9, 10, 13, 32, 44, 93, 125].contains(bytes[end]) { end += 1 }
+              guard integerToken(String(decoding: bytes[begin..<end], as: UTF8.self)) else {
+                throw MeaningChallengeDraftError(reason: "invalid field type")
+              }
+            }
+          }
+        }
+      } else if byte == 34 { quoted = true; comma = false; start = index }
       else if byte != 32 && byte != 9 && byte != 10 && byte != 13 {
         guard !(comma && (byte == 93 || byte == 125)) else {
           throw MeaningChallengeDraftError(reason: "invalid JSON object")
         }
+        if byte == 123 { names.append([]) }
+        else if byte == 125 && !names.isEmpty { names.removeLast() }
         comma = byte == 44
       }
     }
