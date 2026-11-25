@@ -11,6 +11,129 @@ private func goalSet(_ s: Store) -> String {
     return s.addSet(title: "Урок: условные", items: items)
 }
 
+private func matchingCoachStore() -> Store {
+    let store = Store(url: FileManager.default.temporaryDirectory
+        .appendingPathComponent("eb-matching-coach-\(UUID().uuidString)/s.json"), starter: [])
+    for (index, pair) in [("report", "отчёт"), ("screen", "экран"),
+                          ("deadline", "срок"), ("budget", "бюджет")].enumerated() {
+        store.addSet(title: "Урок \(index)", items: [Item(id: "matching-coach:\(index)", kind: .word,
+            en: pair.0, ru: pair.1, example: "", topic: "", level: .b1)])
+    }
+    return store
+}
+
+// Для границ статистики нужен журнал, без многократного увеличения интервалов SRS одного слова.
+private func matchingCoachLogAnswers(_ store: Store, skill: String, total: Int, correct: Int) {
+    store.log += (0..<total).map { index in
+        Answer(t: Date(), id: store.items[index % store.items.count].id, skill: skill, ok: index < correct)
+    }
+}
+
+@Test func matchingCoachReportsMistakesFromRealTasks() throws {
+    let store = matchingCoachStore()
+    #expect(store.profile.customSets.count == 4)
+    #expect(store.items.count == 4)
+    for _ in 0..<3 {
+        guard case .matching(var state) = QuizBuilder(store: store).matchingTask(for: store.items[0]) else {
+            Issue.record("Ожидалось настоящее задание из четырёх пар"); return
+        }
+        #expect(state.items.count == 4)
+        state.dontKnow()
+        let emitted = state.recordResult(in: store)
+        let result = try #require(emitted)
+        #expect(result.count == 4)
+        #expect(result.allSatisfy { !$0.ok })
+    }
+    #expect(store.log.count == 12)
+    #expect(store.log.allSatisfy { $0.skill == "matching" && !$0.ok })
+    #expect(store.plan == nil)
+    let coach = Coach(store: store)
+    let stat = try #require(coach.skillStats()["matching"])
+    #expect(stat.total == 12 && stat.ok == 0)
+    let topics = coach.topicStats()
+    #expect(topics.count == 4)
+    #expect(topics.values.allSatisfy { $0.total == 3 && $0.ok == 0 })
+    #expect(coach.weakTopics().isEmpty)
+    #expect(coach.weakSkills().isEmpty)
+    let insight = coach.insight()
+    print("MATCHING_COACH_REPRO: answers=\(store.log.count), skill=matching, topics=\(topics.count)x3, accuracy=\(Int(stat.accuracy * 100))%, insight=\(insight)")
+    #expect(insight == "Слабее всего сопоставление слов и переводов (0%) — повторите слова, в которых были ошибки.")
+}
+
+@Test func matchingCoachRequiresFiveAnswers() throws {
+    for count in [4, 5] {
+        let store = matchingCoachStore()
+        matchingCoachLogAnswers(store, skill: "matching", total: count, correct: 0)
+        let coach = Coach(store: store)
+        let stat = try #require(coach.skillStats()["matching"])
+        #expect(stat.total == count && stat.ok == 0)
+        #expect(coach.weakTopics().isEmpty)
+        #expect(coach.weakSkills().isEmpty)
+        if count == 4 {
+            #expect(coach.insight() == "Пройдите пару тестов — подстрою под вас.")
+        } else {
+            #expect(coach.insight() == "Слабее всего сопоставление слов и переводов (0%) — повторите слова, в которых были ошибки.")
+        }
+    }
+}
+
+@Test func matchingCoachAccuracyBoundaryUsesRecentSkillStats() throws {
+    for correct in [70, 69] {
+        let store = matchingCoachStore()
+        // Старые верные пары вне окна: подсказка должна брать точность из skillStats.
+        matchingCoachLogAnswers(store, skill: "matching", total: 100, correct: 100)
+        matchingCoachLogAnswers(store, skill: "card", total: 300, correct: 300)
+        matchingCoachLogAnswers(store, skill: "matching", total: 100, correct: correct)
+        let coach = Coach(store: store)
+        let stat = try #require(coach.skillStats()["matching"])
+        #expect(store.log.count == 500)
+        #expect(stat.total == 100 && stat.ok == correct)
+        #expect(coach.weakSkills().isEmpty)
+        let insight = coach.insight()
+        if correct == 70 {
+            #expect(!insight.contains("сопоставление слов и переводов"))
+            #expect(!insight.contains("Слабее всего"))
+        } else {
+            #expect(insight.hasPrefix("Слабее всего сопоставление слов и переводов (69%) — повторите слова, в которых были ошибки."))
+            #expect(!insight.contains("таких заданий будет больше"))
+        }
+    }
+}
+
+@Test func matchingCoachSelectsWeakestSkillInBothDirections() {
+    for (matchingCorrect, listeningCorrect) in [(2, 4), (4, 2), (2, 2)] {
+        let store = matchingCoachStore()
+        matchingCoachLogAnswers(store, skill: "matching", total: 10, correct: matchingCorrect)
+        matchingCoachLogAnswers(store, skill: "listening", total: 10, correct: listeningCorrect)
+        let coach = Coach(store: store)
+        #expect(coach.weakSkills() == [.listening])
+        let insight = coach.insight()
+        if matchingCorrect < listeningCorrect {
+            #expect(insight.hasPrefix("Слабее всего сопоставление слов и переводов (20%) — повторите слова, в которых были ошибки."))
+            #expect(!insight.contains("таких заданий будет больше"))
+        } else {
+            #expect(insight.hasPrefix("Слабее всего на слух (20%) — таких заданий будет больше."))
+            #expect(!insight.contains("сопоставление слов и переводов"))
+        }
+    }
+}
+
+@Test func matchingCoachPreservesOrdinaryWeakSkillsAndIgnoresUnknown() {
+    let store = matchingCoachStore()
+    matchingCoachLogAnswers(store, skill: "build", total: 10, correct: 3)
+    matchingCoachLogAnswers(store, skill: "listening", total: 10, correct: 5)
+    matchingCoachLogAnswers(store, skill: "meaning", total: 10, correct: 7)
+    let coach = Coach(store: store)
+    let before = coach.weakSkills()
+    #expect(before == [.build, .listening])
+    matchingCoachLogAnswers(store, skill: "matching", total: 10, correct: 2)
+    matchingCoachLogAnswers(store, skill: "unknown", total: 10, correct: 0)
+    matchingCoachLogAnswers(store, skill: "card", total: 10, correct: 0)
+    #expect(coach.weakSkills() == before)
+    #expect(coach.insight().hasPrefix("Слабее всего сопоставление слов и переводов (20%) — повторите слова, в которых были ошибки."))
+    #expect(!coach.insight().contains("таких заданий будет больше"))
+}
+
 @Test func answersAreLoggedWithSkill() {
     let s = tmpStore()
     let id = s.items[0].id
