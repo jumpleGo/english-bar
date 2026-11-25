@@ -27,6 +27,21 @@ public struct MeaningChallengeDraft: Sendable {
   }
 
   public static func parse(_ response: String, source: SourceCopy, in store: Store) throws -> Self {
+    // Лишняя запятая проверяется вне строк.
+    var quoted = false, escaped = false, comma = false
+    for byte in response.utf8 {
+      if quoted {
+        if escaped { escaped = false }
+        else if byte == 92 { escaped = true }
+        else if byte == 34 { quoted = false }
+      } else if byte == 34 { quoted = true; comma = false }
+      else if byte != 32 && byte != 9 && byte != 10 && byte != 13 {
+        guard !(comma && (byte == 93 || byte == 125)) else {
+          throw MeaningChallengeDraftError(reason: "invalid JSON object")
+        }
+        comma = byte == 44
+      }
+    }
     let data = Data(response.utf8)
     let object: [String: Any]
     do {

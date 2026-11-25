@@ -130,3 +130,31 @@ func meaningChallengeDraftSource(_ kind: String, _ deletion: Bool) throws {
   #expect(throws: SourceError.self) { _ = try D.parse(json(episodes[0]), source: c, in: s) }
   #expect(try frozen(c) == copy); #expect(try state(s) == before)
 }
+
+@Test func meaningChallengeDraftTrailingComma() throws {
+  // №1261: эпизод поездки, отказ 621c8db.
+  let bad = [
+    #"{"version":1,"topic":"train","construction":"if","circumstances":"road 20m; train 09:00","conditions":["today: leave 08:30","yesterday: left 08:50"],"misunderstanding":"left 08:30?","samples":["I will catch it.","I would have caught it.","I left at 08:50."],}"#,
+    #"{"version":1,"topic":"train","construction":"if","circumstances":"road 20m; train 09:00","conditions":["today: leave 08:30","yesterday: left 08:50",],"misunderstanding":"left 08:30?","samples":["I will catch it.","I would have caught it.","I left at 08:50."]}"#,
+    #"{"version":1,"topic":"train","construction":"if","circumstances":"road 20m; train 09:00","conditions":["today: leave 08:30","yesterday: left 08:50"],"misunderstanding":"left 08:30?","samples":["I will catch it.","I would have caught it.","I left at 08:50.",]}"#
+  ]
+  for text in bad { try reject(text, "invalid JSON object") }
+  for episode in episodes {
+    let (s, c) = try fixture(), before = try state(s), copy = try frozen(c)
+    for n in 0...3 {
+      var o = episode
+      let literal = " \tРусский ,} ,] \" \\\",} \\\\\",] \\\\\\\",} \n " + String(repeating: "\\", count: n)
+      o["topic"] = literal
+      let text = try json(o), d = try D.parse(text, source: c, in: s)
+      #expect(d.status == .unapproved && d.topic == literal)
+      #expect(try frozen(d.source) == copy && state(s) == before)
+      for whitespace in ["", " ", "\t", "\n", " \t\r\n"] {
+        try reject(String(text.dropLast()) + "," + whitespace + "}", "invalid JSON object")
+        for key in ["conditions", "samples"] {
+          let array = String(decoding: try JSONSerialization.data(withJSONObject: o[key]!), as: UTF8.self)
+          try reject(text.replacingOccurrences(of: array, with: String(array.dropLast()) + "," + whitespace + "]"), "invalid JSON object")
+        }
+      }
+    }
+  }
+}
