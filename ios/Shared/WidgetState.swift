@@ -184,10 +184,12 @@ enum Stats {
 // Ситуация: по-русски → выбрать английскую фразу
 struct SituationState: Codable {
     var itemId: String?
+    var questionToken: String?
     var options: [String] = []
     var answer = ""
     var picked: String?
     static let key = "situationState"
+    static let language = "en"
 
     static func load() -> SituationState {
         guard let d = Shared.defaults.data(forKey: key), let s = try? JSONDecoder().decode(SituationState.self, from: d) else { return SituationState() }
@@ -195,16 +197,28 @@ struct SituationState: Codable {
     }
     func save() { if let d = try? JSONEncoder().encode(self) { Shared.defaults.set(d, forKey: SituationState.key) } }
 
-    mutating func current(in store: Store) -> Item? {
-        if let id = itemId, let it = store.item(id) { return it }
-        return next(in: store)
+    mutating func current(in store: Store, now: Date = Date()) -> Item? {
+        if let id = itemId, let it = store.item(id),
+           QuizBuilder(store: store).isQuizEligible(id, now: now) {
+            if questionToken == nil { questionToken = UUID().uuidString }
+            return it
+        }
+        return next(in: store, now: now)
     }
 
-    mutating func next(in store: Store) -> Item? {
-        let phrases = Shared.upcoming(store, count: 10).filter { $0.kind == .phrase }
-        guard let it = phrases.randomElement() ?? Shared.upcoming(store, count: 5).first else { return nil }
+    mutating func next(in store: Store, now: Date = Date()) -> Item? {
+        let candidates = QuizBuilder(store: store).upcoming(count: 10, now: now)
+        let phrases = candidates.filter { $0.kind == .phrase }
+        guard let it = phrases.randomElement() ?? candidates.first else {
+            self = SituationState()
+            return nil
+        }
         let others = store.items.filter { $0.kind == it.kind && $0.id != it.id && $0.en.count < 40 }.shuffled().prefix(2).map(\.en)
-        itemId = it.id; answer = it.en; options = ([it.en] + others).shuffled(); picked = nil
+        itemId = it.id
+        questionToken = UUID().uuidString
+        answer = it.en
+        options = ([it.en] + others).shuffled()
+        picked = nil
         return it
     }
 }
@@ -212,16 +226,29 @@ struct SituationState: Codable {
 struct AnswerSituationIntent: AppIntent {
     static var title: LocalizedStringResource = "Ответить на ситуацию"
     @Parameter(title: "Вариант") var index: Int
+    @Parameter(title: "Вопрос") var questionToken: String?
+    @Parameter(title: "Язык") var language: String?
+
     init() {}
-    init(index: Int) { self.index = index }
+    init(index: Int, questionToken: String?, language: String) {
+        self.index = index
+        self.questionToken = questionToken
+        self.language = language
+    }
 
     func perform() async throws -> some IntentResult {
+        guard language == SituationState.language, let questionToken else { return .result() }
         var s = SituationState.load()
-        guard s.picked == nil, index < s.options.count, let id = s.itemId else { return .result() }
-        s.picked = s.options[index]
-        let ok = s.picked == s.answer
+        guard s.questionToken == questionToken, s.picked == nil,
+              s.options.indices.contains(index), let id = s.itemId else { return .result() }
         let store = Shared.store()
-        Tutor(store: store).record(itemId: id, correct: ok, skill: "reverse", picked: s.picked)
+        let now = Date()
+        guard store.item(id) != nil, QuizBuilder(store: store).isQuizEligible(id, now: now) else { return .result() }
+
+        let picked = s.options[index]
+        let ok = picked == s.answer
+        s.picked = picked
+        Tutor(store: store).record(itemId: id, correct: ok, skill: "reverse", picked: picked, now: now)
         store.save()
         Stats.bump(correct: ok)
         s.save()
