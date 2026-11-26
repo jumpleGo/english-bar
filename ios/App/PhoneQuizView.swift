@@ -299,6 +299,7 @@ struct PhoneQuizView: View {
         state.tutor.record(itemId: q.item.id, correct: ok, skill: q.kind.rawValue, picked: opt)
         Stats.bump(correct: ok)
         state.save()
+        Task { @MainActor in await Notifier.shared.pruneDeferredPending(itemId: q.item.id) }
         if speak { audioToken = PhoneSpeaker.shared.say(q.item.en) }
     }
 
