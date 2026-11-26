@@ -296,9 +296,16 @@ struct PhoneQuizView: View {
         picked = opt
         let ok = known ?? (opt == q.answer)
         if ok { correct += 1 }
-        state.tutor.record(itemId: q.item.id, correct: ok, skill: q.kind.rawValue, picked: opt)
+        let itemId = q.item.id
+        let now = Date()
+        let builder = QuizBuilder(store: state.store)
+        let wasEligible = builder.isQuizEligible(itemId, now: now)
+        state.tutor.record(itemId: itemId, correct: ok, skill: q.kind.rawValue, picked: opt, now: now)
         Stats.bump(correct: ok)
         state.save()
+        if wasEligible && !builder.isQuizEligible(itemId, now: now) {
+            Task { @MainActor in await Notifier.shared.pruneDeferredPending(itemId: itemId) }
+        }
         if speak { audioToken = PhoneSpeaker.shared.say(q.item.en) }
     }
 
