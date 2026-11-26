@@ -234,6 +234,8 @@ struct ListWidget: Widget {
 struct SituationEntry: TimelineEntry {
     let date: Date
     let item: Item?
+    var questionToken: String? = nil
+    let language = SituationState.language
     let options: [String]
     let answer: String
     let picked: String?
@@ -256,7 +258,7 @@ struct SituationProvider: AppIntentTimelineProvider {
         var s = SituationState.load()
         let it = s.current(in: Shared.store())
         s.save()
-        return SituationEntry(date: Date(), item: it, options: s.options, answer: s.answer, picked: s.picked, theme: c.theme)
+        return SituationEntry(date: Date(), item: it, questionToken: s.questionToken, options: s.options, answer: s.answer, picked: s.picked, theme: c.theme)
     }
 }
 
@@ -289,7 +291,7 @@ struct SituationWidgetView: View {
             }
             VStack(spacing: large ? 8 : 5) {
                 ForEach(Array(entry.options.enumerated()), id: \.offset) { i, opt in
-                    Button(intent: AnswerSituationIntent(index: i)) {
+                    Button(intent: AnswerSituationIntent(index: i, questionToken: entry.questionToken, language: entry.language)) {
                         Text(opt)
                             .font(t.title(13, heavy: t.isGelato))
                             .lineLimit(1).minimumScaleFactor(0.7)
