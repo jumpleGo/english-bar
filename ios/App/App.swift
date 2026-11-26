@@ -17,7 +17,12 @@ final class AppState: ObservableObject {
 
     func reload() {
         store = Shared.store()
-        if current == nil { next() }
+        if current == nil {
+            next()
+        } else {
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        Task { await IslandQuiz.endUnavailable(in: store) }
     }
 
     private var recent: [String] = []
@@ -130,6 +135,9 @@ struct EnglishBarPhoneApp: App {
             if p == .inactive {
                 Task {
                     await IslandQuiz.sweep()
+                    if !Activity<IslandQuizAttributes>.activities.isEmpty {
+                        await IslandQuiz.endUnavailable(in: Shared.store())
+                    }
                     IslandQuiz.start()
                     IslandTicker.start()
                 }
