@@ -42,13 +42,21 @@ struct WidgetState: Codable {
     }
 
     mutating func quiz(in store: Store) -> Item? {
-        if let id = quizItemId, let it = store.item(id) { return it }
-        return nextQuiz(in: store)
+        let now = Date()
+        if let id = quizItemId, let it = store.item(id),
+           QuizBuilder(store: store).isQuizEligible(id, now: now) { return it }
+        return nextQuiz(in: store, now: now)
     }
 
-    mutating func nextQuiz(in store: Store) -> Item? {
-        guard let it = Shared.upcoming(store, count: 6).randomElement() else { return nil }
+    mutating func nextQuiz(in store: Store, now: Date = Date()) -> Item? {
         var b = QuizBuilder(store: store)
+        guard let it = b.upcoming(count: 6, now: now).randomElement() else {
+            quizItemId = nil
+            quizOptions = []
+            quizAnswer = ""
+            quizPicked = nil
+            return nil
+        }
         b.speakingEnabled = false
         // Короткие варианты, чтобы влезали в кнопки виджета
         let q = b.question(.meaning, for: it)
@@ -106,6 +114,7 @@ struct AnswerQuizIntent: AppIntent {
         let picked = s.quizOptions[index]
         s.quizPicked = picked
         let store = Shared.store()
+        guard QuizBuilder(store: store).isQuizEligible(id, now: Date()) else { return .result() }
         Tutor(store: store).record(itemId: id, correct: picked == s.quizAnswer, skill: "meaning", picked: picked)
         store.save()
         Stats.bump(correct: picked == s.quizAnswer)
