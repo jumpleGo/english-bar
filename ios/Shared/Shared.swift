@@ -25,6 +25,11 @@ enum Shared {
 
     // Ближайшие карточки без изменения памяти — для виджета
     static func upcoming(_ store: Store, count: Int, now: Date = Date()) -> [Item] {
-        QuizBuilder(store: store).upcoming(count: count, now: now)
+        let t = Tutor(store: store)
+        var out = t.due(now: now).filter { store.profile.enabledSets.contains($0.topic) }
+        out += t.learned(now: now).shuffled()
+        out += t.fresh()
+        var seen = Set<String>()
+        return Array(out.filter { seen.insert($0.id).inserted }.prefix(count))
     }
 }

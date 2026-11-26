@@ -77,7 +77,12 @@ public struct PairMatchingState: Sendable {
 
 extension QuizBuilder {
     public func matchingTask(for item: Item, count: Int = 4,
-                             fallback: QuestionKind = .meaning, now: Date = Date()) -> PairMatchingTask {
+                             fallback: QuestionKind = .meaning) -> PairMatchingTask {
+        matchingTask(for: item, count: count, fallback: fallback, now: Date())
+    }
+
+    public func matchingTask(for item: Item, count: Int = 4,
+                             fallback: QuestionKind = .meaning, now: Date) -> PairMatchingTask {
         guard isQuizEligible(item.id, now: now) else { return .nothingToShow }
         let minimumPairCount = 4
         func isPairCandidate(_ candidate: Item) -> Bool {
@@ -105,13 +110,17 @@ extension QuizBuilder {
         return .matching(PairMatchingState(items: pairs))
     }
 
+    public func matchingForQuiz(_ questions: [Question]) -> PairMatchingState? {
+        matchingForQuiz(questions, now: Date())
+    }
+
     public func matchingForQuiz(_ questions: [Question], at index: Int, now: Date = Date()) -> PairMatchingState? {
         guard index == questions.count else { return nil }
         return matchingForQuiz(questions, now: now)
     }
 
     // Дополнительное задание обычного теста; порог и фильтрация остаются в matchingTask.
-    func matchingForQuiz(_ questions: [Question], now: Date = Date()) -> PairMatchingState? {
+    private func matchingForQuiz(_ questions: [Question], now: Date) -> PairMatchingState? {
         guard questions.contains(where: { $0.kind != .grammar }) else { return nil }
         var seen = Set<String>()
         for item in questions.map(\.item) + store.items
