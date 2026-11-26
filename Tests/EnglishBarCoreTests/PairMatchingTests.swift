@@ -16,6 +16,10 @@ private func matchingStore(_ items: [Item], starter: [Item] = []) -> Store {
     return store
 }
 
+private func pairMatchingTransition(_ builder: QuizBuilder, questions: [Question], now: Date) -> (Int) -> PairMatchingState? {
+    { index in builder.matchingForQuiz(questions, at: index, now: now) }
+}
+
 @Test func pairMatchingBuildsOnlyFromImportedWords() {
     let imported = Materials.parse("""
         [{"kind":"word","en":"report","ru":"отчёт","ex":""},
@@ -68,6 +72,41 @@ private func matchingStore(_ items: [Item], starter: [Item] = []) -> Store {
         #expect(q.item == item)
         #expect(q.answer == item.en)
     }
+}
+
+@Test func pairMatchingFallbackDefersAfterThreeCorrectUntilDue() throws {
+    let store = matchingStore([matchingItems[0]])
+    let item = store.items[0]
+    let builder = QuizBuilder(store: store)
+    let tutor = Tutor(store: store)
+    let now = Date(timeIntervalSince1970: 1_700_000_000)
+
+    func shownIDs(at date: Date) -> [String] {
+        let task = builder.matchingTask(for: item, now: date)
+        if case .fallback(let question) = task { return [question.item.id] }
+        if case .matching(let state) = task { return state.items.map(\.id) }
+        return []
+    }
+
+    for _ in 0..<2 {
+        tutor.record(itemId: item.id, correct: true, skill: "meaning", now: now)
+    }
+    let secondReview = try #require(store.memory[item.id])
+    #expect(secondReview.reps == 2)
+    #expect(secondReview.due > now)
+    let afterTwo = shownIDs(at: now)
+    print("PAIR_MATCHING_REPS_2=\(afterTwo)")
+    #expect(afterTwo == [item.id])
+
+    tutor.record(itemId: item.id, correct: true, skill: "meaning", now: now)
+    let thirdReview = try #require(store.memory[item.id])
+    #expect(thirdReview.reps == 3)
+    #expect(thirdReview.due > now)
+    let afterThree = shownIDs(at: now)
+    print("PAIR_MATCHING_REPS_3=\(afterThree)")
+    #expect(afterThree.isEmpty)
+    #expect(shownIDs(at: thirdReview.due.addingTimeInterval(-1)).isEmpty)
+    #expect(shownIDs(at: thirdReview.due) == [item.id])
 }
 
 @Test func pairMatchingRejectsAmbiguousAndEmptyPairs() {
@@ -151,6 +190,50 @@ private func matchingStore(_ items: [Item], starter: [Item] = []) -> Store {
             }
         }
     }
+}
+
+@Test func pairMatchingQuizSkipsWhenOneOfFourIsDeferred() {
+    let store = matchingStore(matchingItems)
+    let builder = QuizBuilder(store: store)
+    let deferred = store.items[0]
+    let scope = QuizScope.topic(deferred.topic)
+    let tutor = Tutor(store: store)
+    let now = Date()
+    for _ in 0..<2 {
+        tutor.record(itemId: deferred.id, correct: true, skill: "matching", now: now)
+    }
+    let four = builder.quiz(scope: scope, count: 6, now: now)
+    #expect(builder.matchingForQuiz(four)?.items.count == 4)
+
+    tutor.record(itemId: deferred.id, correct: true, skill: "matching", now: now)
+    let three = builder.quiz(scope: scope, count: 6, now: now)
+    #expect(Set(three.map(\.item.id)) == Set(store.items.dropFirst().map(\.id)))
+    #expect(builder.matchingForQuiz(three) == nil)
+    #expect(builder.matchingForQuiz(four) == nil)
+}
+
+@Test func pairMatchingQuizRechecksAfterLastQuestion() {
+    let store = matchingStore(matchingItems)
+    let builder = QuizBuilder(store: store)
+    let tutor = Tutor(store: store)
+    let now = Date(timeIntervalSince1970: 1_700_000_000)
+    let ids = Set(store.items.map(\.id))
+    for item in store.items {
+        for _ in 0..<2 { tutor.record(itemId: item.id, correct: true, skill: "meaning", now: now) }
+        #expect(store.memory[item.id]?.reps == 2)
+    }
+    let questions = builder.quiz(scope: .topic(store.items[0].topic), count: 4, now: now)
+    #expect(Set(questions.map(\.item.id)) == ids)
+    let transition = pairMatchingTransition(builder, questions: questions, now: now)
+    #expect(transition(questions.count - 1) == nil)
+    #expect(Set(transition(questions.count)?.items.map(\.id) ?? []) == ids)
+
+    for question in questions {
+        tutor.record(itemId: question.item.id, correct: true, skill: question.kind.rawValue, now: now)
+        #expect(store.memory[question.item.id]?.reps == 3)
+        #expect((store.memory[question.item.id]?.due ?? now) > now)
+    }
+    #expect(transition(questions.count) == nil)
 }
 
 @Test func pairMatchingQuizSkipsGrammarAndBuiltinWordsAndFindsValidAnchor() {
