@@ -74,6 +74,41 @@ private func pairMatchingTransition(_ builder: QuizBuilder, questions: [Question
     }
 }
 
+@Test func pairMatchingFallbackDefersAfterThreeCorrectUntilDue() throws {
+    let store = matchingStore([matchingItems[0]])
+    let item = store.items[0]
+    let builder = QuizBuilder(store: store)
+    let tutor = Tutor(store: store)
+    let now = Date(timeIntervalSince1970: 1_700_000_000)
+
+    func shownIDs(at date: Date) -> [String] {
+        let task = builder.matchingTask(for: item, now: date)
+        if case .fallback(let question) = task { return [question.item.id] }
+        if case .matching(let state) = task { return state.items.map(\.id) }
+        return []
+    }
+
+    for _ in 0..<2 {
+        tutor.record(itemId: item.id, correct: true, skill: "meaning", now: now)
+    }
+    let secondReview = try #require(store.memory[item.id])
+    #expect(secondReview.reps == 2)
+    #expect(secondReview.due > now)
+    let afterTwo = shownIDs(at: now)
+    print("PAIR_MATCHING_REPS_2=\(afterTwo)")
+    #expect(afterTwo == [item.id])
+
+    tutor.record(itemId: item.id, correct: true, skill: "meaning", now: now)
+    let thirdReview = try #require(store.memory[item.id])
+    #expect(thirdReview.reps == 3)
+    #expect(thirdReview.due > now)
+    let afterThree = shownIDs(at: now)
+    print("PAIR_MATCHING_REPS_3=\(afterThree)")
+    #expect(afterThree.isEmpty)
+    #expect(shownIDs(at: thirdReview.due.addingTimeInterval(-1)).isEmpty)
+    #expect(shownIDs(at: thirdReview.due) == [item.id])
+}
+
 @Test func pairMatchingRejectsAmbiguousAndEmptyPairs() {
     let store = matchingStore([matchingItems[0], matchingItem(" Report! ", "доклад"),
         matchingItem("summary", "ОТЧЁТ!"), matchingItem(" ", "пусто"), matchingItem("blank", "...")])

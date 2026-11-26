@@ -35,7 +35,7 @@ public struct QuizBuilder {
 
     public init(store: Store) { self.store = store }
 
-    func isQuizEligible(_ id: String, now: Date) -> Bool {
+    public func isQuizEligible(_ id: String, now: Date) -> Bool {
         guard let memory = store.memory[id] else { return true }
         return memory.reps < 3 || memory.due <= now
     }
