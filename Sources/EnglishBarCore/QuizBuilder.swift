@@ -40,6 +40,15 @@ public struct QuizBuilder {
         return memory.reps < 3 || memory.due <= now
     }
 
+    public func upcoming(count: Int, now: Date = Date()) -> [Item] {
+        let tutor = Tutor(store: store)
+        var items = tutor.due(now: now).filter { store.profile.enabledSets.contains($0.topic) }
+        items += tutor.learned(now: now).shuffled()
+        items += tutor.fresh()
+        var seen = Set<String>()
+        return Array(items.filter { isQuizEligible($0.id, now: now) && seen.insert($0.id).inserted }.prefix(count))
+    }
+
     public func quiz(scope: QuizScope, count: Int, now: Date = Date()) -> [Question] {
         let tutor = Tutor(store: store)
         let coach = Coach(store: store)

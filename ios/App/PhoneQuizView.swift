@@ -12,7 +12,6 @@ struct PhoneQuizView: View {
     @State private var built: [Int] = []
     @State private var correct = 0
     @State private var matching: PairMatchingState?
-    @State private var matchingPrepared = false
     @State private var matchingError = false
     @State private var audioResult: Bool?
     @State private var audioToken: UUID?
@@ -46,12 +45,7 @@ struct PhoneQuizView: View {
         }
         .foregroundStyle(Gel.navy)
         .background { paper.ignoresSafeArea() }
-        .onAppear {
-            active = true
-            guard !matchingPrepared else { return }
-            matching = QuizBuilder(store: state.store).matchingForQuiz(questions)
-            matchingPrepared = true
-        }
+        .onAppear { active = true }
         .onDisappear { active = false; stopAudio() }
     }
 
@@ -348,6 +342,9 @@ struct PhoneQuizView: View {
         built = []
         matchingError = false
         index += 1
+        if let task = QuizBuilder(store: state.store).matchingForQuiz(questions, at: index) {
+            matching = task
+        }
     }
 
     private func fill(_ opt: String, _ q: Question) -> Color {

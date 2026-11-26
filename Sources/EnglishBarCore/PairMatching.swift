@@ -102,8 +102,13 @@ extension QuizBuilder {
         return .matching(PairMatchingState(items: pairs))
     }
 
+    public func matchingForQuiz(_ questions: [Question], at index: Int, now: Date = Date()) -> PairMatchingState? {
+        guard index == questions.count else { return nil }
+        return matchingForQuiz(questions, now: now)
+    }
+
     // Дополнительное задание обычного теста; порог и фильтрация остаются в matchingTask.
-    public func matchingForQuiz(_ questions: [Question], now: Date = Date()) -> PairMatchingState? {
+    func matchingForQuiz(_ questions: [Question], now: Date = Date()) -> PairMatchingState? {
         guard questions.contains(where: { $0.kind != .grammar }) else { return nil }
         var seen = Set<String>()
         for item in questions.map(\.item) + store.items

@@ -42,8 +42,7 @@ final class QuizModel: ObservableObject {
     @Published var matching: PairMatchingState?
     @Published var matchingError = false
 
-    let answerTotal: Int
-    private let matchingTask: PairMatchingState?
+    private(set) var answerTotal: Int
 
     private let recorder = Recorder()
 
@@ -53,12 +52,9 @@ final class QuizModel: ObservableObject {
         self.mode = mode
         switch mode {
         case .quiz(let qs):
-            let task = QuizBuilder(store: store).matchingForQuiz(qs)
-            matchingTask = task
-            total = qs.count + (task == nil ? 0 : 1)
-            answerTotal = qs.count + (task?.items.count ?? 0)
+            total = qs.count
+            answerTotal = qs.count
         case .level:
-            matchingTask = nil
             total = LevelTest.length
             answerTotal = LevelTest.length
         }
@@ -93,8 +89,10 @@ final class QuizModel: ObservableObject {
         case .quiz(let qs):
             if index < qs.count {
                 question = qs[index]
-            } else if index == qs.count, let task = matchingTask {
+            } else if let task = QuizBuilder(store: store).matchingForQuiz(qs, at: index) {
                 question = nil
+                answerTotal = qs.count + task.items.count
+                total = qs.count + 1
                 matching = task
             } else { finish() }
         case .level(var t):
