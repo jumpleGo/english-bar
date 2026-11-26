@@ -59,6 +59,47 @@ private func tempURL() -> URL {
     }
 }
 
+@Test func quizDefersAfterThreeCorrectUntilDue() throws {
+    let item = Item(id: "review", kind: .word, en: "screen", ru: "экран", example: "", topic: "lesson", level: .b1)
+    let store = Store(url: tempURL(), starter: [item])
+    let tutor = Tutor(store: store)
+    let builder = QuizBuilder(store: store)
+    let now = Date(timeIntervalSince1970: 1_700_000_000)
+    let scopes: [QuizScope] = [.learned, .topic(item.topic)]
+
+    for _ in 0..<2 {
+        tutor.record(itemId: item.id, correct: false, skill: "typing", now: now)
+    }
+    for _ in 0..<2 {
+        tutor.record(itemId: item.id, correct: true, skill: "typing", now: now)
+    }
+    for scope in scopes {
+        #expect(builder.quiz(scope: scope, count: 6, now: now).map(\.item.id) == [item.id])
+    }
+
+    tutor.record(itemId: item.id, correct: true, skill: "typing", now: now)
+    let memory = try #require(store.memory[item.id])
+    #expect(memory.reps == 3)
+    #expect(!memory.isMastered)
+    for scope in scopes {
+        #expect(builder.quiz(scope: scope, count: 6, now: memory.due.addingTimeInterval(-1)).isEmpty)
+        #expect(builder.quiz(scope: scope, count: 6, now: memory.due).map(\.item.id) == [item.id])
+    }
+
+    let fresh = Item(id: "fresh", kind: .word, en: "budget", ru: "бюджет", example: "", topic: "new", level: .b1)
+    store.add([fresh])
+    #expect(builder.quiz(scope: .learned, count: 2, now: now).map(\.item.id) == [fresh.id])
+    store.goal = Goal(title: "Урок", topics: [item.topic], rules: [], now: now)
+    #expect(builder.quiz(scope: .learned, count: 2, now: now).map(\.item.id) == [fresh.id])
+    store.goal = nil
+
+    tutor.record(itemId: item.id, correct: false, skill: "typing", now: memory.due)
+    #expect(store.memory[item.id]?.reps == 0)
+    for scope in scopes {
+        #expect(builder.quiz(scope: scope, count: 6, now: memory.due).contains { $0.item.id == item.id })
+    }
+}
+
 @Test func buildQuestionShufflesWords() {
     let store = Store(url: tempURL())
     let item = store.items.first { $0.kind == .phrase && $0.en.split(separator: " ").count >= 4 }!

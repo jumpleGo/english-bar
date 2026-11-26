@@ -35,6 +35,24 @@ private let sample = #"""
     #expect(s.memory[quiz[0].item.id]?.lapses == 1)
 }
 
+@Test func grammarQuizDefersAfterThreeCorrectUntilDue() throws {
+    let store = Store(url: FileManager.default.temporaryDirectory
+        .appendingPathComponent("eb-\(UUID().uuidString)/s.json"), starter: [])
+    let parsed = Grammar.parse(sample)
+    let drill = try #require(parsed.drills.first)
+    store.addGrammar(rules: parsed.rules, drills: [drill])
+    let builder = QuizBuilder(store: store)
+    let tutor = Tutor(store: store)
+    let now = Date(timeIntervalSince1970: 1_700_000_000)
+    for _ in 0..<3 {
+        tutor.record(itemId: drill.id, correct: true, skill: "grammar", now: now)
+    }
+    let memory = try #require(store.memory[drill.id])
+    #expect(builder.grammarQuiz(ruleId: drill.ruleId, count: 1, now: now).isEmpty)
+    #expect(builder.quiz(scope: .learned, count: 1, now: now).isEmpty)
+    #expect(builder.grammarQuiz(ruleId: drill.ruleId, count: 1, now: memory.due).map(\.item.id) == [drill.id])
+}
+
 @Test func grammarSurvivesSaveAndSync() throws {
     let mac = store(), phone = store()
     let r = Grammar.parse(sample)

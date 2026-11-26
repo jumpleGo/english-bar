@@ -153,6 +153,26 @@ private func matchingStore(_ items: [Item], starter: [Item] = []) -> Store {
     }
 }
 
+@Test func pairMatchingQuizSkipsWhenOneOfFourIsDeferred() {
+    let store = matchingStore(matchingItems)
+    let builder = QuizBuilder(store: store)
+    let deferred = store.items[0]
+    let scope = QuizScope.topic(deferred.topic)
+    let tutor = Tutor(store: store)
+    let now = Date()
+    for _ in 0..<2 {
+        tutor.record(itemId: deferred.id, correct: true, skill: "matching", now: now)
+    }
+    let four = builder.quiz(scope: scope, count: 6, now: now)
+    #expect(builder.matchingForQuiz(four)?.items.count == 4)
+
+    tutor.record(itemId: deferred.id, correct: true, skill: "matching", now: now)
+    let three = builder.quiz(scope: scope, count: 6, now: now)
+    #expect(Set(three.map(\.item.id)) == Set(store.items.dropFirst().map(\.id)))
+    #expect(builder.matchingForQuiz(three) == nil)
+    #expect(builder.matchingForQuiz(four) == nil)
+}
+
 @Test func pairMatchingQuizSkipsGrammarAndBuiltinWordsAndFindsValidAnchor() {
     let store = matchingStore([matchingItem(" ", "пусто")] + matchingItems)
     let builder = QuizBuilder(store: store)

@@ -77,10 +77,10 @@ public struct PairMatchingState: Sendable {
 extension QuizBuilder {
     // При нехватке пар интерфейс получает прежний вопрос.
     public func matchingTask(for item: Item, count: Int = 4,
-                             fallback: QuestionKind = .meaning) -> PairMatchingTask {
+                             fallback: QuestionKind = .meaning, now: Date = Date()) -> PairMatchingTask {
         let minimumPairCount = 4
         func eligible(_ candidate: Item) -> Bool {
-            candidate.kind == .word && store.profile.customSets[candidate.topic] != nil
+            candidate.kind == .word && store.profile.customSets[candidate.topic] != nil && isQuizEligible(candidate.id, now: now)
         }
         guard count >= minimumPairCount, let anchor = store.items.first(where: { $0.id == item.id }), eligible(anchor) else {
             return .fallback(question(fallback, for: item))
@@ -103,12 +103,12 @@ extension QuizBuilder {
     }
 
     // Дополнительное задание обычного теста; порог и фильтрация остаются в matchingTask.
-    public func matchingForQuiz(_ questions: [Question]) -> PairMatchingState? {
+    public func matchingForQuiz(_ questions: [Question], now: Date = Date()) -> PairMatchingState? {
         guard questions.contains(where: { $0.kind != .grammar }) else { return nil }
         var seen = Set<String>()
         for item in questions.map(\.item) + store.items
             where item.kind == .word && store.profile.customSets[item.topic] != nil && seen.insert(item.id).inserted {
-            if case .matching(let state) = matchingTask(for: item) { return state }
+            if case .matching(let state) = matchingTask(for: item, now: now) { return state }
         }
         return nil
     }
