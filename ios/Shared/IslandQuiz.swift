@@ -1,6 +1,7 @@
 import ActivityKit
 import AppIntents
 import SwiftUI
+import WidgetKit
 import EnglishBarCore
 
 // Мини-тест в Dynamic Island: вопрос и ответы прямо во всплывашке, без перехода в приложение
@@ -47,11 +48,11 @@ enum IslandQuiz {
         Shared.upcoming(Shared.store(), count: 400).filter(isShort)
     }
 
-    static func makeState(correct: Int, total: Int, excluding: String? = nil) -> State? {
-        let store = Shared.store()
-        let pool = Shared.upcoming(store, count: 10).filter { $0.id != excluding }
-        guard let it = pool.randomElement() else { return nil }
-        let q = QuizBuilder(store: store).question(.meaning, for: it)
+    static func makeState(in store: Store, correct: Int, total: Int, avoiding: String? = nil, now: Date = Date()) -> State? {
+        let builder = QuizBuilder(store: store)
+        let pool = builder.upcoming(count: 10, now: now)
+        guard let it = pool.filter({ $0.id != avoiding }).randomElement() ?? pool.first else { return nil }
+        let q = builder.question(.meaning, for: it)
         // Три варианта (с ловушками, если есть) — влезают в остров
         var opts = [q.answer] + q.options.filter { $0 != q.answer }.prefix(2)
         opts.shuffle()
@@ -62,12 +63,22 @@ enum IslandQuiz {
     static func start() {
         guard enabled, ActivityAuthorizationInfo().areActivitiesEnabled,
               Activity<IslandQuizAttributes>.activities.isEmpty,
-              let s = makeState(correct: 0, total: 0) else { return }
+              let s = makeState(in: Shared.store(), correct: 0, total: 0) else { return }
         _ = try? Activity.request(attributes: IslandQuizAttributes(), content: .init(state: s, staleDate: nil))
     }
 
     static func stopAll() async {
         for a in Activity<IslandQuizAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
+    }
+
+    static func endUnavailable(in store: Store, now: Date = Date()) async {
+        let builder = QuizBuilder(store: store)
+        for activity in Activity<IslandQuizAttributes>.activities {
+            let itemId = activity.content.state.itemId
+            if itemId.isEmpty || !builder.isQuizEligible(itemId, now: now) {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
     }
 
     // Был хотя бы один ответ и 2 минуты тишины — убираем; без ответов остров живёт
@@ -81,6 +92,9 @@ enum IslandQuiz {
             if s.total > 0, let t = s.lastAnswer, now.timeIntervalSince(t) >= idle {
                 await a.end(nil, dismissalPolicy: .immediate)
             }
+        }
+        if !Activity<IslandQuizAttributes>.activities.isEmpty {
+            await endUnavailable(in: Shared.store(), now: now)
         }
     }
 }
@@ -97,21 +111,28 @@ struct IslandAnswerIntent: LiveActivityIntent {
         for a in Activity<IslandQuizAttributes>.activities {
             let cur = a.content.state
             // Двойной тап или устаревший экран — ответ к другому вопросу не применяем
-            guard cur.itemId == itemId, index < cur.options.count else { continue }
+            guard cur.itemId == itemId, cur.options.indices.contains(index) else { continue }
+            let store = Shared.store()
+            let now = Date()
+            guard QuizBuilder(store: store).isQuizEligible(cur.itemId, now: now) else {
+                await a.end(nil, dismissalPolicy: .immediate)
+                continue
+            }
             let picked = cur.options[index]
             let ok = picked == cur.answer
-            let store = Shared.store()
-            Tutor(store: store).record(itemId: cur.itemId, correct: ok, skill: "meaning", picked: picked)
+            Tutor(store: store).record(itemId: cur.itemId, correct: ok, skill: "meaning", picked: picked, now: now)
             store.save()
             Stats.bump(correct: ok)
+            WidgetCenter.shared.reloadAllTimelines()
             // Сразу следующий вопрос, а сверху — перевод прошлого
             let correct = cur.correct + (ok ? 1 : 0), total = cur.total + 1
-            let now = Date()
-            var s = IslandQuiz.makeState(correct: correct, total: total, excluding: cur.itemId) ?? cur
+            guard var s = IslandQuiz.makeState(in: store, correct: correct, total: total, avoiding: cur.itemId, now: now) else {
+                await a.end(nil, dismissalPolicy: .immediate)
+                continue
+            }
             s.prev = "\(cur.prompt) — \(cur.answer)"
             s.prevOk = ok
             s.lastAnswer = now
-            s.correct = correct; s.total = total
             // Слово в острове не сбивается ответом с экрана блокировки
             s.word = cur.word; s.flipped = cur.flipped
             await a.update(.init(state: s, staleDate: now.addingTimeInterval(IslandQuiz.idle)))
