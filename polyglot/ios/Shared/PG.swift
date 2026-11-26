@@ -62,12 +62,13 @@ enum PG {
         return Bundle.main.url(forResource: name, withExtension: "m4a", subdirectory: "Audio/\(l.rawValue)")
     }
 
-    static func upcoming(_ store: Store, count: Int) -> [Item] {
-        let t = Tutor(store: store)
-        var out = t.due(now: Date()) + t.learned().shuffled() + t.fresh()
+    static func upcoming(_ store: Store, count: Int, now: Date = Date()) -> [Item] {
+        let tutor = Tutor(store: store)
+        let candidates = tutor.due(now: now) + tutor.learned(now: now).shuffled() + tutor.fresh()
+        let builder = QuizBuilder(store: store)
         var seen = Set<String>()
-        out = out.filter { seen.insert($0.id).inserted }
-        return Array(out.prefix(count))
+        let eligible = candidates.filter { builder.isQuizEligible($0.id, now: now) && seen.insert($0.id).inserted }
+        return Array(eligible.prefix(count))
     }
 }
 

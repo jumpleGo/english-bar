@@ -9,16 +9,20 @@ struct PGWidgetState: Codable {
     var flipped = false
     var recent: [String] = []
     var quizId: String?
+    var quizToken: String?
     var options: [String] = []
     var answer = ""
     var picked: String?
 
-    static var key: String { "widget.\(PG.lang.rawValue)" }
-    static func load() -> PGWidgetState {
-        guard let d = PG.defaults.data(forKey: key), let s = try? JSONDecoder().decode(PGWidgetState.self, from: d) else { return PGWidgetState() }
-        return s
+    private static func key(for lang: Lang) -> String { "widget.\(lang.rawValue)" }
+    static func load(for lang: Lang = PG.lang) -> PGWidgetState {
+        guard let data = PG.defaults.data(forKey: key(for: lang)),
+              let state = try? JSONDecoder().decode(PGWidgetState.self, from: data) else { return PGWidgetState() }
+        return state
     }
-    func save() { if let d = try? JSONEncoder().encode(self) { PG.defaults.set(d, forKey: PGWidgetState.key) } }
+    func save(for lang: Lang = PG.lang) {
+        if let data = try? JSONEncoder().encode(self) { PG.defaults.set(data, forKey: Self.key(for: lang)) }
+    }
 
     mutating func card(_ store: Store) -> Item? {
         if let id = cardId, let it = store.item(id) { return it }
@@ -36,16 +40,30 @@ struct PGWidgetState: Codable {
         return it
     }
 
-    mutating func quiz(_ store: Store) -> Item? {
-        if let id = quizId, let it = store.item(id) { return it }
-        return nextQuiz(store)
+    mutating func quiz(_ store: Store, now: Date = Date()) -> Item? {
+        if let id = quizId, let item = store.item(id), QuizBuilder(store: store).isQuizEligible(id, now: now) {
+            if quizToken == nil { quizToken = UUID().uuidString }
+            return item
+        }
+        return nextQuiz(store, now: now)
     }
 
-    mutating func nextQuiz(_ store: Store) -> Item? {
-        guard let it = PG.upcoming(store, count: 8).randomElement() else { return nil }
-        let others = store.items.filter { $0.kind == it.kind && $0.id != it.id }.shuffled().prefix(2).map(\.ru)
-        quizId = it.id; answer = it.ru; options = ([it.ru] + others).shuffled(); picked = nil
-        return it
+    mutating func nextQuiz(_ store: Store, now: Date = Date()) -> Item? {
+        guard let item = PG.upcoming(store, count: 8, now: now).randomElement() else {
+            quizId = nil
+            quizToken = nil
+            options = []
+            answer = ""
+            picked = nil
+            return nil
+        }
+        let others = store.items.filter { $0.kind == item.kind && $0.id != item.id }.shuffled().prefix(2).map(\.ru)
+        quizId = item.id
+        quizToken = UUID().uuidString
+        answer = item.ru
+        options = ([item.ru] + others).shuffled()
+        picked = nil
+        return item
     }
 }
 
@@ -86,15 +104,31 @@ struct HardIntent: AppIntent {
 struct AnswerIntent: AppIntent {
     static var title: LocalizedStringResource = "Ответ"
     @Parameter(title: "Вариант") var index: Int
+    @Parameter(title: "Вопрос") var quizToken: String?
+    @Parameter(title: "Язык") var language: String?
+
     init() {}
-    init(index: Int) { self.index = index }
+    init(index: Int, quizToken: String?, lang: Lang) {
+        self.index = index
+        self.quizToken = quizToken
+        self.language = lang.rawValue
+    }
+
     func perform() async throws -> some IntentResult {
-        var s = PGWidgetState.load()
-        guard s.picked == nil, index < s.options.count, let id = s.quizId else { return .result() }
-        s.picked = s.options[index]
-        let store = PG.store()
-        Tutor(store: store).record(itemId: id, correct: s.picked == s.answer)
-        store.save(); s.save()
+        let lang = PG.lang
+        guard language == lang.rawValue, let quizToken else { return .result() }
+        var state = PGWidgetState.load(for: lang)
+        guard state.quizToken == quizToken, state.picked == nil,
+              state.options.indices.contains(index), let id = state.quizId else { return .result() }
+        let store = PG.store(lang)
+        let now = Date()
+        guard store.item(id) != nil, QuizBuilder(store: store).isQuizEligible(id, now: now) else { return .result() }
+
+        let picked = state.options[index]
+        state.picked = picked
+        Tutor(store: store).record(itemId: id, correct: picked == state.answer, now: now)
+        store.save()
+        state.save(for: lang)
         return .result()
     }
 }
@@ -102,7 +136,11 @@ struct AnswerIntent: AppIntent {
 struct NextQuizIntent: AppIntent {
     static var title: LocalizedStringResource = "Следующий вопрос"
     func perform() async throws -> some IntentResult {
-        var s = PGWidgetState.load(); _ = s.nextQuiz(PG.store()); s.save(); return .result()
+        let lang = PG.lang
+        var state = PGWidgetState.load(for: lang)
+        _ = state.nextQuiz(PG.store(lang))
+        state.save(for: lang)
+        return .result()
     }
 }
 
@@ -225,6 +263,7 @@ struct CardWidget: Widget {
 struct QuizEntry: TimelineEntry {
     let date: Date
     let item: Item?
+    let quizToken: String?
     let options: [String]
     let answer: String
     let picked: String?
@@ -233,17 +272,18 @@ struct QuizEntry: TimelineEntry {
 
 struct QuizProvider: TimelineProvider {
     func placeholder(in context: Context) -> QuizEntry {
-        QuizEntry(date: Date(), item: nil, options: ["Как дела?", "Спасибо", "Пока"], answer: "Как дела?", picked: nil, lang: .es)
+        QuizEntry(date: Date(), item: nil, quizToken: nil, options: ["Как дела?", "Спасибо", "Пока"], answer: "Как дела?", picked: nil, lang: .es)
     }
     func getSnapshot(in context: Context, completion: @escaping (QuizEntry) -> Void) { completion(context.isPreview ? placeholder(in: context) : entry()) }
     func getTimeline(in context: Context, completion: @escaping (Timeline<QuizEntry>) -> Void) {
         completion(Timeline(entries: [entry()], policy: .after(Date().addingTimeInterval(3600))))
     }
     private func entry() -> QuizEntry {
-        var s = PGWidgetState.load()
-        let it = s.quiz(PG.store())
-        s.save()
-        return QuizEntry(date: Date(), item: it, options: s.options, answer: s.answer, picked: s.picked, lang: PG.lang)
+        let lang = PG.lang
+        var state = PGWidgetState.load(for: lang)
+        let item = state.quiz(PG.store(lang))
+        state.save(for: lang)
+        return QuizEntry(date: Date(), item: item, quizToken: state.quizToken, options: state.options, answer: state.answer, picked: state.picked, lang: lang)
     }
 }
 
@@ -265,8 +305,8 @@ struct QuizView: View {
                     .lineLimit(2).minimumScaleFactor(0.6)
                 if let tr = entry.item?.tr { Text(tr).font(Gel.manrope(12, heavy: false)).foregroundStyle(Gel.blue).lineLimit(1) }
             }
-            ForEach(Array(entry.options.enumerated()), id: \.offset) { i, opt in
-                Button(intent: AnswerIntent(index: i)) {
+            ForEach(Array(entry.options.enumerated()), id: \.offset) { index, opt in
+                Button(intent: AnswerIntent(index: index, quizToken: entry.quizToken, lang: entry.lang)) {
                     Text(opt).font(Gel.manrope(13)).lineLimit(1).minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 10).padding(.vertical, large ? 10 : 5)
