@@ -6,8 +6,9 @@ import FoundationNetworking
 // Разбор своих материалов: слова, фразы или любой текст → элементы набора
 public enum Materials {
     public static func consolidationProgress(ownItems: [Item], memory: [String: Memory]) -> (consolidated: Int, total: Int, fraction: Double) {
-        let total = ownItems.count
-        let consolidated = ownItems.lazy.filter { memory[$0.id]?.isConsolidated == true }.count
+        let ids = Set(ownItems.map(\.id))
+        let total = ids.count
+        let consolidated = ids.lazy.filter { memory[$0]?.isConsolidated == true }.count
         let fraction = total == 0 ? 0 : Double(consolidated) / Double(total)
         return (consolidated, total, fraction)
     }

@@ -52,4 +52,30 @@ import EnglishBarCore
         #expect(progress.total == 2)
         #expect(progress.fraction == 0.5)
     }
+
+    @Test func preservesProgressForDistinctItems() throws {
+        let items = Array(Content.starter().lazy.filter { $0.kind == .phrase }.prefix(3))
+        try #require(items.count == 3)
+        try #require(Set(items.map(\.id)).count == 3)
+        let fresh = Memory.new(now: .distantPast)
+        let known = SRS.markKnown(fresh, now: .distantPast)
+        let memory = [items[0].id: known, items[1].id: known, items[2].id: fresh]
+
+        let progress = Materials.consolidationProgress(ownItems: items, memory: memory)
+
+        #expect(progress.consolidated == 2)
+        #expect(progress.total == 3)
+        #expect(progress.fraction == 2.0 / 3.0)
+    }
+
+    @Test func emptyMaterialsIgnoreConsolidatedMemory() throws {
+        let item = try #require(Content.starter().first)
+        let known = SRS.markKnown(Memory.new(now: .distantPast), now: .distantPast)
+
+        let progress = Materials.consolidationProgress(ownItems: [], memory: [item.id: known])
+
+        #expect(progress.consolidated == 0)
+        #expect(progress.total == 0)
+        #expect(progress.fraction == 0)
+    }
 }
