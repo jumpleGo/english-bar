@@ -37,4 +37,19 @@ import EnglishBarCore
         #expect(progress.total == 0)
         #expect(progress.fraction == 0)
     }
+
+    @Test func countsDuplicateItemsOnceByID() throws {
+        let items = Array(Content.starter().lazy.filter { $0.kind == .phrase }.prefix(2))
+        try #require(items.count == 2)
+        try #require(items[0].id != items[1].id)
+        let known = SRS.markKnown(Memory.new(now: .distantPast), now: .distantPast)
+        var duplicate = items[0]
+        duplicate.en = duplicate.en.uppercased()
+
+        let progress = Materials.consolidationProgress(ownItems: items + [duplicate], memory: [duplicate.id: known])
+
+        #expect(progress.consolidated == 1)
+        #expect(progress.total == 2)
+        #expect(progress.fraction == 0.5)
+    }
 }
