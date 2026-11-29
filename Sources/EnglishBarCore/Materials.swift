@@ -5,6 +5,13 @@ import FoundationNetworking
 
 // Разбор своих материалов: слова, фразы или любой текст → элементы набора
 public enum Materials {
+    public static func consolidationProgress(ownItems: [Item], memory: [String: Memory]) -> (consolidated: Int, total: Int, fraction: Double) {
+        let total = ownItems.count
+        let consolidated = ownItems.lazy.filter { memory[$0.id]?.isConsolidated == true }.count
+        let fraction = total == 0 ? 0 : Double(consolidated) / Double(total)
+        return (consolidated, total, fraction)
+    }
+
     struct Row: Decodable {
         let kind: ItemKind
         let en: String

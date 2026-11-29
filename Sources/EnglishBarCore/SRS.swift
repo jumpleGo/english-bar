@@ -13,6 +13,7 @@ public struct Memory: Codable, Equatable, Sendable {
 
     // Уверенно знает: пауза до повтора 14+ дней — слово уходит из активных
     public var isMastered: Bool { interval >= 14 }
+    var isConsolidated: Bool { reps >= 2 || isMastered }
 
     public static func new(now: Date) -> Memory {
         Memory(ease: 2.5, interval: 0, reps: 0, due: now, lapses: 0, seen: 0)
