@@ -149,7 +149,7 @@ public struct Coach {
     public func goalProgress(_ g: Goal) -> Double {
         let ids = Set(goalItems(g).map(\.id) + goalDrills(g).map(\.id))
         guard !ids.isEmpty else { return 0 }
-        let learned = ids.filter { (store.memory[$0]?.reps ?? 0) >= 2 || (store.memory[$0]?.isMastered ?? false) }.count
+        let learned = ids.filter { store.memory[$0]?.isConsolidated == true }.count
         let answers = store.log.filter { ids.contains($0.id) && $0.t >= g.start }.suffix(20)
         let acc = answers.isEmpty ? 0 : Double(answers.filter(\.ok).count) / Double(answers.count)
         let coverage = Double(learned) / Double(ids.count)
