@@ -32,7 +32,7 @@ final class LibraryModel: ObservableObject {
     func buildFromVideo(id: String, title: String) {
         guard !busy else { return }
         guard SubtitleFetcher.isAvailable else { status = "Не найден yt-dlp — без него субтитры не скачать."; return }
-        guard Claude.isAvailable else { status = "Не найден claude."; return }
+        guard Claude.isAvailable else { status = "Нет ключа Claude API и не найден claude — ключ вводится в меню."; return }
         busy = true
         status = "Скачиваю субтитры «\(title)»…"
         let level = store.profile.level ?? .b1
@@ -69,7 +69,7 @@ final class LibraryModel: ObservableObject {
             }
             return
         }
-        guard Claude.isAvailable else { status = "Не найден claude — без него разобрать материал нельзя."; return }
+        guard Claude.isAvailable else { status = "Нет ключа Claude API и не найден claude — ключ вводится в меню."; return }
         busy = true
         status = "Claude разбирает материал и подбирает фразы… (до пары минут)"
         let name = title.trimmingCharacters(in: .whitespaces).isEmpty ? "Мои слова" : title

@@ -49,7 +49,7 @@ public enum Grammar {
         Identify the grammar rules practised in the material below and write \(perRule) new exercises for EACH rule.
         """
         if !images.isEmpty {
-            p += "\nThe material is in these screenshot files — open and read each one: " + images.joined(separator: ", ")
+            p += "\nThe material is in these screenshots (attached, or open these files): " + images.joined(separator: ", ")
         }
         if !text.isEmpty { p += "\nMaterial text:\n---\n\(text.prefix(12000))\n---" }
         return p + "\n" + format
@@ -84,7 +84,7 @@ public enum Grammar {
 
     public static func build(text: String, images: [URL], level: Level) async -> (rules: [GrammarRule], drills: [Drill]) {
         let p = prompt(text: text, images: images.map(\.path), level: level)
-        guard let raw = try? await Claude.ask(p, timeout: 400, allowRead: !images.isEmpty) else { return ([], []) }
+        guard let raw = try? await Claude.ask(p, timeout: 400, allowRead: !images.isEmpty, images: images) else { return ([], []) }
         return parse(raw)
     }
 

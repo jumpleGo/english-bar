@@ -247,7 +247,7 @@ enum IslandTicker {
 
 // Фоновая проверка: убрать мини-тест через 2 минуты после последнего ответа
 enum IslandSweeper {
-    static let id = "dev.emil.englishbar.island"
+    static let id = Shared.prefix + ".island"
 
     static func register() {
         BGTaskScheduler.shared.register(forTaskWithIdentifier: id, using: nil) { task in

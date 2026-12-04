@@ -271,6 +271,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let lvl = store.profile.level.map { " (сейчас \($0.title))" } ?? ""
         menu.addItem(action("Тест уровня\(lvl)", #selector(startLevelTest)))
         menu.addItem(action(generating ? "Пополняю фразы…" : "Пополнить фразы (Claude)", #selector(refillNow)))
+        menu.addItem(action(Claude.apiKey == nil ? "Ключ Claude API…" : "Ключ Claude API: задан", #selector(editAPIKey)))
         if !Whisper.isReady {
             menu.addItem(action(downloading ? "Скачиваю модель речи…" : "Скачать модель речи (140\u{00A0}МБ)", #selector(downloadModel)))
         }
@@ -413,6 +414,21 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc func refillNow() { refill(force: true) }
+
+    // Ключ Anthropic API: с ним ИИ работает без локального claude
+    @objc func editAPIKey() {
+        let a = NSAlert()
+        a.messageText = "Ключ Claude API"
+        a.informativeText = "Ключ из console.anthropic.com. С\u{00A0}ним разбор, пояснения и\u{00A0}пополнение работают без программы claude. Пустое поле удаляет ключ."
+        let field = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 320, height: 24))
+        field.placeholderString = Claude.apiKey == nil ? "sk-ant-…" : "Ключ задан — введите новый"
+        a.accessoryView = field
+        a.addButton(withTitle: "Сохранить")
+        a.addButton(withTitle: "Отмена")
+        NSApp.activate(ignoringOtherApps: true)
+        guard a.runModal() == .alertFirstButtonReturn else { return }
+        try? Claude.setAPIKey(field.stringValue)
+    }
 
     // Фоновое пополнение, когда новых элементов мало
     func refillIfNeeded() {

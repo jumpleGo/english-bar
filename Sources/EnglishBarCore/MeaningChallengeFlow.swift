@@ -40,8 +40,11 @@ public struct MeaningChallengeFlow {
   public mutating func apply(_ check: Check, to id: UUID) -> Bool {
     guard let index = attempts.firstIndex(where: { $0.id == id }) else { return false }
     let old = attempts[index].check
-    guard [(old?.content, check.content), (old?.meaning, check.meaning),
-       (old?.language, check.language), (old?.grammar, check.grammar)].allSatisfy({
+    let comparisons: [(Bool?, Bool?)] = [
+      (old?.content, check.content), (old?.meaning, check.meaning),
+      (old?.language, check.language), (old?.grammar, check.grammar)
+    ]
+    guard comparisons.allSatisfy({
       $0.0 == nil || $0.1 == nil || $0.0 == $0.1
     }) else { return false }
     let result = Check(content: old?.content ?? check.content, meaning: old?.meaning ?? check.meaning,

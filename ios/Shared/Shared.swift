@@ -3,7 +3,12 @@ import EnglishBarCore
 
 // Общая база приложения и виджета — в контейнере App Group
 enum Shared {
-    static let group = "group.dev.emil.englishbar.shared"
+    // Префикс берётся из bundle id (…phone / …phone.widget), чтобы сборка под чужой командой работала без правок
+    static let prefix: String = {
+        let id = Bundle.main.bundleIdentifier ?? "dev.emil.englishbar.phone"
+        return id.range(of: ".phone").map { String(id[..<$0.lowerBound]) } ?? "dev.emil.englishbar"
+    }()
+    static let group = "group.\(prefix).shared"
 
     static var storeURL: URL {
         let base = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)

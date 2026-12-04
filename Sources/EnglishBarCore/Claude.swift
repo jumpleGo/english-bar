@@ -2,7 +2,7 @@ import Foundation
 
 public enum ClaudeError: Error { case notFound, failed(String) }
 
-// Вызов локального `claude -p` по подписке
+// Claude: по ключу Anthropic API (если задан) или через локальный `claude -p` по подписке
 public enum Claude {
     static var binary: String? {
         let home = NSHomeDirectory()
@@ -10,10 +10,35 @@ public enum Claude {
             .first { FileManager.default.isExecutableFile(atPath: $0) }
     }
 
-    public static var isAvailable: Bool { binary != nil }
+    public static let model = "claude-sonnet-5-5"
 
-    // allowRead — разрешить claude читать файлы (скриншоты упражнений)
-    public static func ask(_ prompt: String, timeout: TimeInterval = 90, allowRead: Bool = false) async throws -> String {
+    // Файл с ключом API рядом со store.json (права 600), в репо не попадает
+    public static var keyURL: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("EnglishBar/anthropic-key")
+    }
+
+    public static var apiKey: String? {
+        if let env = ProcessInfo.processInfo.environment["ANTHROPIC_API_KEY"], !env.isEmpty { return env }
+        guard let raw = try? String(contentsOf: keyURL, encoding: .utf8) else { return nil }
+        let key = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return key.isEmpty ? nil : key
+    }
+
+    // Пустая строка удаляет ключ
+    public static func setAPIKey(_ key: String) throws {
+        let k = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        if k.isEmpty { try? FileManager.default.removeItem(at: keyURL); return }
+        try FileManager.default.createDirectory(at: keyURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try k.write(to: keyURL, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: keyURL.path)
+    }
+
+    public static var isAvailable: Bool { apiKey != nil || binary != nil }
+
+    // allowRead — разрешить claude читать файлы (скриншоты упражнений); images — те же картинки для режима API
+    public static func ask(_ prompt: String, timeout: TimeInterval = 90, allowRead: Bool = false, images: [URL] = []) async throws -> String {
+        if let key = apiKey { return try await askAPI(prompt, key: key, timeout: timeout, images: images) }
         #if os(macOS)
         guard let bin = binary else { throw ClaudeError.notFound }
         return try await withCheckedThrowingContinuation { cont in
@@ -45,6 +70,36 @@ public enum Claude {
         // На iPhone локального claude нет — вызывающий код уходит в запасной вариант
         throw ClaudeError.notFound
         #endif
+    }
+
+    // Тело запроса Messages API: картинки идут блоками base64 перед текстом
+    static func requestBody(_ prompt: String, images: [URL]) -> [String: Any] {
+        var content: [[String: Any]] = images.compactMap { url in
+            guard let data = try? Data(contentsOf: url) else { return nil }
+            let ext = url.pathExtension.lowercased()
+            let type = ext == "png" ? "image/png" : ext == "gif" ? "image/gif" : ext == "webp" ? "image/webp" : "image/jpeg"
+            return ["type": "image", "source": ["type": "base64", "media_type": type, "data": data.base64EncodedString()]]
+        }
+        content.append(["type": "text", "text": prompt])
+        return ["model": model, "max_tokens": 16000, "messages": [["role": "user", "content": content]]]
+    }
+
+    static func parseResponse(_ data: Data) throws -> String {
+        guard let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw ClaudeError.failed("bad response") }
+        if let err = obj["error"] as? [String: Any] { throw ClaudeError.failed(err["message"] as? String ?? "api error") }
+        let blocks = obj["content"] as? [[String: Any]] ?? []
+        return blocks.compactMap { $0["type"] as? String == "text" ? $0["text"] as? String : nil }.joined()
+    }
+
+    static func askAPI(_ prompt: String, key: String, timeout: TimeInterval, images: [URL]) async throws -> String {
+        var req = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!, timeoutInterval: timeout)
+        req.httpMethod = "POST"
+        req.setValue(key, forHTTPHeaderField: "x-api-key")
+        req.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")
+        req.setValue("application/json", forHTTPHeaderField: "content-type")
+        req.httpBody = try JSONSerialization.data(withJSONObject: requestBody(prompt, images: images))
+        let (data, _) = try await URLSession.shared.data(for: req)
+        return try parseResponse(data)
     }
 
     // Достаёт первый JSON-объект или массив из ответа модели

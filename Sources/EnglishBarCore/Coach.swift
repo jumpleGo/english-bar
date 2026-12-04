@@ -259,6 +259,60 @@ public struct Coach {
             .filter { now.timeIntervalSince($0.t) < days * 86_400 }
     }
 
+    // Добирает живые английские сообщения из всех переписок Claude Code (~/.claude/projects/*/*.jsonl),
+    // которых ещё нет в chat.jsonl: хук пишет только из проекта EnglishBar
+    @discardableResult
+    public func syncClaudeChats(projects: URL = URL(fileURLWithPath: NSHomeDirectory())
+        .appendingPathComponent(".claude/projects"), days: Double = 14, now: Date = Date()) -> Int {
+        let fm = FileManager.default
+        guard let dirs = try? fm.contentsOfDirectory(at: projects, includingPropertiesForKeys: nil) else { return 0 }
+        var have = Set(chatMessages(days: days + 1, now: now).map(\.text))
+        let iso = ISO8601DateFormatter(), isoMs = ISO8601DateFormatter()
+        isoMs.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        var found: [ChatMessage] = []
+        for dir in dirs {
+            let files = (try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+            for f in files where f.pathExtension == "jsonl" {
+                let mod = (try? f.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
+                guard now.timeIntervalSince(mod) < days * 86_400, let raw = try? String(contentsOf: f, encoding: .utf8) else { continue }
+                for line in raw.split(separator: "\n") where line.contains("\"human\"") {
+                    guard let d = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any],
+                          d["type"] as? String == "user", d["isMeta"] as? Bool != true,
+                          (d["origin"] as? [String: Any])?["kind"] as? String == "human",
+                          let text = ((d["message"] as? [String: Any])?["content"] as? String)?
+                              .trimmingCharacters(in: .whitespacesAndNewlines),
+                          let stamp = d["timestamp"] as? String, let ts = isoMs.date(from: stamp) ?? iso.date(from: stamp),
+                          now.timeIntervalSince(ts) < days * 86_400,
+                          Self.isLiveEnglish(text), !have.contains(text) else { continue }
+                    have.insert(text)
+                    found.append(ChatMessage(t: ts, text: String(text.prefix(2000))))
+                }
+            }
+        }
+        guard !found.isEmpty else { return 0 }
+        let enc = JSONEncoder()
+        enc.dateEncodingStrategy = .secondsSince1970
+        let add = found.sorted { $0.t < $1.t }.compactMap { try? enc.encode($0) }
+            .compactMap { String(data: $0, encoding: .utf8) }.joined(separator: "\n") + "\n"
+        if let h = try? FileHandle(forWritingTo: chatURL) {
+            h.seekToEndOfFile()
+            h.write(Data(add.utf8))
+            try? h.close()
+        } else {
+            try? fm.createDirectory(at: chatURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? add.write(to: chatURL, atomically: true, encoding: .utf8)
+        }
+        return found.count
+    }
+
+    // Те же правила, что у хука log-english.py
+    static func isLiveEnglish(_ text: String) -> Bool {
+        let latin = text.unicodeScalars.filter { ("a"..."z").contains($0) || ("A"..."Z").contains($0) }.count
+        let cyr = text.unicodeScalars.filter { ("а"..."я").contains($0) || ("А"..."Я").contains($0) || $0 == "ё" || $0 == "Ё" }.count
+        return text.split(whereSeparator: \.isWhitespace).count >= 3 && latin >= 10 && latin >= cyr * 4
+            && !text.contains("```") && !text.hasPrefix("<") && !text.hasPrefix("[")
+    }
+
     // MARK: разбор от Claude (только на маке)
 
     public func reviewPrompt(language: String = "English", now: Date = Date(), chat: [ChatMessage]? = nil) -> String {
@@ -338,7 +392,7 @@ public struct Coach {
 
     // Сколько ответов нужно для разбора и сколько уже набрано с прошлого
     public static let reviewThreshold = 20
-    public static let reviewHour = 3
+    public static let reviewHour = 0
 
     public var answersSinceReview: Int {
         let since = store.plan?.date ?? .distantPast
@@ -347,7 +401,7 @@ public struct Coach {
         return store.log.filter { $0.t > since && $0.skill != "card" }.count + chat
     }
 
-    // Разбор ночью (3:00–6:00), если набралось достаточно ответов
+    // Разбор ночью (0:00–6:00), если набралось достаточно ответов
     public func needsReview(now: Date = Date()) -> Bool {
         let hour = Calendar.current.component(.hour, from: now)
         // Без прошлого разбора отсчёт идёт от первого ответа, иначе разбор запускался сразу
@@ -359,6 +413,7 @@ public struct Coach {
     }
 
     public func review(language: String = "English") async -> Bool {
+        if language == "English" { syncClaudeChats() }
         guard let raw = try? await Claude.ask(reviewPrompt(language: language), timeout: 300) else { return false }
         return apply(raw)
     }

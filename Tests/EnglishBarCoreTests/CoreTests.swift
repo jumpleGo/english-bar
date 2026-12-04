@@ -169,3 +169,22 @@ private func tempURL() -> URL {
     let raw = #"[{"kind":"phrase","en":"A b c","ru":"а","ex":"e","topic":"calls"},{"kind":"idiom","en":"X","ru":"х","ex":"e","topic":"calls"}]"#
     #expect(ContentGenerator.parse(raw, level: .b1, topic: "calls").count == 1)
 }
+
+@Test func claudeAPIRequestAttachesImagesBeforeText() throws {
+    let img = FileManager.default.temporaryDirectory.appendingPathComponent("eb-\(UUID().uuidString).png")
+    try Data([1, 2, 3]).write(to: img)
+    let body = Claude.requestBody("hi", images: [img, URL(fileURLWithPath: "/nonexistent.jpg")])
+    let content = ((body["messages"] as? [[String: Any]])?.first?["content"] as? [[String: Any]]) ?? []
+    #expect(content.count == 2)
+    let source = content[0]["source"] as? [String: Any]
+    #expect(source?["media_type"] as? String == "image/png")
+    #expect(source?["data"] as? String == Data([1, 2, 3]).base64EncodedString())
+    #expect(content[1]["text"] as? String == "hi")
+}
+
+@Test func claudeAPIResponseJoinsTextAndThrowsOnError() throws {
+    let ok = #"{"content":[{"type":"text","text":"{\"a\":"},{"type":"text","text":"1}"}]}"#
+    #expect(try Claude.parseResponse(Data(ok.utf8)) == #"{"a":1}"#)
+    let bad = #"{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}"#
+    #expect(throws: ClaudeError.self) { try Claude.parseResponse(Data(bad.utf8)) }
+}

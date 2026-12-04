@@ -307,3 +307,22 @@ private func matchingCoachLogAnswers(_ store: Store, skill: String, total: Int, 
                 SpeechAttempt(t: Date(), id: "x", lang: "en", score: 50, heard: "", weak: ["w", "through"])]
     #expect(Coach(store: s).speechStats().weak.map(\.word) == ["through"])
 }
+
+@Test func syncClaudeChatsTakesOnlyHumanEnglish() throws {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let proj = dir.appendingPathComponent("projects/-p")
+    try FileManager.default.createDirectory(at: proj, withIntermediateDirectories: true)
+    let coach = Coach(store: Store(url: dir.appendingPathComponent("store.json")))
+    let ts = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-60))
+    func row(_ text: String, _ kind: String, meta: Bool = false) -> String {
+        #"{"type":"user","isMeta":\#(meta),"origin":{"kind":"\#(kind)"},"timestamp":"\#(ts)","message":{"content":"\#(text)"}}"#
+    }
+    let lines = [row("Did you install it yesterday?", "human"),
+                 row("Your usage limit has reset now", "auto-continuation", meta: true),
+                 row("Сделай это побыстрее пожалуйста", "human"),
+                 row("You are a personal English tutor", "sdk")]
+    try lines.joined(separator: "\n").write(to: proj.appendingPathComponent("a.jsonl"), atomically: true, encoding: .utf8)
+    #expect(coach.syncClaudeChats(projects: dir.appendingPathComponent("projects")) == 1)
+    #expect(coach.syncClaudeChats(projects: dir.appendingPathComponent("projects")) == 0)
+    #expect(coach.chatMessages().map(\.text) == ["Did you install it yesterday?"])
+}

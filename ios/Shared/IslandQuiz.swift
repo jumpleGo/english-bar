@@ -52,11 +52,11 @@ enum IslandQuiz {
         let builder = QuizBuilder(store: store)
         let pool = builder.upcoming(count: 10, now: now)
         guard let it = pool.filter({ $0.id != avoiding }).randomElement() ?? pool.first else { return nil }
-        let q = builder.question(.meaning, for: it)
-        // Три варианта (с ловушками, если есть) — влезают в остров
+        let q = builder.question(.reverse, for: it)
+        // Русская фраза, английские варианты. Три варианта (с ловушками, если есть) — влезают в остров
         var opts = [q.answer] + q.options.filter { $0 != q.answer }.prefix(2)
         opts.shuffle()
-        return State(itemId: it.id, prompt: it.en, options: opts, answer: q.answer, picked: nil, correct: correct, total: total, mode: mode.rawValue)
+        return State(itemId: it.id, prompt: q.prompt, options: opts, answer: q.answer, picked: nil, correct: correct, total: total, mode: mode.rawValue)
     }
 
     // Запуск из приложения (системе нужно, чтобы приложение было на экране)
@@ -120,7 +120,7 @@ struct IslandAnswerIntent: LiveActivityIntent {
             }
             let picked = cur.options[index]
             let ok = picked == cur.answer
-            Tutor(store: store).record(itemId: cur.itemId, correct: ok, skill: "meaning", picked: picked, now: now)
+            Tutor(store: store).record(itemId: cur.itemId, correct: ok, skill: "reverse", picked: picked, now: now)
             store.save()
             Stats.bump(correct: ok)
             WidgetCenter.shared.reloadAllTimelines()

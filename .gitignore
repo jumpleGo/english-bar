@@ -3,3 +3,6 @@
 .superpowers/
 ios/build-sim
 polyglot/ios/build-sim
+.DS_Store
+.idea/
+*.ipa
