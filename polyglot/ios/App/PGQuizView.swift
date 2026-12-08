@@ -141,7 +141,11 @@ struct PGQuizView: View {
                         // Повторный тап по выбранному слову убирает его
                         if let at = built.firstIndex(of: i) { built.remove(at: at); return }
                         built.append(i)
-                        if built.count == q.options.count { choose(built.map { q.options[$0] }.joined(separator: " "), q) }
+                        if built.count == q.buildLength {
+                            let attempt = built.map { q.options[$0] }.joined(separator: " ")
+                            let ok = QuizBuilder.buildMatches(attempt, answer: q.answer)
+                            choose(ok ? q.answer : attempt, q)
+                        }
                     } label: { Text(w) }
                     .buttonStyle(GelButtonStyle(selected: false))
                     .opacity(built.contains(i) ? 0.3 : 1)

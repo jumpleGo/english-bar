@@ -8,8 +8,11 @@ private func store() -> Store {
 
 @Test func trapsBecomeOptions() {
     let qb = QuizBuilder(store: store())
-    let o = qb.options(correct: "I'm running late", traps: ["I was running late", "I'm run late", "I'm running later"], from: ["A", "B", "C", "D"])
-    #expect(Set(o) == ["I'm running late", "I was running late", "I'm run late", "I'm running later"])
+    let traps = ["I was running late", "I'm run late", "I'm running later"]
+    let o = qb.options(correct: "I'm running late", traps: traps, from: ["A", "B", "C", "D"])
+    #expect(o.count == 4)
+    #expect(o.contains("I'm running late"))
+    #expect(o.filter { traps.contains($0) }.count >= 2)
 }
 
 @Test func badTrapsAreDroppedAndRefilled() {
@@ -41,7 +44,11 @@ private func store() -> Store {
     let pool = ["ничего особенного", "больше ничего не смогу сделать для тебя сегодня", "собака", "не так уж важно", "погода", "ничего не поделаешь", "я опаздываю на встречу из-за пробок"]
     for _ in 0..<20 {
         let o = qb.options(correct: "ничего страшного", traps: nil, from: pool)
-        #expect(Set(o) == ["ничего страшного", "ничего особенного", "не так уж важно", "ничего не поделаешь"])
+        // Самые похожие всегда есть, длинные чужие фразы — никогда; остальное разводит штраф за сходство вариантов
+        #expect(o.count == 4)
+        #expect(o.contains("ничего особенного") && o.contains("ничего не поделаешь"))
+        #expect(!o.contains("я опаздываю на встречу из-за пробок"))
+        #expect(!o.contains("больше ничего не смогу сделать для тебя сегодня"))
     }
 }
 
@@ -76,4 +83,17 @@ private func store() -> Store {
     #expect(phone.items[0].traps == ["not a big chance"])
     mac.merge({ let p = store(); p.items = [old]; return p.exportData()! }())
     #expect(mac.items[0].traps == ["not a big chance"])
+}
+
+@Test func fiveTrapsRotateBetweenCalls() {
+    let qb = QuizBuilder(store: store())
+    let traps = ["I was late", "I'm later", "I'm lately", "I am lately", "I late"]
+    var sets = Set<Set<String>>()
+    for _ in 0..<30 {
+        let o = qb.options(correct: "I'm late", traps: traps, from: ["See you", "No way"])
+        #expect(o.count == 4)
+        #expect(o.filter { traps.contains($0) }.count == 3)
+        sets.insert(Set(o))
+    }
+    #expect(sets.count >= 3)
 }

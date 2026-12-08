@@ -43,6 +43,9 @@ final class QuizModel: ObservableObject {
     @Published var matchingError = false
 
     private(set) var answerTotal: Int
+    // Число исходных вопросов: повторы после ошибки дописываются в конец и в счёт не входят
+    private var baseCount = 0
+    private var retryIDs = Set<String>()
 
     private let recorder = Recorder()
 
@@ -54,6 +57,7 @@ final class QuizModel: ObservableObject {
         case .quiz(let qs):
             total = qs.count
             answerTotal = qs.count
+            baseCount = qs.count
         case .level:
             total = LevelTest.length
             answerTotal = LevelTest.length
@@ -75,9 +79,9 @@ final class QuizModel: ObservableObject {
     var lastCorrect: Bool {
         guard let q = question else { return false }
         switch q.kind {
-        case .speaking: if case .done(_, let j) = speak { return j.score >= 3 } else { return false }
+        case .speaking: if case .done(_, let j) = speak { return j.score >= SpeechJudge.passScore } else { return false }
         case .typing: return typed?.ok ?? false
-        case .cloze: return picked == q.answer
+        case .cloze: return q.isTypedCloze ? (typed?.ok ?? false) : picked == q.answer
         default: return picked == q.answer
         }
     }
@@ -91,7 +95,7 @@ final class QuizModel: ObservableObject {
                 question = qs[index]
             } else if let task = QuizBuilder(store: store).matchingForQuiz(qs, at: index) {
                 question = nil
-                answerTotal = qs.count + task.items.count
+                answerTotal = baseCount + task.items.count
                 total = qs.count + 1
                 matching = task
             } else { finish() }
@@ -135,10 +139,11 @@ final class QuizModel: ObservableObject {
     func tapWord(_ i: Int) {
         guard let q = question, picked == nil else { return }
         built.append(q.options[i])
-        if built.count == q.options.count {
+        if built.count == q.buildLength {
             let attempt = built.joined(separator: " ")
-            picked = attempt
-            commit(correct: attempt == q.answer, item: q.item)
+            let ok = QuizBuilder.buildMatches(attempt, answer: q.answer)
+            picked = ok ? q.answer : attempt
+            commit(correct: ok, item: q.item)
             Speaker.shared.say(q.item.en)
         }
     }
@@ -149,7 +154,7 @@ final class QuizModel: ObservableObject {
         let r = AnswerCheck.typed(draft, expected: q.answer)
         typed = r
         picked = draft
-        commit(correct: r.ok, item: q.item)
+        commit(correct: r.ok, item: q.item, hard: r.ok && (r.typo || r.articleSlip))
         Speaker.shared.say(q.item.en)
     }
 
@@ -180,7 +185,7 @@ final class QuizModel: ObservableObject {
                     ? Judgement(score: 0, better: q.answer, note: "Не расслышал ответ — попробуйте ещё раз.")
                     : await SpeechJudge.judge(russian: q.item.ru, expected: q.answer, transcript: text)
                 speak = .done(transcript: text, judgement: j)
-                commit(correct: j.score >= 3, item: q.item)
+                commit(correct: j.score >= SpeechJudge.passScore, item: q.item)
                 Speaker.shared.say(j.better)
             }
         default: break
@@ -206,11 +211,24 @@ final class QuizModel: ObservableObject {
         Speaker.shared.say(q.item.en)
     }
 
-    private func commit(correct: Bool, item: Item) {
-        if correct { correctCount += 1 } else { mistakes.append(item) }
+    private func commit(correct: Bool, item: Item, hard: Bool = false, skill: String? = nil) {
+        let isRetry = index >= baseCount
+        if case .quiz(let qs) = mode {
+            if !isRetry {
+                if correct { correctCount += 1 } else { mistakes.append(item) }
+                // Повтор после ошибки: один раз на слово, вопросом на ввод
+                if !correct, let q = question, !retryIDs.contains(item.id),
+                   let retry = QuizBuilder(store: store).retryQuestion(for: q) {
+                    retryIDs.insert(item.id)
+                    mode = .quiz(qs + [retry])
+                    // Повтор виден в прогрессе, но в счёт ответов не входит
+                    total += 1
+                }
+            }
+        } else if correct { correctCount += 1 } else { mistakes.append(item) }
         switch mode {
         case .quiz:
-            Tutor(store: store).record(itemId: item.id, correct: correct, skill: question?.kind.rawValue ?? "card", picked: picked)
+            Tutor(store: store).record(itemId: item.id, correct: correct, skill: skill ?? (isRetry ? "retry" : question?.skill ?? "card"), picked: picked, hard: hard)
         case .level(var t):
             t.answer(correct: correct)
             mode = .level(t)
@@ -220,10 +238,15 @@ final class QuizModel: ObservableObject {
 
     @Published var markedKnown = false
 
-    // «Уже знаю» после верного ответа: слово уходит из активных
+    var isRetryQuestion: Bool {
+        if case .quiz = mode { return index >= baseCount }
+        return false
+    }
+
+    // «Уже знаю» после верного ответа вводом или голосом: проверка пройдена, слово уходит из активных
     func markKnown() {
         guard let q = question, case .quiz = mode else { return }
-        Tutor(store: store).markKnown(q.item.id)
+        Tutor(store: store).markKnown(q.item.id, proven: true)
         store.save()
         markedKnown = true
     }
@@ -286,7 +309,8 @@ struct QuizView: View {
 
     @ViewBuilder private func card(_ q: Question) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(kindTitle(q.kind)).font(.caption.weight(.semibold)).foregroundStyle(.secondary).textCase(.uppercase)
+            Text(model.isRetryQuestion ? "Ещё раз: напишите по-английски" : kindTitle(q.kind))
+                .font(.caption.weight(.semibold)).foregroundStyle(.secondary).textCase(.uppercase)
             HStack(alignment: .firstTextBaseline) {
                 Text(q.prompt).font(.title2.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
                 Spacer()
@@ -305,7 +329,7 @@ struct QuizView: View {
             case .build: buildBody(q)
             case .speaking: speakBody(q)
             case .typing: typeBody(q)
-            case .cloze: optionsBody(q)
+            case .cloze: if q.isTypedCloze { typeBody(q) } else { optionsBody(q) }
             default: optionsBody(q)
             }
             if model.answered { feedback(q) }
@@ -446,6 +470,7 @@ struct QuizView: View {
                     }
                 }
                 if r.typo { Text("Засчитано, но есть опечатка").font(.callout).foregroundStyle(.orange) }
+                else if r.articleSlip { Text("Засчитано, но артикль").font(.callout).foregroundStyle(.orange) }
             }
         }
     }
@@ -497,7 +522,8 @@ struct QuizView: View {
                 Text(q.item.example).font(.callout.italic()).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             HStack {
-                if model.lastCorrect, model.levelResult == nil, case .quiz = model.mode {
+                if model.lastCorrect, model.levelResult == nil, case .quiz = model.mode, !model.isRetryQuestion,
+                   q.kind == .typing || q.kind == .speaking || q.isTypedCloze {
                     Button(model.markedKnown ? "Убрано из активных" : "Уже знаю — убрать", action: model.markKnown)
                         .disabled(model.markedKnown)
                         .keyboardShortcut("k", modifiers: [])

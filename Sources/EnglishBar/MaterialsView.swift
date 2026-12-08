@@ -31,13 +31,15 @@ final class LibraryModel: ObservableObject {
     // Фразы из ролика: субтитры → Claude выбирает то, что реально звучит
     func buildFromVideo(id: String, title: String) {
         guard !busy else { return }
-        guard SubtitleFetcher.isAvailable else { status = "Не найден yt-dlp — без него субтитры не скачать."; return }
         guard Claude.isAvailable else { status = "Нет ключа Claude API и не найден claude — ключ вводится в меню."; return }
         busy = true
         status = "Скачиваю субтитры «\(title)»…"
         let level = store.profile.level ?? .b1
         Task {
-            guard let transcript = await SubtitleFetcher.transcript(videoID: id) else {
+            // yt-dlp надёжнее; без него — плеер-API YouTube
+            var found = SubtitleFetcher.isAvailable ? await SubtitleFetcher.transcript(videoID: id) : nil
+            if found == nil { found = await YouTube.transcript(videoID: id) }
+            guard let transcript = found else {
                 busy = false
                 status = "У этого видео нет английских субтитров."
                 return

@@ -62,3 +62,21 @@ private func heard(_ s: String, _ c: Float = 0.9) -> [HeardWord] {
     #expect(Pronunciation.score(expected: "你好。", heard: [HeardWord(text: "你好", confidence: 0.9)], lang: "zh").score == 100)
     #expect(AnswerCheck.normalize("¿Y tú?") == ["y", "tú"])
 }
+
+@Test func recalledNeedsEveryContentWord() {
+    let full = Pronunciation.score(expected: "I need a car", heard: heard("I need car"), lang: "en")
+    #expect(Pronunciation.recalled(full.words))
+    let miss = Pronunciation.score(expected: "I need a car", heard: heard("I need a"), lang: "en")
+    #expect(!Pronunciation.recalled(miss.words))
+}
+
+@Test func speechJudgeLocalIsStrict() {
+    #expect(SpeechJudge.local(expected: "Could you send me the report", transcript: "could you send me the report").score == 5)
+    #expect(SpeechJudge.local(expected: "Could you send me the report", transcript: "could you send").score <= 2)
+}
+
+@Test func recalledAcceptsFullFormOfContraction() {
+    #expect(Pronunciation.recalled(expected: "I'm on my way", heard: "I am on my way"))
+    #expect(Pronunciation.recalled(expected: "I need a car", heard: "I need car"))
+    #expect(!Pronunciation.recalled(expected: "I need a car", heard: "I need a"))
+}

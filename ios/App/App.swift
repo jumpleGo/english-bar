@@ -86,9 +86,18 @@ final class PhoneSpeaker {
             completion?(true)
             return token
         }
+        // Без мака (автономный режим) — лучший системный голос, иначе молчали бы все фразы
+        let code = Shared.defaults.string(forKey: "syncCode") ?? ""
+        if code.count != 6 {
+            let u = AVSpeechUtterance(string: text)
+            u.voice = voice
+            u.rate = slow ? 0.42 : AVSpeechUtteranceDefaultSpeechRate
+            synth.speak(u)
+            completion?(true)
+            return token
+        }
         // Нет в кеше — просим мак озвучить сейчас; системный робот-голос не включаем
         guard let ep = SyncClient.lastEndpoint else { completion?(false); return token }
-        let code = Shared.defaults.string(forKey: "syncCode") ?? ""
         Task {
             let r = await HTTP.request(ep, path: "/voice", code: code, body: Data(text.utf8))
             guard self.attempt == token else { return }

@@ -21,6 +21,21 @@ public struct Question: Identifiable, Sendable {
     public var answer: String
 }
 
+extension Question {
+    // Пропуск без вариантов: слово нужно вписать
+    public var isTypedCloze: Bool { kind == .cloze && options.isEmpty }
+    // Навык для журнала: вписанный пропуск — отдельный навык уровня ввода
+    public var skill: String { isTypedCloze ? "cloze-typed" : kind.rawValue }
+    // Сколько плиток нужно собрать в «Собери фразу»: столько же, сколько слов-плиток во фразе
+    public var buildLength: Int { QuizBuilder.buildWords(item.en).count }
+}
+
+// Ступень элемента: узнать → вспомнить → воспроизвести самому
+public enum Stage: Int, Sendable, Comparable {
+    case recognize, recall, produce
+    public static func < (a: Stage, b: Stage) -> Bool { a.rawValue < b.rawValue }
+}
+
 public enum QuizScope: Sendable, Equatable {
     case learned
     case topic(String)
@@ -38,6 +53,23 @@ public struct QuizBuilder {
     public func isQuizEligible(_ id: String, now: Date) -> Bool {
         guard let memory = store.memory[id] else { return true }
         return memory.reps < 3 || memory.due <= now
+    }
+
+    public func stage(of itemId: String) -> Stage {
+        guard let m = store.memory[itemId], m.reps > 0 || m.lapses > 0 else { return .recognize }
+        if m.verify == true || m.reps >= 2 || m.interval >= 6 { return .produce }
+        return .recall
+    }
+
+    // Собранная фраза верна, если слова совпали по порядку без учёта регистра и пунктуации
+    public static func buildMatches(_ attempt: String, answer: String) -> Bool {
+        AnswerCheck.normalize(attempt) == AnswerCheck.normalize(answer)
+    }
+
+    // Повтор после ошибки — вводом; правило и повтор за диктором не повторяем
+    public func retryQuestion(for q: Question) -> Question? {
+        if q.kind == .grammar || q.kind == .echo { return nil }
+        return question(.typing, for: q.item)
     }
 
     public func upcoming(count: Int, now: Date = Date()) -> [Item] {
@@ -59,6 +91,8 @@ public struct QuizBuilder {
         }
         var items: [Item]
         var goalDrills: [Question] = []
+        // Заявленное «знаю» проверяем вводом в первую очередь
+        let verifyItems = store.items.filter { store.memory[$0.id]?.verify == true }
         switch scope {
         case .learned:
             // Освоенные темы почти не спрашиваем, слабые — первыми
@@ -82,7 +116,7 @@ public struct QuizBuilder {
                 }.prefix(n - goalDrills.count)
                 items = Array(goalPick) + items.filter { !coach.inGoal($0, g) }
             }
-            items = items.filter(pick)
+            items = (verifyItems + items).filter(pick)
             if items.count < count {
                 items += (tutor.fresh() + learned.shuffled()).filter { item in
                     if let goal, coach.inGoal(item, goal) { return false }
@@ -117,19 +151,46 @@ public struct QuizBuilder {
             return kind
         }
         let protected = Set(scope == .learned ? coach.weakSkills().prefix(2) : [])
+        // Лестница: на ступени «воспроизвести» выбор из вариантов заменяем вводом; голос не трогаем
+        kinds = zip(kinds, chosen).map { kind, item in
+            if store.memory[item.id]?.verify == true { return kind == .speaking ? .speaking : .typing }
+            if stage(of: item.id) == .produce, [.meaning, .reverse, .build].contains(kind), !protected.contains(kind) {
+                return .typing
+            }
+            return kind
+        }
         kinds = ensureTyping(kinds, protect: protected)
-        // Пропуск занимает место выбора ответа после обеспечения ввода, не сдвигая голос и слабые навыки.
-        var hasCloze = kinds.contains(.cloze)
-        let qs = zip(kinds, chosen).map { kind, item in
-            if !hasCloze, [.meaning, .reverse].contains(kind), !protected.contains(kind),
+        // Последний навык по каждому элементу: один проход по журналу с конца
+        var lastSkill: [String: String] = [:]
+        for a in store.log.reversed() where lastSkill[a.id] == nil { lastSkill[a.id] = a.skill }
+        // Тот же вид вопроса подряд не задаём
+        var typedCloze: [Int: Question] = [:]
+        for (i, item) in chosen.enumerated() where kinds[i].rawValue == lastSkill[item.id] && !protected.contains(kinds[i]) {
+            switch kinds[i] {
+            case .meaning: kinds[i] = listeningEnabled ? .listening : .reverse
+            case .listening, .reverse: kinds[i] = .meaning
+            case .typing: if let q = clozeQuestion(for: item, typed: true) { typedCloze[i] = q }
+            default: break
+            }
+        }
+        // Пропуск с вариантами занимает место выбора ответа, не сдвигая голос и слабые навыки
+        let clozeLimit = max(1, Int((Double(kinds.count) * Self.clozeShare).rounded()))
+        var clozeCount = kinds.filter { $0 == .cloze }.count + typedCloze.count
+        let qs = zip(kinds, chosen).enumerated().map { i, pair in
+            let (kind, item) = pair
+            if let q = typedCloze[i] { return q }
+            if clozeCount < clozeLimit, [.meaning, .reverse].contains(kind), !protected.contains(kind),
                let cloze = clozeQuestion(for: item) {
-                hasCloze = true
+                clozeCount += 1
                 return cloze
             }
             return question(kind, for: item)
         } + grammar
         return goal == nil ? qs : qs.shuffled()
     }
+
+    // Доля пропусков в тесте
+    public static let clozeShare = 0.25
 
     // Доля письменного перевода (рус → англ): в коротком тесте цикл до него не доходил
     public static let typingShare = 0.25
@@ -210,9 +271,9 @@ public struct QuizBuilder {
             let opts = options(correct: item.en, traps: item.traps, from: p.map(\.en), sameTopic: Set(p.filter { $0.topic == item.topic }.map(\.en)))
             return Question(kind: kind, item: item, prompt: item.ru, options: opts, answer: item.en)
         case .build:
-            let words = item.en.split(separator: " ").map(String.init)
-            var shuffled = words.shuffled()
-            if shuffled == words && words.count > 1 { shuffled.reverse() }
+            let tiles = buildTiles(for: item)
+            var shuffled = tiles.shuffled()
+            if shuffled == tiles && tiles.count > 1 { shuffled.reverse() }
             return Question(kind: kind, item: item, prompt: item.ru, options: shuffled, answer: item.en)
         case .cloze:
             return clozeQuestion(for: item) ?? question(.meaning, for: item)
@@ -227,6 +288,41 @@ public struct QuizBuilder {
             let prompt = "Скажите по-английски: «\(item.ru)»"
             return Question(kind: kind, item: item, prompt: prompt, options: [], answer: item.en)
         }
+    }
+
+    // Плитки «Собери фразу»: слова без краевой пунктуации и подсказки заглавной буквой, плюс до двух лишних
+    // Слова фразы без краевой пунктуации; отдельные тире и знаки плитками не считаются
+    static func buildWords(_ en: String) -> [String] {
+        en.split(separator: " ")
+            .map { $0.trimmingCharacters(in: CharacterSet.alphanumerics.inverted) }
+            .filter { !$0.isEmpty }
+    }
+
+    func buildTiles(for item: Item) -> [String] {
+        var words = Self.buildWords(item.en)
+        if let first = words.first, first != "I", !first.hasPrefix("I'"), !first.hasPrefix("I’"),
+           first.count == 1 || first != first.uppercased() {
+            words[0] = first.prefix(1).lowercased() + first.dropFirst()
+        }
+        guard words.count >= 3 else { return words }
+        let own = Set(words.map { AnswerCheck.normalize($0).joined() })
+        var taken = own
+        // Источник 1: слова ловушек, сначала похожие на слова фразы
+        let trapWords = (item.traps ?? []).flatMap { AnswerCheck.normalize($0) }.filter { !own.contains($0) }
+        let close = trapWords.filter { t in own.contains { AnswerCheck.distance($0, t) <= 3 } }
+        var extra: [String] = []
+        for w in close + trapWords where extra.count < 2 && taken.insert(w).inserted { extra.append(w) }
+        // Источник 2: смысловые слова других материалов с тем же окончанием
+        if extra.count < 2 {
+            let tails = Set(own.filter { $0.count >= 2 }.map { String($0.suffix(2)) })
+            let others = pool(for: item).flatMap { Self.clozeWords(in: $0.en).map(\.word) }
+                .filter { Self.clozeContentWord($0) }
+                .map { Self.clozeKey($0) }
+                .filter { $0.count >= 2 && tails.contains(String($0.suffix(2))) }
+                .shuffled()
+            for w in others where extra.count < 2 && taken.insert(AnswerCheck.normalize(w).joined()).inserted { extra.append(w) }
+        }
+        return words + extra
     }
 
     // Английские слова с сокращениями и дефисами; диапазоны сохраняют пунктуацию и пробелы фразы.
@@ -264,7 +360,7 @@ public struct QuizBuilder {
         return !clozeFunctionWords.contains(base)
     }
 
-    private func clozeQuestion(for item: Item) -> Question? {
+    func clozeQuestion(for item: Item, typed: Bool = false) -> Question? {
         guard store.profile.customSets[item.topic] != nil,
               item.kind == .phrase, !item.en.contains("___") else { return nil }
         let words = Self.clozeWords(in: item.en)
@@ -274,6 +370,9 @@ public struct QuizBuilder {
         let counts = Dictionary(words.map { (Self.clozeKey($0.word), 1) }, uniquingKeysWith: +)
         let unique = content.filter { counts[Self.clozeKey($0.word)] == 1 }
         guard let omitted = (unique.isEmpty ? content : unique).randomElement() else { return nil }
+        // Меняем один диапазон: повторяющееся слово не превращается в несколько пропусков.
+        let prompt = item.en.replacingCharacters(in: omitted.range, with: "___")
+        if typed { return Question(kind: .cloze, item: item, prompt: prompt, options: [], answer: omitted.word) }
         // Варианты только из других материалов, без ловушек или вызова ИИ.
         let phraseKeys = Set(words.map { Self.clozeKey($0.word) })
         let alternatives = store.items.filter { $0.id != item.id && store.profile.customSets[$0.topic] != nil }
@@ -281,8 +380,6 @@ public struct QuizBuilder {
             .filter { Self.clozeContentWord($0) && !phraseKeys.contains(Self.clozeKey($0)) }
         let opts = options(correct: omitted.word, traps: nil, from: alternatives)
         guard opts.count >= 2 else { return nil }
-        // Меняем один диапазон: повторяющееся слово не превращается в несколько пропусков.
-        let prompt = item.en.replacingCharacters(in: omitted.range, with: "___")
         return Question(kind: .cloze, item: item, prompt: prompt, options: opts, answer: omitted.word)
     }
 
@@ -307,19 +404,34 @@ public struct QuizBuilder {
         return shared * 3 + stems * 1.5 + (sameTopic ? 2 : 0) + tail - lenGap * 4 - wordGap
     }
 
-    // Варианты: сначала ловушки от Claude, недостающие — самые похожие на правильный ответ
+    // Варианты: часть ловушек от Claude (каждый раз разные), остальное — похожие, но не похожие друг на друга
     func options(correct: String, traps: [String]?, from all: [String], sameTopic: Set<String> = []) -> [String] {
         let key = AnswerCheck.normalize(correct)
         var used: Set<[String]> = [key]
-        var picked: [String] = []
-        for t in traps ?? [] where picked.count < 3 && used.insert(AnswerCheck.normalize(t)).inserted { picked.append(t) }
-        if picked.count < 3 {
-            // Небольшой шум только разводит равные по похожести, порядок по похожести сохраняется
-            let ranked = Array(Set(all)).filter { !used.contains(AnswerCheck.normalize($0)) }
-                .map { ($0, Self.similarity($0, to: correct, sameTopic: sameTopic.contains($0)) + Double.random(in: 0..<0.3)) }
-                .sorted { $0.1 > $1.1 }
-            for (s, _) in ranked where picked.count < 3 && used.insert(AnswerCheck.normalize(s)).inserted { picked.append(s) }
+        var valid: [String] = []
+        for t in traps ?? [] where used.insert(AnswerCheck.normalize(t)).inserted { valid.append(t) }
+        valid.shuffle()
+        let takeTraps = valid.count >= 4 ? 3 : min(2, valid.count)
+        var picked = Array(valid.prefix(takeTraps))
+        // Небольшой шум разводит равные по похожести; берём 30 лучших кандидатов
+        var seen = used
+        var ranked = Array(Set(all)).filter { seen.insert(AnswerCheck.normalize($0)).inserted }
+            .map { ($0, Self.similarity($0, to: correct, sameTopic: sameTopic.contains($0)) + Double.random(in: 0..<0.3)) }
+            .sorted { $0.1 > $1.1 }
+            .prefix(30)
+            .map { $0 }
+        // Жадно: штраф за похожесть на уже выбранные, чтобы варианты не дублировали друг друга
+        while picked.count < 3 && !ranked.isEmpty {
+            let scored = ranked.indices.map { i -> (Int, Double) in
+                // Непохожесть не поощряем: штраф только за сходство
+                let penalty = max(0, picked.map { Self.similarity(ranked[i].0, to: $0, sameTopic: false) }.max() ?? 0)
+                return (i, ranked[i].1 - 0.5 * penalty)
+            }
+            guard let best = scored.max(by: { $0.1 < $1.1 }) else { break }
+            picked.append(ranked.remove(at: best.0).0)
         }
+        // Пул пуст — добираем оставшимися ловушками
+        for t in valid.dropFirst(takeTraps) where picked.count < 3 { picked.append(t) }
         return ([correct] + picked).shuffled()
     }
 }

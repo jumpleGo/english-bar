@@ -6,7 +6,9 @@ import EnglishBarCore
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
     @Test func emptyLog() {
-        let known = SRS.markKnown(Memory.new(now: now), now: now)
+        // Закреплено: «Уже знаю» и подтверждено вводом
+        var known = SRS.markKnown(Memory.new(now: now), now: now)
+        known.produced = 1
         let summary = WeeklySummary.summarize(log: [], memory: ["own": known], ownItems: ["own"], now: now)
 
         #expect(summary.reviewed == 0)
@@ -24,7 +26,9 @@ import EnglishBarCore
             Answer(t: now, id: "foreign", skill: "meaning", ok: false),
             Answer(t: now.addingTimeInterval(1), id: "future", skill: "meaning", ok: true),
         ]
-        let known = SRS.markKnown(Memory.new(now: now), now: now)
+        // Закреплено: «Уже знаю» и подтверждено вводом
+        var known = SRS.markKnown(Memory.new(now: now), now: now)
+        known.produced = 1
         let memory = ["boundary": known, "recent": Memory.new(now: now)]
         let before = memory
         let summary = WeeklySummary.summarize(

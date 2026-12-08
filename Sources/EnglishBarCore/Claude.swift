@@ -133,14 +133,18 @@ public struct Judgement: Codable, Sendable {
 
 // Оценка устного ответа: claude, при сбое — локально по словам
 public enum SpeechJudge {
+    // Зачёт устного ответа: от 4 и выше
+    public static let passScore = 4
+
     public static func local(expected: String, transcript: String) -> Judgement {
-        let norm: (String) -> Set<String> = { s in
-            Set(s.lowercased().components(separatedBy: CharacterSet.letters.inverted).filter { $0.count > 1 })
-        }
-        let e = norm(expected), t = norm(transcript)
-        let ratio = e.isEmpty ? 0 : Double(e.intersection(t).count) / Double(e.count)
-        return Judgement(score: Int((ratio * 5).rounded()), better: expected,
-                         note: ratio > 0.7 ? "Близко к эталону." : "Сравните с эталоном.")
+        let exp = AnswerCheck.core(AnswerCheck.normalize(expected))
+        let got = AnswerCheck.core(AnswerCheck.normalize(transcript))
+        let matched = AnswerCheck.align(exp, got).compactMap { $0 }.count
+        let ratio = exp.isEmpty ? 0 : Double(matched) / Double(exp.count)
+        // Без ИИ высокий балл — только за почти дословный эталон
+        let score = ratio == 1 ? 5 : ratio >= 0.85 ? 4 : min(2, Int((ratio * 3).rounded()))
+        return Judgement(score: score, better: expected,
+                         note: score >= passScore ? "Близко к\u{00A0}эталону." : "Сравните с\u{00A0}эталоном.")
     }
 
     public static func judge(russian: String, expected: String, transcript: String) async -> Judgement {
@@ -148,7 +152,10 @@ public enum SpeechJudge {
         You are an English speaking coach for a Russian speaker preparing for work video calls.
         Task given (in Russian): "\(russian)". Reference answer: "\(expected)".
         Learner said (speech-to-text): "\(transcript)".
-        Judge meaning and naturalness, not exact match. Reply ONLY with JSON:
+        Judge meaning and naturalness, not exact match.
+        Give score 4-5 only if the key words and the construction of the reference were actually said and the meaning is right.
+        A paraphrase that avoids the target phrase gets at most 3.
+        Reply ONLY with JSON:
         {"score": 0-5, "better": "most natural way to say it", "note": "one short tip in Russian"}
         """
         guard let raw = try? await Claude.ask(prompt, timeout: 20),

@@ -13,6 +13,10 @@ struct HomeView: View {
     @State private var pendingGoal: Goal?
     @State private var photoItems: [PhotosPickerItem] = []
     @State private var uploadNote: String?
+    @StateObject private var library = PhoneLibrary()
+    @State private var showAddText = false
+    @State private var videoURL = ""
+    @State private var showStory = false
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
@@ -49,6 +53,11 @@ struct HomeView: View {
             Button("Заменить текущие", role: .destructive) { state.store.addGoal(g, replace: true); saveGoals() }
             Button("Отмена", role: .cancel) {}
         } message: { g in Text(goalWarning(g)) }
+        .sheet(isPresented: $showAddText) { AddMaterialView(library: library).presentationDetents([.large]) }
+        .fullScreenCover(isPresented: $showStory) {
+            StoryView { showStory = false; state.reload(); if sync.code.count == 6 { sync.sync { state.reload() } } }
+                .environmentObject(state)
+        }
         .sheet(isPresented: $showCoach) { CoachInfoView().environmentObject(state).presentationDetents([.medium, .large]) }
         .fullScreenCover(isPresented: Binding(get: { quiz != nil }, set: { if !$0 { quiz = nil } })) {
             if let q = quiz {
@@ -108,6 +117,8 @@ struct HomeView: View {
         }
         Button { startQuiz() } label: { Label("Пройти тест", systemImage: "play.fill") }
             .buttonStyle(GelButtonStyle(primary: true, big: true))
+        Button { showStory = true } label: { Label("Говорение с\u{00A0}новыми словами", systemImage: "mic.fill") }
+            .buttonStyle(GelButtonStyle(fill: true))
     }
 
     // Компактная строка: цель, прогресс и разбор; подробности — по кнопке «i»
@@ -180,23 +191,26 @@ struct HomeView: View {
         let sets = state.store.profile.customSets.sorted { $0.value < $1.value }
         let rules = state.store.rules
         HStack(spacing: 10) {
+            Button { showAddText = true } label: { Label("Текст", systemImage: "text.badge.plus") }
+                .buttonStyle(GelButtonStyle(primary: true, fill: true))
             PhotosPicker(selection: $photoItems, maxSelectionCount: 10, matching: .images) {
-                Label("Скинуть упражнения", systemImage: "photo.badge.plus")
+                Label("Фото", systemImage: "photo.badge.plus")
             }
             .buttonStyle(GelButtonStyle(primary: true, fill: true))
             .onChange(of: photoItems) { _, items in uploadPhotos(items) }
-            if !rules.isEmpty {
-                Button { startRulesQuiz() } label: { Label("Все правила", systemImage: "checklist") }
-                    .buttonStyle(GelButtonStyle(fill: true))
-            }
         }
+        if !rules.isEmpty {
+            Button { startRulesQuiz() } label: { Label("Все правила", systemImage: "checklist") }
+                .buttonStyle(GelButtonStyle(fill: true))
+        }
+        libraryStatus
         if let note = uploadNote { Text(note).font(Gel.manrope(13, heavy: false)).opacity(0.8) }
         if !sets.isEmpty || !rules.isEmpty {
             Text("«Цель» — тема недели: она займёт 60% карточек и тестов, остальное — слова и повторение.")
                 .font(Gel.manrope(13, heavy: false)).opacity(0.75)
         }
         if sets.isEmpty && rules.isEmpty {
-            Text("Скиньте скриншоты упражнений с занятий или добавьте слова на маке — здесь появятся тесты по ним.")
+            Text("Добавьте слова, текст урока или скриншоты упражнений — здесь появятся тесты по ним.")
                 .font(Gel.manrope(15, heavy: false))
         }
         if !sets.isEmpty {
@@ -254,15 +268,29 @@ struct HomeView: View {
                 }
             }
             photoItems = []
-            sync.upload(datas) { _ in uploadNote = sync.status }
+            // Есть ключ Claude — разбираем на телефоне, иначе отправляем на мак
+            if PhoneLibrary.hasKey { uploadNote = nil; library.addPhotos(datas) }
+            else { sync.upload(datas) { _ in uploadNote = sync.status } }
         }
     }
 
     // Все каналы: по каждому — ролики с превью
     @ViewBuilder private var videoScreen: some View {
         let sources = state.store.profile.sources.filter(\.enabled)
+        HStack(spacing: 8) {
+            TextField("Ссылка YouTube: канал, плейлист или видео", text: $videoURL)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                .font(Gel.manrope(14, heavy: false))
+                .padding(.horizontal, 12).padding(.vertical, 10)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Gel.navy.opacity(0.4), lineWidth: 1.5))
+                .onSubmit { library.addSource(videoURL); videoURL = "" }
+            Button { library.addSource(videoURL); videoURL = "" } label: { Image(systemName: "plus") }
+                .buttonStyle(GelButtonStyle(primary: true, compact: true))
+                .disabled(videoURL.isEmpty || library.busy)
+        }
+        libraryStatus
         if sources.isEmpty {
-            Text("Пока нет каналов. Добавьте их в EnglishBar на маке — они появятся здесь сами.")
+            Text("Пока нет каналов. Вставьте ссылку выше.")
                 .font(Gel.manrope(15, heavy: false))
         } else {
             let next = Videos.queue(state.store).first
@@ -272,7 +300,17 @@ struct HomeView: View {
             }
             ForEach(sources, id: \.url) { src in
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(src.title).font(Gel.manrope(20)).lineLimit(1)
+                    HStack(spacing: 8) {
+                        Text(src.title).font(Gel.manrope(20)).lineLimit(1)
+                        Spacer(minLength: 4)
+                        if let v = src.videos.first {
+                            Button { library.buildFromVideo(id: v.id, title: v.title) } label: { Image(systemName: "text.badge.plus") }
+                                .buttonStyle(GelButtonStyle(compact: true)).disabled(library.busy)
+                                .accessibilityLabel("Фразы из последнего ролика")
+                        }
+                        Button(role: .destructive) { library.removeSource(src) } label: { Image(systemName: "trash") }
+                            .buttonStyle(GelButtonStyle(compact: true))
+                    }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 14) {
                             ForEach(src.videos.prefix(15), id: \.id) { v in
@@ -282,6 +320,15 @@ struct HomeView: View {
                         .padding(.bottom, 6)
                     }
                 }
+            }
+        }
+    }
+
+    @ViewBuilder private var libraryStatus: some View {
+        if library.busy || library.status != nil {
+            HStack(spacing: 8) {
+                if library.busy { ProgressView() }
+                if let s = library.status { Text(s).font(Gel.manrope(13, heavy: false)).opacity(0.8).fixedSize(horizontal: false, vertical: true) }
             }
         }
     }
@@ -358,6 +405,8 @@ struct SettingsView: View {
     @ObservedObject var sync: SyncClient
     @State private var settings = Notifier.Settings.current
     @State private var code = ""
+    @State private var apiKey = ""
+    @State private var keySaved = PhoneLibrary.hasKey
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -384,6 +433,17 @@ struct SettingsView: View {
                     Toggle("Голосовые упражнения в тестах", isOn: Binding(get: { VoicePrefs.enabled }, set: { VoicePrefs.enabled = $0 }))
                 }
                 Section {
+                    SecureField("sk-ant-…", text: $apiKey)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    Button("Сохранить ключ") {
+                        try? Claude.setAPIKey(apiKey)
+                        keySaved = PhoneLibrary.hasKey
+                    }
+                    Text(keySaved ? "Ключ сохранён — материалы разбираются на телефоне." : "Ключа нет.").font(.footnote).foregroundStyle(.secondary)
+                } header: { Text("Claude") } footer: {
+                    Text("Ключ Anthropic API нужен, чтобы разбирать тексты, скриншоты и видео прямо на iPhone, без мака. Пустое поле удаляет ключ.")
+                }
+                Section {
                     TextField("Код из меню EnglishBar на маке", text: $code)
                         .keyboardType(.numberPad)
                     Button(sync.busy ? "Синхронизирую…" : "Синхронизировать") {
@@ -392,8 +452,8 @@ struct SettingsView: View {
                     }
                     .disabled(sync.busy)
                     Text(sync.status).font(.footnote).foregroundStyle(.secondary)
-                } header: { Text("Синхронизация с маком") } footer: {
-                    Text("Мак и iPhone в одной Wi‑Fi сети, EnglishBar на маке запущен. Переносятся наборы слов, фразы из видео и прогресс.")
+                } header: { Text("Синхронизация с маком (необязательно)") } footer: {
+                    Text("Без кода приложение работает само по себе. С кодом: мак и iPhone в одной Wi‑Fi сети, EnglishBar на маке запущен; переносятся наборы, видео и прогресс.")
                 }
             }
             .navigationTitle("Настройки")
@@ -510,6 +570,48 @@ struct StatsWeek: View {
             }
             Text("Всего: ответов \(total["answers"] ?? 0), верно \(total["correct"] ?? 0), карточек \(total["cards"] ?? 0), «знаю» \(total["known"] ?? 0), видео \(total["videos"] ?? 0)")
                 .font(Gel.manrope(13, heavy: false)).opacity(0.75).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+// Добавление своего материала: слова, фразы, текст урока или ссылка на видео
+struct AddMaterialView: View {
+    @ObservedObject var library: PhoneLibrary
+    @State private var title = ""
+    @State private var text = ""
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("Название, например «Урок 3»", text: $title)
+                    TextEditor(text: $text).frame(minHeight: 220)
+                } footer: {
+                    Text("Слова, фразы или любой текст — урок, статью, переписку. Claude вытащит полезное и добавит живые фразы. Можно вставить ссылку на видео YouTube — возьму фразы из субтитров.")
+                }
+                if library.busy || library.status != nil {
+                    Section {
+                        HStack(spacing: 8) {
+                            if library.busy { ProgressView() }
+                            if let s = library.status { Text(s).font(.footnote) }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Материал")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Закрыть") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Разобрать") {
+                        library.addText(title: title, text: text)
+                        // Без ключа текст оставляем — пользователь добавит ключ и повторит
+                        if PhoneLibrary.hasKey { title = ""; text = "" }
+                    }
+                    .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || library.busy)
+                }
+            }
         }
     }
 }

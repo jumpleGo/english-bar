@@ -89,19 +89,53 @@ public struct Tutor {
         store.memory[item.id] = m
     }
 
-    // skill — вид задания, picked — что выбрал (для разбора ошибок)
-    public func record(itemId: String, correct: Bool, skill: String = "card", picked: String? = nil, now: Date = Date()) {
-        let m = store.memory[itemId] ?? Memory.new(now: now)
-        // Тема уже освоена — верный ответ отодвигает повтор сильнее
-        let strong = coach.topic(of: itemId).map { coach.strongTopics().contains($0) } ?? false
-        store.memory[itemId] = SRS.review(m, quality: correct ? (strong ? 5 : 4) : 1, now: now)
-        log(itemId, skill: skill, ok: correct, picked: picked, now: now)
+    // skill — вид задания, picked — что выбрал (для разбора ошибок), hard — верно, но с трудом
+    public func record(itemId: String, correct: Bool, skill: String = "card", picked: String? = nil,
+                       hard: Bool = false, now: Date = Date()) {
+        let tier = Tutor.tier(of: skill)
+        defer { log(itemId, skill: skill, ok: correct, picked: picked, now: now) }
+        // Эхо и повтор после ошибки не двигают память
+        if tier == .none { return }
+        var m = store.memory[itemId] ?? Memory.new(now: now)
+        switch tier {
+        case .none:
+            return
+        case .exposure:
+            // Просмотр карточки: верный ответ только отмечает показ
+            if correct {
+                m.seen += 1
+            } else {
+                m = SRS.review(m, quality: 1, now: now)
+            }
+        case .recognition:
+            // Узнавание не уводит фразу дальше потолка — нужно выдать её самому.
+            // Но верный ответ не укорачивает паузу, уже заработанную вводом
+            m = SRS.review(m, quality: correct ? (hard ? 3 : 4) : 1, now: now,
+                           maxInterval: correct ? max(Tutor.recognitionCap, m.interval) : nil)
+        case .production:
+            // Тема уже освоена — верный ответ отодвигает повтор сильнее
+            let strong = coach.topic(of: itemId).map { coach.strongTopics().contains($0) } ?? false
+            m = SRS.review(m, quality: correct ? (hard ? 3 : (strong ? 5 : 4)) : 1, now: now)
+            if correct {
+                m.produced = (m.produced ?? 0) + 1
+                if m.verify == true {
+                    m.interval = max(m.interval, Tutor.provenInterval)
+                    m.due = min(Date.distantFuture, now.addingTimeInterval(Double(m.interval) * 86_400))
+                    m.verify = nil
+                }
+            } else {
+                m.verify = nil
+            }
+        }
+        store.memory[itemId] = m
     }
 
     func log(_ id: String, skill: String, ok: Bool, picked: String? = nil, now: Date) {
         store.log.append(Answer(t: now, id: id, skill: skill, ok: ok, picked: picked))
         if skill == "card" {
             store.bump(ok ? "known" : "hard", now: now)
+        } else if skill == "retry" {
+            store.bump("skill:retry", now: now)
         } else {
             store.bump("answers", now: now)
             if ok { store.bump("correct", now: now) }
@@ -122,8 +156,21 @@ public struct Tutor {
         store.items.filter { store.memory[$0.id]?.isMastered ?? false }
     }
 
-    public func markKnown(_ itemId: String, now: Date = Date()) {
-        store.memory[itemId] = SRS.markKnown(store.memory[itemId] ?? Memory.new(now: now), now: now)
+    // proven — уже подтверждено вводом: сразу в выученные
+    public func markKnown(_ itemId: String, proven: Bool = false, now: Date = Date()) {
+        let m = store.memory[itemId] ?? Memory.new(now: now)
+        if proven {
+            var r = m
+            r.seen += 1
+            r.reps = max(r.reps, 3)
+            r.interval = max(r.interval, Tutor.provenInterval)
+            r.ease = max(r.ease, 2.5)
+            r.verify = nil
+            r.due = now.addingTimeInterval(Double(r.interval) * 86_400)
+            store.memory[itemId] = r
+        } else {
+            store.memory[itemId] = SRS.markKnown(m, now: now)
+        }
         log(itemId, skill: "card", ok: true, now: now)
         adapt(known: true)
     }
@@ -156,5 +203,26 @@ public struct Tutor {
         learned().filter { (store.memory[$0.id]?.lapses ?? 0) > 0 }
             .sorted { store.memory[$0.id]!.lapses > store.memory[$1.id]!.lapses }
             .prefix(limit).map { $0 }
+    }
+}
+
+// Насколько ответ доказывает знание: от простого показа до самостоятельной выдачи
+public enum AnswerTier: Sendable, Equatable {
+    case none, exposure, recognition, production
+}
+
+extension Tutor {
+    // Потолок паузы после ответов на узнавание, дней
+    public static let recognitionCap = 6
+    // Пауза для фразы, подтверждённой вводом, дней
+    public static let provenInterval = 21
+
+    public static func tier(of skill: String) -> AnswerTier {
+        switch skill {
+        case "echo", "retry": return .none
+        case "card": return .exposure
+        case "typing", "speaking", "story", "grammar", "cloze-typed": return .production
+        default: return .recognition
+        }
     }
 }

@@ -51,7 +51,11 @@ enum IslandQuiz {
     static func makeState(in store: Store, correct: Int, total: Int, avoiding: String? = nil, now: Date = Date()) -> State? {
         let builder = QuizBuilder(store: store)
         let pool = builder.upcoming(count: 10, now: now)
-        guard let it = pool.filter({ $0.id != avoiding }).randomElement() ?? pool.first else { return nil }
+        // Не спрашиваем то, на что отвечали меньше 10 минут назад
+        let since = now.addingTimeInterval(-600)
+        let recent = Set(store.log.filter { $0.t >= since }.map(\.id))
+        let fresh = pool.filter { !recent.contains($0.id) && $0.id != avoiding }
+        guard let it = fresh.randomElement() ?? pool.filter({ $0.id != avoiding }).randomElement() ?? pool.first else { return nil }
         let q = builder.question(.reverse, for: it)
         // Русская фраза, английские варианты. Три варианта (с ловушками, если есть) — влезают в остров
         var opts = [q.answer] + q.options.filter { $0 != q.answer }.prefix(2)

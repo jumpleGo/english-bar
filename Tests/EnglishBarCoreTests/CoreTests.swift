@@ -104,7 +104,12 @@ private func tempURL() -> URL {
     let store = Store(url: tempURL())
     let item = store.items.first { $0.kind == .phrase && $0.en.split(separator: " ").count >= 4 }!
     let q = QuizBuilder(store: store).question(.build, for: item)
-    #expect(q.options.sorted() == q.answer.split(separator: " ").map(String.init).sorted())
+    let tiles = q.options.map { AnswerCheck.normalize($0).joined() }
+    let words = AnswerCheck.normalize(q.answer)
+    #expect(Set(words).isSubset(of: Set(tiles)))
+    #expect((0...2).contains(tiles.count - words.count))
+    #expect(QuizBuilder.buildMatches(words.joined(separator: " "), answer: q.answer))
+    #expect(!QuizBuilder.buildMatches(words.reversed().joined(separator: " "), answer: q.answer))
 }
 
 @Test func barPrefersDueItems() {
@@ -187,4 +192,26 @@ private func tempURL() -> URL {
     #expect(try Claude.parseResponse(Data(ok.utf8)) == #"{"a":1}"#)
     let bad = #"{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}"#
     #expect(throws: ClaudeError.self) { try Claude.parseResponse(Data(bad.utf8)) }
+}
+
+@Test func buildTilesHideCapitalAndPunctuation() {
+    let store = Store(url: tempURL())
+    let item = Item(id: "b1", kind: .phrase, en: "Could you send it again?", ru: "Можете отправить ещё раз?", example: "", topic: "t", level: .b1)
+    let q = QuizBuilder(store: store).question(.build, for: item)
+    #expect(q.options.contains("could"))
+    #expect(!q.options.contains("Could"))
+    #expect(!q.options.contains { $0.contains("?") || $0.contains(".") })
+    #expect(q.answer == item.en)
+    let me = Item(id: "b2", kind: .phrase, en: "I'm on my way.", ru: "Я в пути.", example: "", topic: "t", level: .b1)
+    #expect(QuizBuilder(store: store).question(.build, for: me).options.contains("I'm"))
+}
+
+// Отдельное тире плиткой не становится — иначе фразу нельзя дособрать до автоотправки
+@Test func buildLengthMatchesRealTiles() {
+    let store = Store(url: tempURL())
+    let item = Item(id: "b3", kind: .phrase, en: "Well — I think so.", ru: "Ну, думаю, да.", example: "", topic: "t", level: .b1)
+    let q = QuizBuilder(store: store).question(.build, for: item)
+    #expect(q.buildLength == 4)
+    #expect(!q.options.contains("—"))
+    #expect(QuizBuilder.buildMatches("well I think so", answer: q.answer))
 }

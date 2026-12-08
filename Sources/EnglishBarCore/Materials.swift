@@ -129,6 +129,51 @@ public enum YouTube {
         return obj["title"] as? String
     }
 
+    // Субтитры без yt-dlp (для iPhone): плеер-API клиента Android отдаёт ссылки на дорожки,
+    // берём английскую, ручную раньше автоматической
+    public static func transcript(videoID: String) async -> String? {
+        let ua = "com.google.android.youtube/20.10.38 (Linux; U; Android 14)"
+        var req = URLRequest(url: URL(string: "https://www.youtube.com/youtubei/v1/player?prettyPrint=false")!, timeoutInterval: 30)
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.setValue(ua, forHTTPHeaderField: "User-Agent")
+        let body: [String: Any] = ["videoId": videoID, "context": ["client": [
+            "clientName": "ANDROID", "clientVersion": "20.10.38", "androidSdkVersion": 34, "hl": "en"]]]
+        req.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        guard let (data, _) = try? await URLSession.shared.data(for: req),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let caps = obj["captions"] as? [String: Any],
+              let list = caps["playerCaptionsTracklistRenderer"] as? [String: Any],
+              let tracks = list["captionTracks"] as? [[String: Any]] else { return nil }
+        let en = tracks.filter { ($0["languageCode"] as? String)?.hasPrefix("en") == true }
+            .sorted { a, _ in (a["kind"] as? String) != "asr" }
+        for t in en {
+            guard let base = t["baseUrl"] as? String, let u = URL(string: base),
+                  let xml = try? await fetch(u) else { continue }
+            let text = parseTimedText(xml)
+            if !text.isEmpty { return text }
+        }
+        return nil
+    }
+
+    // Формат timedtext: <p t=… d=…>строка</p> (иногда со вложенными <s>)
+    public static func parseTimedText(_ xml: String) -> String {
+        guard let re = try? NSRegularExpression(pattern: #"<p\b[^>]*>(.*?)</p>"#, options: .dotMatchesLineSeparators) else { return "" }
+        var lines: [String] = []
+        for m in re.matches(in: xml, range: NSRange(xml.startIndex..., in: xml)) {
+            guard let r = Range(m.range(at: 1), in: xml) else { continue }
+            var t = String(xml[r]).replacingOccurrences(of: #"<[^>]+>"#, with: "", options: .regularExpression)
+            t = t.replacingOccurrences(of: #"\[[^\]]*\]"#, with: "", options: .regularExpression)
+            t = t.replacingOccurrences(of: "&#39;", with: "'").replacingOccurrences(of: "&quot;", with: "\"")
+                .replacingOccurrences(of: "&lt;", with: "<").replacingOccurrences(of: "&gt;", with: ">")
+                .replacingOccurrences(of: "&amp;", with: "&")
+            t = t.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
+            if t.isEmpty || lines.last == t { continue }
+            lines.append(t)
+        }
+        return lines.joined(separator: " ")
+    }
+
     static func fetch(_ url: URL) async throws -> String {
         var req = URLRequest(url: url)
         req.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 Safari/605.1.15", forHTTPHeaderField: "User-Agent")

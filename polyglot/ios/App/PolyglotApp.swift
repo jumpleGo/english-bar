@@ -198,7 +198,7 @@ struct PGHome: View {
         b.speakingEnabled = false
         b.phoneVoice = VoicePrefs.on(locale: state.lang.locale)
         // Ввод с клавиатуры в Полиглоте не даём (другие раскладки) — вместо него «как сказать»
-        let qs = b.quiz(scope: .learned, count: 6).map { $0.kind == .typing ? b.question(.reverse, for: $0.item) : $0 }
+        let qs = b.quiz(scope: .learned, count: 6).map { $0.kind == .typing || $0.isTypedCloze ? b.question(.reverse, for: $0.item) : $0 }
         quiz = QuizRun(questions: qs, level: nil)
     }
 

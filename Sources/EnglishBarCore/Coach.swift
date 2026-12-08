@@ -78,6 +78,9 @@ public struct Coach {
         let topics = Dictionary(store.items.map { ($0.id, $0.topic) }, uniquingKeysWith: { a, _ in a })
         let rules = Dictionary(store.drills.map { ($0.id, "rule:" + $0.ruleId) }, uniquingKeysWith: { a, _ in a })
         for a in recent {
+            // Просмотр карточки, эхо и повтор после ошибки не говорят о знании темы
+            let tier = Tutor.tier(of: a.skill)
+            guard tier != .none, tier != .exposure else { continue }
             guard let t = topics[a.id] ?? rules[a.id] else { continue }
             byTopic[t, default: []].append(a.ok)
         }
@@ -89,7 +92,7 @@ public struct Coach {
 
     public func skillStats() -> [String: Stat] {
         var out: [String: Stat] = [:]
-        for a in recent where a.skill != "card" {
+        for a in recent where a.skill != "card" && a.skill != "retry" {
             out[a.skill, default: Stat()].total += 1
             if a.ok { out[a.skill, default: Stat()].ok += 1 }
         }
@@ -150,7 +153,10 @@ public struct Coach {
         let ids = Set(goalItems(g).map(\.id) + goalDrills(g).map(\.id))
         guard !ids.isEmpty else { return 0 }
         let learned = ids.filter { store.memory[$0]?.isConsolidated == true }.count
-        let answers = store.log.filter { ids.contains($0.id) && $0.t >= g.start }.suffix(20)
+        // Точность цели — только по самостоятельной выдаче
+        let answers = store.log.filter {
+            ids.contains($0.id) && $0.t >= g.start && Tutor.tier(of: $0.skill) == .production
+        }.suffix(20)
         let acc = answers.isEmpty ? 0 : Double(answers.filter(\.ok).count) / Double(answers.count)
         let coverage = Double(learned) / Double(ids.count)
         return min(1, 0.5 * coverage + 0.5 * acc * min(1, Double(answers.count) / 10))
@@ -471,13 +477,13 @@ public enum Explainer {
     }
 
     // Версия промпта ловушек: поднять — и старые ловушки перегенерируются пачками в step
-    public static let trapsVersion = 2
+    public static let trapsVersion = 3
 
     public static func trapsPrompt(_ items: [Item], language: String = "English") -> String {
         let rows = items.map { "{\"id\":\"\($0.id)\",\"text\":\"\($0.en)\",\"ru\":\"\($0.ru)\",\"topic\":\"\($0.topic)\"}" }.joined(separator: ",\n")
         return """
         You write distractors for a multiple-choice vocabulary test for a Russian speaker (B1–B2) learning \(language).
-        For each item give 3 WRONG options for both directions. They must be HARD: a learner who only vaguely remembers
+        For each item give 5 WRONG options for both directions. They must be HARD: a learner who only vaguely remembers
         the item should hesitate. Rules for every distractor:
         - same part of speech and same grammatical form as the correct answer (verb phrase → verb phrase, noun → noun, idiom → idiom);
         - similar length and structure (±30% characters, same number of words where possible);
@@ -485,12 +491,12 @@ public enum Explainer {
           (false friends, similar spelling or sound, typical learner confusions), or the same phrase with one key word changed;
         - each must be a natural, real expression, but definitely NOT a correct translation of this item;
         - never an obviously unrelated phrase, never a paraphrase that is also correct.
-        traps: 3 \(language) options (for "choose the \(language) phrase for this Russian").
-        trapsRu: 3 Russian options (for "choose the Russian translation"), same style and register as "ru".
-        Example: "not a big deal" / "ничего страшного" → traps ["not a big chance","no big surprise","not a good deal"],
-        trapsRu ["ничего особенного","не так уж важно","ничего не поделаешь"].
+        traps: 5 \(language) options (for "choose the \(language) phrase for this Russian").
+        trapsRu: 5 Russian options (for "choose the Russian translation"), same style and register as "ru".
+        Example: "not a big deal" / "ничего страшного" → traps ["not a big chance","no big surprise","not a good deal","not a big problem to me","no small matter"],
+        trapsRu ["ничего особенного","не так уж важно","ничего не поделаешь","ничего страшного не будет","не велика беда"].
         Items: [\(rows)]
-        Reply ONLY with a JSON array of {"id":"...","traps":["...","...","..."],"trapsRu":["...","...","..."]}.
+        Reply ONLY with a JSON array of {"id":"...","traps":["...","...","...","...","..."],"trapsRu":["...","...","...","...","..."]}.
         """
     }
 

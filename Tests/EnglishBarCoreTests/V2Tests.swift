@@ -47,6 +47,15 @@ import Testing
     #expect(feed.videos[0].title == "First & best")
 }
 
+@Test func timedTextBecomesPlainText() {
+    let xml = """
+    <timedtext format="3"><body><p t="1" d="2">[Music]</p><p t="3" d="4">We&#39;re no
+    strangers</p><p t="5" d="1">We&#39;re no
+    strangers</p><p t="6" d="2"><s>to</s><s> love</s></p></body></timedtext>
+    """
+    #expect(YouTube.parseTimedText(xml) == "We're no strangers to love")
+}
+
 private func freshStore() -> Store {
     Store(url: FileManager.default.temporaryDirectory.appendingPathComponent("eb-\(UUID().uuidString)/s.json"))
 }
@@ -54,8 +63,11 @@ private func freshStore() -> Store {
 @Test func markKnownPushesFar() {
     let now = Date(timeIntervalSince1970: 0)
     let m = SRS.markKnown(Memory.new(now: now), now: now)
-    #expect(m.isMastered)
-    #expect(m.due == now.addingTimeInterval(60 * 86_400))
+    // «Уже знаю» — не выученное, а заявка: проверка вводом через сутки
+    #expect(m.verify == true)
+    #expect(!m.isMastered)
+    #expect(m.reps == 2)
+    #expect(m.due == now.addingTimeInterval(86_400))
 }
 
 @Test func masteredLeavesActiveUntilDue() {
@@ -63,6 +75,13 @@ private func freshStore() -> Store {
     let item = s.items[0]
     let t = Tutor(store: s)
     t.markKnown(item.id, now: Date())
+    #expect(t.learned().contains(item))
+    // Подтверждено вводом — уходит в выученные
+    t.record(itemId: item.id, correct: true, skill: "typing", now: Date())
+    let m = s.memory[item.id]
+    #expect(m?.isMastered == true)
+    #expect((m?.interval ?? 0) >= 21)
+    #expect(m?.verify == nil)
     #expect(!t.learned().contains(item))
     #expect(t.mastered().contains(item))
     for _ in 0..<20 {
@@ -179,7 +198,7 @@ private func freshStore() -> Store {
     let now = Date()
     for w in words {
         t.markShown(w, now: now.addingTimeInterval(-86_400))
-        t.markKnown(w.id, now: now.addingTimeInterval(-86_400))
+        t.markKnown(w.id, proven: true, now: now.addingTimeInterval(-86_400))
     }
     t.markHard("m:d3", now: now.addingTimeInterval(-3600))
     // d3 просрочено и не показывалось после срока — первым

@@ -271,18 +271,23 @@ private func pairMatchingTransition(_ builder: QuizBuilder, questions: [Question
     #expect(result.count == 4)
     #expect(result.filter(\.ok).count == 3)
     #expect(state.recordResult(in: store, now: now) == nil)
-    #expect(store.log.count == 4)
-    #expect(Set(store.log.map(\.id)) == Set(state.items.map(\.id)))
+    // Последняя пара собрана методом исключения — в память и журнал не пишется
+    let forced = try #require(state.forcedID)
+    #expect(forced == state.items[3].id)
+    #expect(store.memory[forced] == nil)
+    #expect(store.log.count == 3)
+    #expect(Set(store.log.map(\.id)) == Set(state.items.map(\.id)).subtracting([forced]))
+    #expect(Set(store.log.map(\.id)).count == 3)
     #expect(store.log.allSatisfy { $0.skill == "matching" })
     #expect(store.log.filter { !$0.ok }.map(\.id) == [mistaken])
     #expect(store.memory[mistaken]?.due == now.addingTimeInterval(600))
     #expect(store.memory[mistaken]?.lapses == 1)
-    for item in state.items where item.id != mistaken {
+    for item in state.items where item.id != mistaken && item.id != forced {
         #expect(store.memory[item.id]?.reps == 1)
         #expect(store.memory[item.id]?.due == now.addingTimeInterval(86_400))
     }
     store.save()
     let reloaded = Store(url: store.url, starter: [])
-    #expect(reloaded.log.count == 4)
+    #expect(reloaded.log.count == 3)
     #expect(reloaded.memory == store.memory)
 }

@@ -36,6 +36,18 @@ public enum Pronunciation {
     public static let sureConfidence: Float = 0.7
     public static let logLimit = 5000
 
+    // Фраза вспомнена: все слова, кроме артиклей, прозвучали
+    public static func recalled(_ words: [SpokenWord]) -> Bool {
+        words.allSatisfy { AnswerCheck.articles.contains($0.word) || $0.grade != .bad }
+    }
+
+    // То же по распознанному тексту: «I am» засчитывается за «I'm», артикли не важны
+    public static func recalled(expected: String, heard: String) -> Bool {
+        let exp = AnswerCheck.core(AnswerCheck.normalize(expected))
+        let got = AnswerCheck.core(AnswerCheck.normalize(heard))
+        return !exp.isEmpty && AnswerCheck.align(exp, got).allSatisfy { $0 != nil }
+    }
+
     public static func score(expected: String, heard: [HeardWord], lang: String) -> (score: Int, words: [SpokenWord]) {
         let cjk = lang.hasPrefix("zh")
         // Для китайского сверяем по иероглифам, иначе по словам

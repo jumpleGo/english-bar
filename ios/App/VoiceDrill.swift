@@ -10,6 +10,8 @@ struct VoiceDrill: View {
     let say: (String) -> Void
     // Ответ уже зафиксирован снаружи («Не знаю») — запись надо прервать
     var locked = false
+    // Эталонный звук можно показать сразу; в «Скажите вслух» он открывается после ответа
+    var revealAudio = true
     // Каждая попытка: оценка, слова, что услышано. Первая решает, засчитан ли ответ
     let onAttempt: (Int, [SpokenWord], String) -> Void
 
@@ -28,8 +30,10 @@ struct VoiceDrill: View {
                 }
                 .buttonStyle(GelButtonStyle(primary: true, big: true))
                 .disabled(busy)
-                Button { say(expected) } label: { Image(systemName: "speaker.wave.2.fill") }
-                    .buttonStyle(GelButtonStyle())
+                if revealAudio {
+                    Button { say(expected) } label: { Image(systemName: "speaker.wave.2.fill") }
+                        .buttonStyle(GelButtonStyle())
+                }
                 if busy { ProgressView().tint(Gel.navy) }
             }
             if mic.listening {
@@ -138,6 +142,7 @@ struct TypingDrill: View {
                     }
                 }
                 if r.typo { Text("Засчитано, но есть опечатка").font(Gel.manrope(14, heavy: false)).foregroundStyle(Gel.blue) }
+                else if r.articleSlip { Text("Засчитано, но артикль").font(Gel.manrope(14, heavy: false)).foregroundStyle(Gel.blue) }
             }
         }
         .onAppear { focused = true }

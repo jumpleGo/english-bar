@@ -126,7 +126,8 @@ struct AnswerIntent: AppIntent {
 
         let picked = state.options[index]
         state.picked = picked
-        Tutor(store: store).record(itemId: id, correct: picked == state.answer, now: now)
+        // Выбор перевода из вариантов — узнавание, а не просмотр карточки
+        Tutor(store: store).record(itemId: id, correct: picked == state.answer, skill: "meaning", picked: picked, now: now)
         store.save()
         state.save(for: lang)
         return .result()

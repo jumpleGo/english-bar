@@ -19,6 +19,8 @@ public struct PairMatchingState: Sendable {
     public private(set) var selectedWordID: String?
     public private(set) var matchedIDs: Set<String> = []
     public private(set) var mistakenIDs: Set<String> = []
+    // Последняя пара, собранная без ошибки методом исключения: в память не пишется
+    public private(set) var forcedID: String?
     private var resultTaken = false
 
     fileprivate init(items: [Item]) {
@@ -44,6 +46,7 @@ public struct PairMatchingState: Sendable {
             mistakenIDs.insert(word)
             return false
         }
+        if matchedIDs.count == items.count - 1, !mistakenIDs.contains(word) { forcedID = word }
         matchedIDs.insert(word)
         selectedWordID = nil
         return true
@@ -67,7 +70,7 @@ public struct PairMatchingState: Sendable {
     public mutating func recordResult(in store: Store, now: Date = Date()) -> [PairMatchingResult]? {
         guard let result = takeResult() else { return nil }
         let tutor = Tutor(store: store)
-        for answer in result {
+        for answer in result where answer.item.id != forcedID {
             tutor.record(itemId: answer.item.id, correct: answer.ok, skill: "matching",
                          picked: answer.ok ? answer.item.ru : "—", now: now)
         }

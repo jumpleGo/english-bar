@@ -140,7 +140,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
         if let item = current {
             menu.addItem(headerItem(item))
-            menu.addItem(action("Уже знаю — убрать из активных", #selector(masterCurrent), key: "k"))
+            menu.addItem(action("Уже знаю — проверить в тесте", #selector(masterCurrent), key: "k"))
             menu.addItem(action("Помню — следующую", #selector(knowCurrent)))
             menu.addItem(action("Не помню — следующую", #selector(forgotCurrent), key: "n"))
             menu.addItem(.separator())

@@ -17,8 +17,11 @@ struct PhoneQuizView: View {
     @State private var audioToken: UUID?
     @State private var active = true
     @State private var skippedAudio = 0
+    // Повторы после ошибок: вводом, в конце теста
+    @State private var extra: [Question] = []
 
-    private var questionTotal: Int { questions.count + (matching == nil ? 0 : 1) }
+    private var all: [Question] { questions + extra }
+    private var questionTotal: Int { all.count + (matching == nil ? 0 : 1) }
     private var answerTotal: Int { questions.count - skippedAudio + (matching?.items.count ?? 0) }
 
     var body: some View {
@@ -33,8 +36,8 @@ struct PhoneQuizView: View {
                         Text("\(min(index + 1, questionTotal))/\(questionTotal)").font(Gel.manrope(15)).monospacedDigit()
                     }
                     ProgressView(value: Double(index), total: Double(max(questionTotal, 1))).tint(Gel.navy)
-                    if index < questions.count { question(questions[index]) }
-                    else if index == questions.count, let matching { matchingQuestion(matching) }
+                    if index < all.count { question(all[index]) }
+                    else if index == all.count, let matching { matchingQuestion(matching) }
                     else { summary }
                 }
                 .padding(20)
@@ -56,7 +59,7 @@ struct PhoneQuizView: View {
     }
 
     @ViewBuilder private func question(_ q: Question) -> some View {
-        Text(kindTitle(q.kind)).font(Gel.manrope(12)).opacity(0.6).textCase(.uppercase)
+        Text(isRetry(q) ? "Ещё раз: напишите по-английски" : kindTitle(q.kind)).font(Gel.manrope(12)).opacity(0.6).textCase(.uppercase)
         HStack(alignment: .top) {
             Text(q.prompt).font(Gel.manrope(q.kind == .grammar ? 21 : 24)).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
@@ -85,14 +88,15 @@ struct PhoneQuizView: View {
             Text(q.item.en).font(Gel.manrope(20)).foregroundStyle(Gel.blue).fixedSize(horizontal: false, vertical: true)
         }
         if q.kind == .echo || q.kind == .speaking {
-            VoiceDrill(expected: q.answer, locale: "en-US", say: { _ in playQuestion(q) }, locked: picked != nil || (q.kind == .echo && audioResult != true)) { score, words, heard in
+            VoiceDrill(expected: q.answer, locale: "en-US", say: { _ in playQuestion(q) }, locked: picked != nil || (q.kind == .echo && audioResult != true),
+                       revealAudio: q.kind == .echo || picked != nil) { score, words, heard in
                 voiceAttempt(q, score: score, words: words, heard: heard)
             }
             .id(q.id)
             .disabled(q.kind == .echo && audioResult != true)
-        } else if q.kind == .typing {
+        } else if q.kind == .typing || q.isTypedCloze {
             TypingDrill(expected: q.answer) { r, text in
-                choose(r.ok ? q.answer : text, q, ok: r.ok)
+                choose(r.ok ? q.answer : text, q, ok: r.ok, hard: r.ok && (r.typo || r.articleSlip))
             }
             .id(q.id)
         } else if q.kind == .build { buildBody(q) } else {
@@ -233,7 +237,11 @@ struct PhoneQuizView: View {
                         // Повторный тап по выбранному слову убирает его
                         if let at = built.firstIndex(of: i) { built.remove(at: at); return }
                         built.append(i)
-                        if built.count == q.options.count { choose(built.map { q.options[$0] }.joined(separator: " "), q) }
+                        if built.count == q.buildLength {
+                            let attempt = built.map { q.options[$0] }.joined(separator: " ")
+                            let ok = QuizBuilder.buildMatches(attempt, answer: q.answer)
+                            choose(ok ? q.answer : attempt, q, ok: ok)
+                        }
                     } label: { Text(w) }
                     .buttonStyle(GelButtonStyle(compact: true))
                     .opacity(built.contains(i) ? 0.3 : 1)
@@ -258,8 +266,8 @@ struct PhoneQuizView: View {
                         .foregroundStyle(q.kind == .grammar ? Gel.navy.opacity(0.7) : Gel.blue).fixedSize(horizontal: false, vertical: true)
                 }
                 HStack(spacing: 10) {
-                    if picked == q.answer, q.kind != .grammar {
-                        Button("Уже знаю") { state.tutor.markKnown(q.item.id); state.save(); next() }
+                    if picked == q.answer, q.kind == .typing || q.kind == .speaking || q.isTypedCloze, !isRetry(q) {
+                        Button("Уже знаю") { state.tutor.markKnown(q.item.id, proven: true); state.save(); next() }
                             .buttonStyle(GelButtonStyle(compact: true))
                     }
                     Spacer()
@@ -274,6 +282,7 @@ struct PhoneQuizView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("\(correct) из \(answerTotal)").font(Gel.manrope(38))
             Text(answerTotal == 0 ? "Нет ответов для оценки" : correct == answerTotal ? "Без ошибок" : "Ошибки вернутся на повторение чуть позже").font(Gel.hand(22)).foregroundStyle(Gel.blue)
+            if !extra.isEmpty { Text("Повторено после ошибок: \(extra.count)").font(Gel.manrope(15)) }
             if skippedAudio > 0 { Text("Без звука пропущено: \(skippedAudio) — без оценки.").font(Gel.manrope(15)) }
             Button("Готово", action: finish).buttonStyle(GelButtonStyle(primary: true, big: true))
         }
@@ -285,19 +294,27 @@ struct PhoneQuizView: View {
         state.store.speech.append(SpeechAttempt(t: Date(), id: q.item.id, lang: "en", score: score, heard: heard,
                                                 weak: words.filter { $0.grade != .good }.map(\.word)))
         if picked == nil {
-            choose(score >= Pronunciation.passScore ? q.answer : "—", q, speak: false)
+            // «Скажите вслух» засчитывается, только если сказаны все значимые слова
+            let passed = score >= Pronunciation.passScore && (q.kind != .speaking || Pronunciation.recalled(expected: q.answer, heard: heard))
+            choose(passed ? q.answer : "—", q, speak: false)
         } else {
             state.save()
         }
     }
 
-    private func choose(_ opt: String, _ q: Question, ok known: Bool? = nil, speak: Bool = true) {
+    private func choose(_ opt: String, _ q: Question, ok known: Bool? = nil, hard: Bool = false, skill: String? = nil, speak: Bool = true) {
         guard isCurrent(q), picked == nil, !needsAudio(q) || audioResult == true else { return }
         picked = opt
         let ok = known ?? (opt == q.answer)
-        if ok { correct += 1 }
-        state.tutor.record(itemId: q.item.id, correct: ok, skill: q.kind.rawValue, picked: opt)
-        Stats.bump(correct: ok)
+        let retry = isRetry(q)
+        if ok, !retry { correct += 1 }
+        state.tutor.record(itemId: q.item.id, correct: ok, skill: skill ?? (retry ? "retry" : q.skill), picked: opt, hard: hard)
+        if !retry { Stats.bump(correct: ok) }
+        // Ошибка: тот же элемент вернётся в конце теста вводом
+        if !ok, !retry, !extra.contains(where: { $0.item.id == q.item.id }),
+           let again = QuizBuilder(store: state.store).retryQuestion(for: q) {
+            extra.append(again)
+        }
         state.save()
         Task { @MainActor in await Notifier.shared.pruneDeferredPending(itemId: q.item.id) }
         if speak { audioToken = PhoneSpeaker.shared.say(q.item.en) }
@@ -306,8 +323,10 @@ struct PhoneQuizView: View {
     private func needsAudio(_ q: Question) -> Bool { q.kind == .listening || q.kind == .echo }
 
     private func isCurrent(_ q: Question) -> Bool {
-        active && index < questions.count && questions[index].id == q.id
+        active && index < all.count && all[index].id == q.id
     }
+
+    private func isRetry(_ q: Question) -> Bool { extra.contains { $0.id == q.id } }
 
     private func playQuestion(_ q: Question, slow: Bool = false) {
         guard isCurrent(q) else { return }
@@ -343,7 +362,7 @@ struct PhoneQuizView: View {
         built = []
         matchingError = false
         index += 1
-        if let task = QuizBuilder(store: state.store).matchingForQuiz(questions, at: index) {
+        if let task = QuizBuilder(store: state.store).matchingForQuiz(all, at: index) {
             matching = task
         }
     }

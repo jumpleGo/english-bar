@@ -10,6 +10,8 @@ public struct TypedResult: Sendable {
     public var typo: Bool
     // Слова эталона и совпали ли они
     public var words: [TypedWord]
+    // Зачтено, но артикли не те или пропущены
+    public var articleSlip: Bool = false
 }
 
 // Проверка введённого перевода: прощаем регистр, пунктуацию, апострофы и одну опечатку в длинном слове
@@ -35,19 +37,20 @@ public enum AnswerCheck {
         for (i, e) in exp.enumerated() {
             guard let g = pairs[i] else { oks.append(false); continue }
             if g == e { oks.append(true) }
-            else if e.count >= 4 && distance(e, g) <= 1 { oks.append(true); typo = true }
+            else if forgivable(e, g) { oks.append(true); typo = true }
             else { oks.append(false) }
         }
         // Зачёт — по смысловым словам: артикли не важны, сокращения равны полной форме
         let gc = core(got), ec = core(exp)
-        let ok = gc.count == ec.count && zip(ec, gc).allSatisfy { similar($0, $1) }
+        let ok = gc.count == ec.count && zip(ec, gc).allSatisfy { forgivable($0, $1) }
         if ok && zip(ec, gc).contains(where: { $0 != $1 }) { typo = true }
-        // При зачёте пропущенный артикль не красим красным
-        if ok { oks = exp.map { _ in true } }
+        let slip = ok && exp.filter { articles.contains($0) } != got.filter { articles.contains($0) }
+        // При зачёте смысловые слова зелёные, артикли — как вышло при выравнивании
+        if ok { oks = exp.enumerated().map { i, e in articles.contains(e) ? oks[i] : true } }
         let words = shown.count == exp.count
             ? zip(shown, oks).map { TypedWord(word: $0, ok: $1) }
             : zip(exp, oks).map { TypedWord(word: $0, ok: $1) }
-        return TypedResult(ok: ok, typo: ok && typo, words: words)
+        return TypedResult(ok: ok, typo: ok && typo, words: words, articleSlip: slip)
     }
 
     static let articles: Set<String> = ["a", "an", "the"]
@@ -85,6 +88,22 @@ public enum AnswerCheck {
             else { j += 1 }
         }
         return out
+    }
+
+    // Слова, которые нельзя путать: опечатка в одну букву меняет смысл
+    static let confusables: Set<String> = [
+        "than|then", "from|form", "were|where", "live|life", "lose|lost", "lose|loose", "want|went",
+        "affect|effect", "advice|advise", "desert|dessert", "breath|breathe", "cloth|clothe",
+        "week|weak", "fell|feel", "whose|whole",
+    ]
+
+    // Прощаемая опечатка: одна буква в длинном слове, но не другое слово и не другая форма
+    static func forgivable(_ e: String, _ g: String) -> Bool {
+        if e == g { return true }
+        guard e.count >= 4, distance(e, g) <= 1,
+              !confusables.contains("\(e)|\(g)"), !confusables.contains("\(g)|\(e)") else { return false }
+        let (long, short) = e.count >= g.count ? (e, g) : (g, e)
+        return !["s", "d", "r"].contains { long == short + $0 }
     }
 
     static func similar(_ a: String, _ b: String) -> Bool {

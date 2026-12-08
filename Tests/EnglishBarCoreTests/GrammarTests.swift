@@ -84,8 +84,13 @@ private let sample = #"""
 }
 
 @Test func drillsWithBrokenOptionsAreDropped() {
-    let raw = #"{"drills":[{"rule":"a","prompt":"p1","options":["x","y"],"answer":"z"},{"rule":"a","prompt":"p2","options":["x","X"],"answer":"x"},{"rule":"a","prompt":"p3","options":["x","y"],"answer":"x"}]}"#
+    let raw = #"{"drills":[{"rule":"a","prompt":"p1","options":["x","y","w"],"answer":"z"},{"rule":"a","prompt":"p2","options":["x","X","w"],"answer":"x"},{"rule":"a","prompt":"p3","options":["x","y","w"],"answer":"x"}]}"#
     #expect(Grammar.parse(raw).drills.map(\.prompt) == ["p3"])
+}
+
+@Test func drillsWithTwoOptionsAreDropped() {
+    let raw = #"{"drills":[{"rule":"a","prompt":"p1","options":["x","y"],"answer":"x"}]}"#
+    #expect(Grammar.parse(raw).drills.isEmpty)
 }
 
 @Test func everyStarterQuestionHasItsAnswerAmongOptions() {

@@ -55,3 +55,21 @@ import Testing
         #expect(typing.allSatisfy { $0.prompt == $0.item.ru && $0.answer == $0.item.en })
     }
 }
+
+@Test func confusableWordsAreNotTypos() {
+    #expect(!AnswerCheck.typed("I went it", expected: "I want it").ok)
+    #expect(!AnswerCheck.typed("they walks", expected: "they walk").ok)
+    #expect(!AnswerCheck.typed("bigger then me", expected: "bigger than me").ok)
+    let r = AnswerCheck.typed("I'm runing late", expected: "I'm running late.")
+    #expect(r.ok && r.typo)
+}
+
+@Test func missingArticleIsSlipAndRed() {
+    let r = AnswerCheck.typed("I need car", expected: "I need a car")
+    #expect(r.ok)
+    #expect(r.articleSlip)
+    #expect(r.words.first { $0.word == "a" }?.ok == false)
+    let rest = r.words.filter { $0.word != "a" }
+    #expect(rest.allSatisfy { $0.ok })
+    #expect(!AnswerCheck.typed("I need a car", expected: "I need a car").articleSlip)
+}

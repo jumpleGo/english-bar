@@ -202,7 +202,7 @@ private func matchingCoachLogAnswers(_ store: Store, skill: String, total: Int, 
     let raw = #"""
     {"summary":"Слабо на слух.","focus":["слух"],
      "items":[{"kind":"phrase","en":"I've just jumped on the call","ru":"Я только подключился","ex":"Sorry, I've just jumped on the call."}],
-     "rules":[],"drills":[{"rule":"pp","prompt":"I ___ already sent it","options":["have","has"],"answer":"have","explain":"I have","full":"I have already sent it"},
+     "rules":[],"drills":[{"rule":"pp","prompt":"I ___ already sent it","options":["have","has","had"],"answer":"have","explain":"I have","full":"I have already sent it"},
                           {"rule":"unknown","prompt":"x ___","options":["a","b"],"answer":"a"}]}
     """#
     #expect(Coach(store: s).apply(raw))
