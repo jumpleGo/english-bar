@@ -17,6 +17,7 @@ struct HomeView: View {
     @State private var showAddText = false
     @State private var videoURL = ""
     @State private var showStory = false
+    @State private var showFlight = false
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
@@ -57,6 +58,14 @@ struct HomeView: View {
         .fullScreenCover(isPresented: $showStory) {
             StoryView { showStory = false; state.reload(); if sync.code.count == 6 { sync.sync { state.reload() } } }
                 .environmentObject(state)
+        }
+        .fullScreenCover(isPresented: $showFlight) {
+            FlightView(sync: sync) {
+                showFlight = false; state.reload()
+                // После посадки ответы уходят на мак (в самолёте синхронизация просто не найдёт его)
+                if sync.code.count == 6 { sync.sync { state.reload() } }
+            }
+            .environmentObject(state)
         }
         .sheet(isPresented: $showCoach) { CoachInfoView().environmentObject(state).presentationDetents([.medium, .large]) }
         .fullScreenCover(isPresented: Binding(get: { quiz != nil }, set: { if !$0 { quiz = nil } })) {
@@ -118,6 +127,8 @@ struct HomeView: View {
         Button { startQuiz() } label: { Label("Пройти тест", systemImage: "play.fill") }
             .buttonStyle(GelButtonStyle(primary: true, big: true))
         Button { showStory = true } label: { Label("Говорение с\u{00A0}новыми словами", systemImage: "mic.fill") }
+            .buttonStyle(GelButtonStyle(fill: true))
+        Button { showFlight = true } label: { Label("Режим «Полёт»", systemImage: "airplane") }
             .buttonStyle(GelButtonStyle(fill: true))
     }
 

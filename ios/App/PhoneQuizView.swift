@@ -7,6 +7,8 @@ struct PhoneQuizView: View {
     let questions: [Question]
     var title = "Тест"
     let close: () -> Void
+    // Режим «Полёт»: в итоге круга — кнопка следующего круга
+    var nextRound: (() -> Void)? = nil
     @State private var index = 0
     @State private var picked: String?
     @State private var built: [Int] = []
@@ -284,7 +286,13 @@ struct PhoneQuizView: View {
             Text(answerTotal == 0 ? "Нет ответов для оценки" : correct == answerTotal ? "Без ошибок" : "Ошибки вернутся на повторение чуть позже").font(Gel.hand(22)).foregroundStyle(Gel.blue)
             if !extra.isEmpty { Text("Повторено после ошибок: \(extra.count)").font(Gel.manrope(15)) }
             if skippedAudio > 0 { Text("Без звука пропущено: \(skippedAudio) — без оценки.").font(Gel.manrope(15)) }
-            Button("Готово", action: finish).buttonStyle(GelButtonStyle(primary: true, big: true))
+            if let nextRound {
+                Button { stopAudio(); nextRound() } label: { Label("Следующий круг", systemImage: "arrow.right") }
+                    .buttonStyle(GelButtonStyle(primary: true, big: true))
+                Button("Закончить", action: finish).buttonStyle(GelButtonStyle())
+            } else {
+                Button("Готово", action: finish).buttonStyle(GelButtonStyle(primary: true, big: true))
+            }
         }
     }
 

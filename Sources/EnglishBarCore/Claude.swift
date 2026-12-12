@@ -1,4 +1,8 @@
 import Foundation
+#if canImport(FoundationNetworking)
+// Linux: URLSession вынесен в отдельный модуль (нужно для тестов без мака)
+import FoundationNetworking
+#endif
 
 public enum ClaudeError: Error { case notFound, failed(String) }
 
