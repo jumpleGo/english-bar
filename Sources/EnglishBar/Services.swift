@@ -370,3 +370,40 @@ enum SubtitleFetcher {
         return nil
     }
 }
+
+// Ролик для телефона (смотреть в полёте): yt-dlp, mp4 до 480p, кеш на маке
+@MainActor
+enum VideoFetcher {
+    static var dir: URL { NeuralVoice.base.appendingPathComponent("video") }
+    private static var running = Set<String>()
+
+    static func file(_ id: String) -> URL? {
+        let f = dir.appendingPathComponent("\(id).mp4")
+        return FileManager.default.fileExists(atPath: f.path) ? f : nil
+    }
+
+    // false — ролика пока нет (скачивание запущено или yt-dlp не найден)
+    static func prepare(_ id: String) -> Bool {
+        if file(id) != nil { return true }
+        guard let bin = SubtitleFetcher.binary, !running.contains(id),
+              id.range(of: "^[A-Za-z0-9_-]{6,20}$", options: .regularExpression) != nil else { return false }
+        running.insert(id)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: bin)
+        // Готовый mp4 без склейки (ffmpeg не нужен); файл появляется под своим именем только целиком
+        p.arguments = ["-q", "--no-warnings", "-f", "b[height<=480][ext=mp4]/b[ext=mp4]/b",
+                       "-o", dir.appendingPathComponent("\(id).part.mp4").path, "https://www.youtube.com/watch?v=\(id)"]
+        p.standardOutput = Pipe()
+        p.standardError = Pipe()
+        p.terminationHandler = { _ in
+            Task { @MainActor in
+                let part = dir.appendingPathComponent("\(id).part.mp4")
+                try? FileManager.default.moveItem(at: part, to: dir.appendingPathComponent("\(id).mp4"))
+                running.remove(id)
+            }
+        }
+        if (try? p.run()) == nil { running.remove(id) }
+        return false
+    }
+}

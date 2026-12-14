@@ -84,6 +84,15 @@ final class SyncServer {
                 NeuralVoice.enqueue([text])
                 status = "404 Not Found"
             }
+        } else if req.path == "/video", req.method == "POST" {
+            // Ролик набора для просмотра в полёте: 200 — файл, 202 — мак ещё скачивает
+            let id = String(decoding: req.body, as: UTF8.self)
+            if VideoFetcher.prepare(id), let f = VideoFetcher.file(id), let data = try? Data(contentsOf: f) {
+                body = data
+                contentType = "video/mp4"
+            } else {
+                status = SubtitleFetcher.isAvailable ? "202 Accepted" : "404 Not Found"
+            }
         } else {
             status = "404 Not Found"
         }

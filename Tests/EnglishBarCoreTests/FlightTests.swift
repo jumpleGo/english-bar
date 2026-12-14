@@ -73,3 +73,23 @@ private func flightStore(_ count: Int, starter: [Item] = []) -> Store {
     #expect(sum.answers == 2 && sum.correct == 1 && sum.produced == 1)
     #expect(sum.mistakes == ["f1"])
 }
+
+@Test func setRemembersVideoAndSurvivesSync() {
+    let store = flightStore(4)
+    let item = Item(id: "v1", kind: .phrase, en: "break the ice", ru: "растопить лёд", example: "", topic: "x", level: .b1)
+    let key = store.addSet(title: "Видео: Small talk", items: [item], video: "abc123")
+    #expect(store.videoID(forSet: key) == "abc123")
+    let other = flightStore(0)
+    other.merge(store.exportData()!)
+    #expect(other.videoID(forSet: key) == "abc123")
+    store.removeSet(key)
+    #expect(store.videoID(forSet: key) == nil)
+}
+
+@Test func oldVideoSetFindsRollerByTitle() {
+    let store = flightStore(0)
+    store.profile.sources = [VideoSource(url: "u", title: "Канал", videos: [.init(id: "zzz", title: "Small talk at work")])]
+    let key = store.addSet(title: "Видео: Small talk at work", items: [])
+    #expect(store.videoID(forSet: key) == "zzz")
+    #expect(store.videoID(forSet: store.addSet(title: "Урок 2", items: [])) == nil)
+}

@@ -50,7 +50,7 @@ final class LibraryModel: ObservableObject {
             busy = false
             guard !items.isEmpty else { status = "Не получилось выбрать фразы — попробуйте ещё раз."; return }
             let name = "Видео: " + String(title.prefix(40))
-            store.addSet(title: name, items: items)
+            store.addSet(title: name, items: items, video: id)
             store.save()
             NeuralVoice.enqueue(items.map(\.en) + items.map(\.example))
             status = "Готово: \(items.count) фраз в наборе «\(name)»."

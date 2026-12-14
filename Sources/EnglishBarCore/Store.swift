@@ -9,12 +9,14 @@ public struct Profile: Codable, Sendable {
     public var voice: String = "af_heart"
     public var customSets: [String: String] = [:]
     public var sources: [VideoSource] = []
+    // Набор из ролика → id видео YouTube (чтобы скачать ролик на телефон)
+    public var setVideos: [String: String] = [:]
     // Последние оценки «знаю» (true) / «сложно» (false) — для подстройки уровня
     public var feedback: [Bool] = []
 
     public init() {}
 
-    enum CodingKeys: String, CodingKey { case level, enabledSets, rotationMinutes, silenceUntil, showTranslationInBar, voice, customSets, sources, feedback }
+    enum CodingKeys: String, CodingKey { case level, enabledSets, rotationMinutes, silenceUntil, showTranslationInBar, voice, customSets, sources, setVideos, feedback }
 
     // Отсутствующие ключи берут значения по умолчанию, чтобы обновления не стирали прогресс
     public init(from decoder: Decoder) throws {
@@ -27,6 +29,7 @@ public struct Profile: Codable, Sendable {
         voice = try c.decodeIfPresent(String.self, forKey: .voice) ?? "af_heart"
         customSets = try c.decodeIfPresent([String: String].self, forKey: .customSets) ?? [:]
         sources = try c.decodeIfPresent([VideoSource].self, forKey: .sources) ?? []
+        setVideos = try c.decodeIfPresent([String: String].self, forKey: .setVideos) ?? [:]
         feedback = try c.decodeIfPresent([Bool].self, forKey: .feedback) ?? []
     }
 }
@@ -169,9 +172,10 @@ public final class Store: @unchecked Sendable {
 
     // Свой набор: отдельная тема, сразу включена в показ
     @discardableResult
-    public func addSet(title: String, items new: [Item]) -> String {
+    public func addSet(title: String, items new: [Item], video: String? = nil) -> String {
         let key = profile.customSets.first { $0.value == title }?.key ?? "mine:\(UUID().uuidString.prefix(8))"
         profile.customSets[key] = title
+        if let video { profile.setVideos[key] = video }
         profile.enabledSets.insert(key)
         let known = Set(items.map { $0.en.lowercased() })
         for var it in new {
@@ -188,6 +192,14 @@ public final class Store: @unchecked Sendable {
             }
         }
         return key
+    }
+
+    // Ролик набора: сохранённый id или, для старых наборов «Видео: …», поиск по названию в закреплённых каналах
+    public func videoID(forSet key: String) -> String? {
+        if let id = profile.setVideos[key] { return id }
+        guard let title = profile.customSets[key], title.hasPrefix("Видео: ") else { return nil }
+        let name = String(title.dropFirst("Видео: ".count))
+        return profile.sources.flatMap(\.videos).first { String($0.title.prefix(40)) == name }?.id
     }
 
     // Правила и упражнения: без дублей, у правил обновляем текст
@@ -212,6 +224,7 @@ public final class Store: @unchecked Sendable {
 
     public func removeSet(_ key: String) {
         profile.customSets.removeValue(forKey: key)
+        profile.setVideos.removeValue(forKey: key)
         profile.enabledSets.remove(key)
         items.removeAll { $0.topic == key }
     }
@@ -242,6 +255,7 @@ public final class Store: @unchecked Sendable {
             profile.customSets[k] = t
             profile.enabledSets.insert(k)
         }
+        for (k, v) in remote.profile.setVideos where profile.setVideos[k] == nil { profile.setVideos[k] = v }
         if profile.level == nil { profile.level = remote.profile.level }
         addGrammar(rules: remote.rules, drills: remote.drills)
         // Каналы и видео: союз по ссылке, у совпадающих — более свежий список роликов

@@ -106,7 +106,7 @@ final class PhoneLibrary: ObservableObject {
             let items = raw.map { Materials.parse($0, setKey: "tmp") } ?? []
             guard !items.isEmpty else { busy = false; status = "Не получилось выбрать фразы — попробуйте ещё раз."; return }
             let name = "Видео: " + String(title.prefix(40))
-            state.store.addSet(title: name, items: items)
+            state.store.addSet(title: name, items: items, video: id)
             finish("Готово: \(items.count) фраз в наборе «\(name)».")
         }
     }

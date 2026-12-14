@@ -10,6 +10,9 @@ final class SyncClient: ObservableObject {
     @Published var status = "Не синхронизировано"
     @Published var busy = false
     @Published var voiceProgress: String?
+    // Скачивание по наборам (подготовка к полёту): идёт сейчас / итог
+    @Published var setProgress: [String: String] = [:]
+    @Published var setStatus: [String: String] = [:]
     private var browser: NWBrowser?
     private var downloading = false
     // Последний найденный мак — чтобы дозаказать озвучку прямо во время теста
@@ -109,8 +112,18 @@ final class SyncClient: ObservableObject {
         where !t.isEmpty && seen.insert(t).inserted && PhoneVoice.file(t) == nil { texts.append(t) }
         let queue = Array(texts.prefix(3000))
         let firstLeft = Set(first).intersection(queue).count
+        _ = await fetchVoices(queue, from: endpoint) { [weak self] done in
+            self?.voiceProgress = done <= firstLeft
+                ? "Озвучка для\u{00A0}полёта: \(done) из\u{00A0}\(firstLeft)"
+                : "Озвучка: \(done) из\u{00A0}\(queue.count)"
+        }
+    }
+
+    // Скачать озвучку по 6 фраз параллельно; progress — сколько обработано. Ответ — сколько сохранено
+    private func fetchVoices(_ queue: [String], from endpoint: NWEndpoint, progress: (Int) -> Void) async -> Int {
         let code = self.code
         var done = 0
+        var saved = 0
         var next = 0
         await withTaskGroup(of: (String, Data?).self) { group in
             func add() {
@@ -124,16 +137,84 @@ final class SyncClient: ObservableObject {
             }
             for _ in 0..<6 { add() }
             for await (t, data) in group {
-                if let data { PhoneVoice.save(data, for: t) }
+                if let data { PhoneVoice.save(data, for: t); saved += 1 }
                 done += 1
-                if done % 5 == 0 || done == queue.count {
-                    voiceProgress = done <= firstLeft
-                        ? "Озвучка для\u{00A0}полёта: \(done) из\u{00A0}\(firstLeft)"
-                        : "Озвучка: \(done) из\u{00A0}\(queue.count)"
-                }
+                if done % 5 == 0 || done == queue.count { progress(done) }
                 add()
             }
         }
+        return saved
+    }
+
+    // Найти мак в Wi‑Fi (последний найденный — сразу)
+    private func findMac() async -> NWEndpoint? {
+        if let e = SyncClient.lastEndpoint { return e }
+        return await withCheckedContinuation { cont in
+            let b = NWBrowser(for: .bonjour(type: "_englishbar._tcp", domain: nil), using: .tcp)
+            var done = false
+            let finish: (NWEndpoint?) -> Void = { e in
+                guard !done else { return }
+                done = true
+                b.cancel()
+                if let e { SyncClient.lastEndpoint = e }
+                cont.resume(returning: e)
+            }
+            b.browseResultsChangedHandler = { results, _ in finish(results.first?.endpoint) }
+            b.start(queue: .main)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8) { finish(nil) }
+        }
+    }
+
+    // Один набор целиком для полёта: озвучка его фраз и примеров, затем ролик, если набор из видео.
+    // Прогресс — в setProgress[key]
+    func downloadSet(_ key: String, store: Store) {
+        guard setProgress[key] == nil, code.count == 6 else { return }
+        setProgress[key] = "Ищу мак…"
+        Task {
+            defer { setProgress[key] = nil; objectWillChange.send() }
+            guard let endpoint = await findMac() else { setStatus[key] = "Мак не найден в Wi‑Fi"; return }
+            var seen = Set<String>()
+            let texts = store.items.filter { $0.topic == key }.flatMap { [$0.en, $0.example] }
+                .filter { !$0.isEmpty && seen.insert($0).inserted && PhoneVoice.file($0) == nil }
+            var missing = 0
+            if !texts.isEmpty {
+                let saved = await fetchVoices(texts, from: endpoint) { [weak self] done in
+                    self?.setProgress[key] = "Озвучка: \(done) из\u{00A0}\(texts.count)"
+                }
+                missing = texts.count - saved
+            }
+            var note = missing > 0 ? "Мак ещё озвучивает \(missing) — нажмите позже" : "Озвучка скачана"
+            if let id = store.videoID(forSet: key), PhoneVideo.file(id) == nil {
+                setProgress[key] = "Скачиваю ролик…"
+                let r = await HTTP.request(endpoint, path: "/video", code: code, body: Data(id.utf8), timeout: 900)
+                if r?.status == 200, let body = r?.body, !body.isEmpty {
+                    PhoneVideo.save(body, id: id)
+                    note += ", ролик скачан"
+                } else if r?.status == 202 {
+                    note += ". Мак скачивает ролик — нажмите через пару минут"
+                } else {
+                    note += ". Ролик не скачать: на маке нет yt-dlp"
+                }
+            }
+            setStatus[key] = note
+        }
+    }
+}
+
+// Ролики наборов из видео — смотреть в полёте без сети
+enum PhoneVideo {
+    static var dir: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("video")
+    }
+
+    static func file(_ id: String) -> URL? {
+        let p = dir.appendingPathComponent("\(id).mp4")
+        return FileManager.default.fileExists(atPath: p.path) ? p : nil
+    }
+
+    static func save(_ data: Data, id: String) {
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try? data.write(to: dir.appendingPathComponent("\(id).mp4"))
     }
 }
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import AVKit
 import EnglishBarCore
 
 // Режим «Полёт»: подготовка дома (пока есть сеть) → круги по 10 вопросов без интернета → итог.
@@ -13,6 +14,7 @@ struct FlightView: View {
     @State private var session = FlightSession()
     @State private var round: [Question] = []
     @State private var readiness: FlightReadiness?
+    @State private var watching: URL?
 
     private let locale = "en-US"
     private var hasMac: Bool { sync.code.count == 6 }
@@ -47,9 +49,13 @@ struct FlightView: View {
                 .background { Gel.cream.ignoresSafeArea() }
             }
         }
+        .sheet(item: $watching) { url in
+            VideoPlayer(player: AVPlayer(url: url)).ignoresSafeArea()
+        }
         .onAppear(perform: check)
         .onChange(of: sync.voiceProgress) { _, _ in check() }
         .onChange(of: sync.busy) { _, _ in check() }
+        .onChange(of: sync.setProgress) { _, _ in check() }
     }
 
     // Подготовка: что будет работать без интернета
@@ -79,11 +85,55 @@ struct FlightView: View {
                 .disabled(sync.busy)
             Text(sync.voiceProgress ?? sync.status).font(Gel.manrope(13, heavy: false)).opacity(0.7)
         }
-        Text("В полёте: круги по\u{00A0}\(FlightSession.roundSize) вопросов, слово не\u{00A0}повторится, пока не\u{00A0}пройдёте все. Задания с\u{00A0}Claude здесь не\u{00A0}даются.")
+        if hasMac, !sets.isEmpty {
+            Text("По наборам").font(Gel.manrope(12)).opacity(0.6).textCase(.uppercase)
+            ForEach(sets, id: \.key) { set in setRow(set.key, set.title) }
+        }
+                Text("В полёте: круги по\u{00A0}\(FlightSession.roundSize) вопросов, слово не\u{00A0}повторится, пока не\u{00A0}пройдёте все. Задания с\u{00A0}Claude здесь не\u{00A0}даются.")
             .font(Gel.manrope(13, heavy: false)).opacity(0.7).fixedSize(horizontal: false, vertical: true)
         Button { start() } label: { Label("Начать полёт", systemImage: "airplane.departure") }
             .buttonStyle(GelButtonStyle(primary: true, big: true))
             .disabled(!(readiness?.canFly ?? false))
+    }
+
+    // Свои наборы из базы полёта
+    private var sets: [(key: String, title: String)] {
+        let keys = Set(FlightSession.pool(state.store).map(\.topic))
+        return state.store.profile.customSets.filter { keys.contains($0.key) }
+            .map { (key: $0.key, title: $0.value) }.sorted { $0.title < $1.title }
+    }
+
+    // Набор: сколько озвучено, есть ли ролик; скачать отдельно или посмотреть ролик
+    private func setRow(_ key: String, _ title: String) -> some View {
+        let items = state.store.items.filter { $0.topic == key }
+        let texts = Set(items.flatMap { [$0.en, $0.example] }.filter { !$0.isEmpty })
+        let ready = texts.filter { PhoneVoice.file($0) != nil }.count
+        let video = state.store.videoID(forSet: key)
+        let local = video.flatMap(PhoneVideo.file)
+        let done = ready == texts.count && (video == nil || local != nil)
+        return GelCard {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(title).font(Gel.manrope(16)).fixedSize(horizontal: false, vertical: true)
+                Text("Озвучка: \(ready) из\u{00A0}\(texts.count)" + (video == nil ? "" : local != nil ? " · ролик скачан" : " · ролик не\u{00A0}скачан"))
+                    .font(Gel.manrope(13, heavy: false)).opacity(0.7)
+                if let p = sync.setProgress[key] {
+                    Text(p).font(Gel.manrope(13, heavy: false))
+                } else if let st = sync.setStatus[key] {
+                    Text(st).font(Gel.manrope(13, heavy: false)).fixedSize(horizontal: false, vertical: true)
+                }
+                HStack {
+                    if !done {
+                        Button("Скачать") { sync.downloadSet(key, store: state.store) }
+                            .buttonStyle(GelButtonStyle(fill: true))
+                            .disabled(sync.setProgress[key] != nil)
+                    }
+                    if let local {
+                        Button { watching = local } label: { Label("Смотреть", systemImage: "play.fill") }
+                            .buttonStyle(GelButtonStyle(fill: true))
+                    }
+                }
+            }
+        }
     }
 
     private func row(_ ok: Bool, _ title: String, _ note: String?) -> some View {
@@ -143,4 +193,8 @@ struct FlightView: View {
         state.reload()
         phase = .summary
     }
+}
+
+extension URL: @retroactive Identifiable {
+    public var id: String { absoluteString }
 }
