@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 # Для чужого Apple ID: EB_TEAM=<команда> EB_PREFIX=<свой префикс> ./install.sh
 export EB_TEAM="${EB_TEAM:-AM52W8UUM7}" EB_PREFIX="${EB_PREFIX:-dev.emil.englishbar}"
 xcodegen generate -q
-DEVICE=$(xcrun devicectl list devices 2>/dev/null | awk '/iPhone/ && (/connected/ || /available/) {for(i=1;i<=NF;i++) if ($i ~ /^[0-9A-F]{8}-[0-9A-F]{16}$/) print $i}' | head -1)
+DEVICE=$(xcrun devicectl list devices 2>/dev/null | awk '/iPhone/ && !/unavailable/ && (/connected/ || /available/) {for(i=1;i<=NF;i++) if ($i ~ /^[0-9A-F]{8}-[0-9A-F]{16}$/) print $i}' | head -1)
 [ -z "$DEVICE" ] && { echo "iPhone не подключён"; exit 1; }
 # Новый номер сборки при каждой установке — иначе iOS держит старый набор виджетов и настроек
 BUILD=$(date +%Y%m%d%H%M)
