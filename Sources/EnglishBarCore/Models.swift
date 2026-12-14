@@ -23,6 +23,8 @@ public struct Item: Codable, Identifiable, Hashable, Sendable {
     public var ru: String
     public var example: String
     public var topic: String
+    // Ссылка на загруженный материал ученика (ключ customSets)
+    public var materialId: String?
     public var level: Level
     // Транскрипция (пиньинь для китайского), если есть
     public var tr: String?
@@ -36,8 +38,8 @@ public struct Item: Codable, Identifiable, Hashable, Sendable {
     // Версия промпта, которым сделаны ловушки; nil — самые первые (слабые), их перегенерируем
     public var trapsV: Int?
 
-    public init(id: String, kind: ItemKind, en: String, ru: String, example: String, topic: String, level: Level, tr: String? = nil, lit: String? = nil, exRu: String? = nil) {
+    public init(id: String, kind: ItemKind, en: String, ru: String, example: String, topic: String, level: Level, tr: String? = nil, lit: String? = nil, exRu: String? = nil, materialId: String? = nil) {
         self.id = id; self.kind = kind; self.en = en; self.ru = ru
-        self.example = example; self.topic = topic; self.level = level; self.tr = tr; self.lit = lit; self.exRu = exRu
+        self.example = example; self.topic = topic; self.materialId = materialId; self.level = level; self.tr = tr; self.lit = lit; self.exRu = exRu
     }
 }

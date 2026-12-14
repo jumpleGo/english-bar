@@ -44,7 +44,7 @@ public enum Materials {
             guard let d = try? JSONSerialization.data(withJSONObject: el),
                   let r = try? JSONDecoder().decode(Row.self, from: d), !r.en.isEmpty else { return nil }
             return Item(id: "m:" + r.en.lowercased(), kind: r.kind, en: r.en, ru: r.ru,
-                        example: r.ex, topic: setKey, level: r.level ?? .b1)
+                        example: r.ex, topic: setKey, level: r.level ?? .b1, materialId: setKey)
         }
     }
 

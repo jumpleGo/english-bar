@@ -176,9 +176,13 @@ public final class Store: @unchecked Sendable {
         let known = Set(items.map { $0.en.lowercased() })
         for var it in new {
             it.topic = key
+            it.materialId = key
             if known.contains(it.en.lowercased()) {
                 // Уже есть в базе — переносим в свой набор, прогресс сохраняется
-                if let i = items.firstIndex(where: { $0.en.lowercased() == it.en.lowercased() }) { items[i].topic = key }
+                if let i = items.firstIndex(where: { $0.en.lowercased() == it.en.lowercased() }) {
+                    items[i].topic = key
+                    if items[i].materialId == nil { items[i].materialId = key }
+                }
             } else {
                 items.append(it)
             }
@@ -224,10 +228,11 @@ public final class Store: @unchecked Sendable {
         mergeVolatile(remote)
         let known = Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         for it in remote.items where known[it.id] == nil { items.append(it) }
-        for it in remote.items where it.lit != nil || it.exRu != nil || it.traps != nil {
+        for it in remote.items where it.lit != nil || it.exRu != nil || it.traps != nil || it.materialId != nil {
             guard let i = items.firstIndex(where: { $0.id == it.id }) else { continue }
             if items[i].lit == nil { items[i].lit = it.lit }
             if items[i].exRu == nil { items[i].exRu = it.exRu }
+            if items[i].materialId == nil { items[i].materialId = it.materialId }
             // Ловушки берём, если своих нет или у удалённых версия новее
             if it.traps != nil, items[i].traps == nil || (it.trapsV ?? 0) > (items[i].trapsV ?? 0) {
                 items[i].traps = it.traps; items[i].trapsRu = it.trapsRu; items[i].trapsV = it.trapsV
