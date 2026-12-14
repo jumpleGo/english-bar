@@ -74,7 +74,7 @@ struct FlightView: View {
             }
         }
         if hasMac {
-            Button(sync.busy ? "Синхронизирую…" : "Скачать озвучку с\u{00A0}мака") { sync.sync { state.reload(); check() } }
+            Button(sync.busy ? "Синхронизирую…" : "Скачать озвучку с\u{00A0}мака") { sync.sync(voiceFirst: flightTexts) { state.reload(); check() } }
                 .buttonStyle(GelButtonStyle(fill: true))
                 .disabled(sync.busy)
             Text(sync.voiceProgress ?? sync.status).font(Gel.manrope(13, heavy: false)).opacity(0.7)
@@ -116,6 +116,11 @@ struct FlightView: View {
             }
         }
         Button("Готово", action: close).buttonStyle(GelButtonStyle(primary: true, big: true))
+    }
+
+    // Что озвучить для полёта в первую очередь: свои фразы, примеры и упражнения
+    private var flightTexts: [String] {
+        FlightSession.pool(state.store).flatMap { [$0.en, $0.example] } + state.store.drills.map(\.full)
     }
 
     private func check() {

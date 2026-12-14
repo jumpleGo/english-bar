@@ -50,7 +50,8 @@ final class SyncClient: ObservableObject {
         }
     }
 
-    func sync(onDone: @escaping () -> Void = {}) {
+    // voiceFirst — что озвучить в первую очередь (например, база для «Полёта»)
+    func sync(voiceFirst: [String] = [], onDone: @escaping () -> Void = {}) {
         guard !busy else { return }
         guard code.count == 6 else { status = "Введите код из меню EnglishBar на маке"; return }
         busy = true
@@ -63,7 +64,7 @@ final class SyncClient: ObservableObject {
                 guard let self, !started, let r = results.first else { return }
                 started = true
                 b.cancel()
-                await self.exchange(with: r.endpoint, onDone: onDone)
+                await self.exchange(with: r.endpoint, voiceFirst: voiceFirst, onDone: onDone)
             }
         }
         b.start(queue: .main)
@@ -75,7 +76,7 @@ final class SyncClient: ObservableObject {
         }
     }
 
-    private func exchange(with endpoint: NWEndpoint, onDone: @escaping () -> Void) async {
+    private func exchange(with endpoint: NWEndpoint, voiceFirst: [String], onDone: @escaping () -> Void) async {
         status = "Синхронизирую…"
         let store = Shared.store()
         let r = await HTTP.request(endpoint, path: "/sync", code: code, body: store.exportData() ?? Data())
@@ -89,28 +90,49 @@ final class SyncClient: ObservableObject {
         status = "Синхронизировано \(f.string(from: Date()))"
         Shared.defaults.set(Date(), forKey: "lastSync")
         onDone()
-        await downloadVoices(endpoint, store: store)
+        await downloadVoices(endpoint, store: store, first: voiceFirst)
     }
 
-    // Озвучка: сначала то, что скоро покажем, потом всё остальное
-    private func downloadVoices(_ endpoint: NWEndpoint, store: Store) async {
+    // Озвучка: сначала заказанное (first), потом то, что скоро покажем, потом всё остальное.
+    // Качаем параллельно: по одной фразе за раз тысячи файлов идут очень долго
+    private func downloadVoices(_ endpoint: NWEndpoint, store: Store, first: [String]) async {
         SyncClient.lastEndpoint = endpoint
         guard !downloading else { return }
         downloading = true
         defer { downloading = false; voiceProgress = nil }
-        let first = Shared.upcoming(store, count: 60)
+        let upcoming = Shared.upcoming(store, count: 60)
         // Всё, что может прозвучать: фразы всех наборов, примеры и предложения из упражнений
         let rest = store.items.filter { store.profile.enabledSets.contains($0.topic) } + store.items
         var texts: [String] = []
         var seen = Set<String>()
-        for t in (first + rest).flatMap({ [$0.en, $0.example] }) + store.drills.map(\.full)
+        for t in first + (upcoming + rest).flatMap({ [$0.en, $0.example] }) + store.drills.map(\.full)
         where !t.isEmpty && seen.insert(t).inserted && PhoneVoice.file(t) == nil { texts.append(t) }
+        let queue = Array(texts.prefix(3000))
+        let firstLeft = Set(first).intersection(queue).count
+        let code = self.code
         var done = 0
-        for t in texts.prefix(3000) {
-            guard let r = await HTTP.request(endpoint, path: "/voice", code: code, body: Data(t.utf8)), r.status == 200, !r.body.isEmpty else { continue }
-            PhoneVoice.save(r.body, for: t)
-            done += 1
-            if done % 20 == 0 { voiceProgress = "Озвучка: \(done) из \(min(texts.count, 3000))" }
+        var next = 0
+        await withTaskGroup(of: (String, Data?).self) { group in
+            func add() {
+                guard next < queue.count else { return }
+                let t = queue[next]
+                next += 1
+                group.addTask {
+                    let r = await HTTP.request(endpoint, path: "/voice", code: code, body: Data(t.utf8), timeout: 10)
+                    return (t, r?.status == 200 && r?.body.isEmpty == false ? r?.body : nil)
+                }
+            }
+            for _ in 0..<6 { add() }
+            for await (t, data) in group {
+                if let data { PhoneVoice.save(data, for: t) }
+                done += 1
+                if done % 5 == 0 || done == queue.count {
+                    voiceProgress = done <= firstLeft
+                        ? "Озвучка для\u{00A0}полёта: \(done) из\u{00A0}\(firstLeft)"
+                        : "Озвучка: \(done) из\u{00A0}\(queue.count)"
+                }
+                add()
+            }
         }
     }
 }
@@ -123,7 +145,7 @@ enum HTTP {
         let body: Data
     }
 
-    static func request(_ endpoint: NWEndpoint, path: String, code: String, body: Data, contentType: String = "application/json") async -> Response? {
+    static func request(_ endpoint: NWEndpoint, path: String, code: String, body: Data, contentType: String = "application/json", timeout: Double = 30) async -> Response? {
         await withCheckedContinuation { cont in
             let conn = NWConnection(to: endpoint, using: .tcp)
             var acc = Data()
@@ -147,7 +169,7 @@ enum HTTP {
             let head = "POST \(path) HTTP/1.1\r\nHost: mac\r\nX-EB-Code: \(code)\r\nContent-Type: \(contentType)\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
             conn.send(content: Data(head.utf8) + body, completion: .contentProcessed { _ in })
             receive()
-            DispatchQueue.global().asyncAfter(deadline: .now() + 30) { finish(nil) }
+            DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { finish(nil) }
         }
     }
 
