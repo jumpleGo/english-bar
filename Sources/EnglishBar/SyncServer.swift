@@ -87,7 +87,10 @@ final class SyncServer {
         } else if req.path == "/video", req.method == "POST" {
             // Ролик набора для просмотра в полёте: 200 — файл, 202 — мак ещё скачивает
             let id = String(decoding: req.body, as: UTF8.self)
-            if VideoFetcher.prepare(id), let f = VideoFetcher.file(id), let data = try? Data(contentsOf: f) {
+            if let e = VideoFetcher.takeError(id) {
+                status = "500 Internal Server Error"
+                body = Data(e.utf8)
+            } else if VideoFetcher.prepare(id), let f = VideoFetcher.file(id), let data = try? Data(contentsOf: f) {
                 body = data
                 contentType = "video/mp4"
             } else {

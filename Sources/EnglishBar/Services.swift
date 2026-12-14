@@ -376,6 +376,13 @@ enum SubtitleFetcher {
 enum VideoFetcher {
     static var dir: URL { NeuralVoice.base.appendingPathComponent("video") }
     private static var running = Set<String>()
+    // Последняя ошибка yt-dlp по ролику: отдаём её телефону один раз, следующее нажатие пробует снова
+    private static var failed: [String: String] = [:]
+    // JS-движок нужен yt-dlp для обычных mp4 с YouTube; у приложения из Finder нет PATH Homebrew
+    private static let node = ["/opt/homebrew/bin/node", "/usr/local/bin/node", "/opt/homebrew/bin/deno"]
+        .first { FileManager.default.isExecutableFile(atPath: $0) }
+
+    static func takeError(_ id: String) -> String? { failed.removeValue(forKey: id) }
 
     static func file(_ id: String) -> URL? {
         let f = dir.appendingPathComponent("\(id).mp4")
@@ -392,14 +399,21 @@ enum VideoFetcher {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: bin)
         // Готовый mp4 без склейки (ffmpeg не нужен); файл появляется под своим именем только целиком
-        p.arguments = ["-q", "--no-warnings", "-f", "b[height<=480][ext=mp4]/b[ext=mp4]/b",
+        let js = node.map { ["--js-runtimes", ($0.hasSuffix("deno") ? "deno:" : "node:") + $0] } ?? []
+        p.arguments = js + ["-q", "--no-warnings", "-f", "b[height<=480][ext=mp4]/b[ext=mp4]/b",
                        "-o", dir.appendingPathComponent("\(id).part.mp4").path, "https://www.youtube.com/watch?v=\(id)"]
         p.standardOutput = Pipe()
-        p.standardError = Pipe()
+        let err = Pipe()
+        p.standardError = err
         p.terminationHandler = { _ in
+            let log = String(decoding: err.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
             Task { @MainActor in
                 let part = dir.appendingPathComponent("\(id).part.mp4")
                 try? FileManager.default.moveItem(at: part, to: dir.appendingPathComponent("\(id).mp4"))
+                if file(id) == nil {
+                    let line = log.split(separator: "\n").last { $0.hasPrefix("ERROR") } ?? "yt-dlp не скачал ролик"
+                    failed[id] = String(line.prefix(200))
+                }
                 running.remove(id)
             }
         }

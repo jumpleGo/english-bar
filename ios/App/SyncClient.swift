@@ -174,6 +174,7 @@ final class SyncClient: ObservableObject {
         if r?.status == 200, let body = r?.body, !body.isEmpty { PhoneVideo.save(body, id: id); return nil }
         if r?.status == 202 { return "Мак скачивает ролик — нажмите через пару минут" }
         if r == nil { return "Мак не ответил" }
+        if r?.status == 500 { return "Мак не скачал ролик: " + String(decoding: r!.body, as: UTF8.self) }
         return "Не скачать: на маке нет yt-dlp"
     }
 
