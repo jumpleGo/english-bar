@@ -13,6 +13,9 @@ final class SyncClient: ObservableObject {
     // Скачивание по наборам (подготовка к полёту): идёт сейчас / итог
     @Published var setProgress: [String: String] = [:]
     @Published var setStatus: [String: String] = [:]
+    // Скачивание роликов с вкладки «Видео»
+    @Published var videoBusy = Set<String>()
+    @Published var videoNote: [String: String] = [:]
     private var browser: NWBrowser?
     private var downloading = false
     // Последний найденный мак — чтобы дозаказать озвучку прямо во время теста
@@ -165,6 +168,27 @@ final class SyncClient: ObservableObject {
         }
     }
 
+    // Ролик с мака; nil — скачан, иначе что сказать пользователю
+    private func fetchVideo(_ id: String, from endpoint: NWEndpoint) async -> String? {
+        let r = await HTTP.request(endpoint, path: "/video", code: code, body: Data(id.utf8), timeout: 900)
+        if r?.status == 200, let body = r?.body, !body.isEmpty { PhoneVideo.save(body, id: id); return nil }
+        if r?.status == 202 { return "Мак скачивает ролик — нажмите через пару минут" }
+        if r == nil { return "Мак не ответил" }
+        return "Не скачать: на маке нет yt-dlp"
+    }
+
+    // Один ролик с вкладки «Видео» — смотреть без сети. Прогресс и итог — в videoNote[id]
+    func downloadVideo(_ id: String) {
+        guard videoBusy.insert(id).inserted else { return }
+        guard code.count == 6 else { videoBusy.remove(id); videoNote[id] = "Нужен код синхронизации с маком"; return }
+        videoNote[id] = "Скачиваю…"
+        Task {
+            defer { videoBusy.remove(id) }
+            guard let endpoint = await findMac() else { videoNote[id] = "Мак не найден в Wi‑Fi"; return }
+            videoNote[id] = await fetchVideo(id, from: endpoint)
+        }
+    }
+
     // Один набор целиком для полёта: озвучка его фраз и примеров, затем ролик, если набор из видео.
     // Прогресс — в setProgress[key]
     func downloadSet(_ key: String, store: Store) {
@@ -186,15 +210,8 @@ final class SyncClient: ObservableObject {
             var note = missing > 0 ? "Мак ещё озвучивает \(missing) — нажмите позже" : "Озвучка скачана"
             if let id = store.videoID(forSet: key), PhoneVideo.file(id) == nil {
                 setProgress[key] = "Скачиваю ролик…"
-                let r = await HTTP.request(endpoint, path: "/video", code: code, body: Data(id.utf8), timeout: 900)
-                if r?.status == 200, let body = r?.body, !body.isEmpty {
-                    PhoneVideo.save(body, id: id)
-                    note += ", ролик скачан"
-                } else if r?.status == 202 {
-                    note += ". Мак скачивает ролик — нажмите через пару минут"
-                } else {
-                    note += ". Ролик не скачать: на маке нет yt-dlp"
-                }
+                let r = await fetchVideo(id, from: endpoint)
+                note += r == nil ? ", ролик скачан" : ". " + r!
             }
             setStatus[key] = note
         }

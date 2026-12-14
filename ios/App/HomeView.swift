@@ -1,4 +1,5 @@
 import SwiftUI
+import AVKit
 import PhotosUI
 import EnglishBarCore
 
@@ -16,6 +17,7 @@ struct HomeView: View {
     @StateObject private var library = PhoneLibrary()
     @State private var showAddText = false
     @State private var videoURL = ""
+    @State private var watching: URL?
     @State private var showStory = false
     @State private var showFlight = false
     @Environment(\.scenePhase) private var phase
@@ -46,6 +48,9 @@ struct HomeView: View {
         // Бумага — фоном по размеру экрана, а не соседом в ZStack (иначе растягивает экран до размера картинки)
         .background { paper.ignoresSafeArea() }
         .foregroundStyle(Gel.navy)
+        .sheet(item: $watching) { url in
+            VideoPlayer(player: AVPlayer(url: url)).ignoresSafeArea()
+        }
         .sheet(isPresented: $showSettings) { SettingsView(sync: sync).environmentObject(state) }
         .confirmationDialog("Уже есть цель", isPresented: Binding(get: { pendingGoal != nil }, set: { if !$0 { pendingGoal = nil } }), titleVisibility: .visible, presenting: pendingGoal) { g in
             if Coach(store: state.store).activeGoals().count < Store.maxGoals {
@@ -325,7 +330,12 @@ struct HomeView: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 14) {
                             ForEach(src.videos.prefix(15), id: \.id) { v in
-                                Button { Videos.open(v.id) } label: { videoCard(v) }.buttonStyle(.plain)
+                                VStack(alignment: .leading, spacing: 6) {
+                                    // Скачанный — смотрим на телефоне без сети, иначе в YouTube
+                                    Button { if let f = PhoneVideo.file(v.id) { watching = f } else { Videos.open(v.id) } } label: { videoCard(v) }
+                                        .buttonStyle(.plain)
+                                    videoDownload(v.id)
+                                }
                             }
                         }
                         .padding(.bottom, 6)
@@ -350,6 +360,25 @@ struct HomeView: View {
                 if let img = UIImage(named: "bg_paper_large") { Image(uiImage: img).resizable().scaledToFill().opacity(0.9) }
             }
             .clipped()
+    }
+
+    // Под роликом: скачать для просмотра без интернета
+    @ViewBuilder private func videoDownload(_ id: String) -> some View {
+        if PhoneVideo.file(id) != nil {
+            Label("Скачано — смотреть без сети", systemImage: "checkmark.circle.fill")
+                .font(Gel.manrope(13)).foregroundStyle(Gel.green)
+        } else if sync.code.count == 6 {
+            HStack(spacing: 8) {
+                Button { sync.downloadVideo(id) } label: { Label("Скачать", systemImage: "arrow.down.circle") }
+                    .buttonStyle(GelButtonStyle(compact: true))
+                    .disabled(sync.videoBusy.contains(id))
+                if sync.videoBusy.contains(id) { ProgressView() }
+            }
+            if let n = sync.videoNote[id] {
+                Text(n).font(Gel.manrope(12, heavy: false)).opacity(0.8).frame(width: 220, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     private func videoCard(_ v: YouTube.Video) -> some View {
