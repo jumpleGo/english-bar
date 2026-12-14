@@ -168,14 +168,37 @@ final class SyncClient: ObservableObject {
         }
     }
 
-    // Ролик с мака; nil — скачан, иначе что сказать пользователю
-    private func fetchVideo(_ id: String, from endpoint: NWEndpoint) async -> String? {
-        let r = await HTTP.request(endpoint, path: "/video", code: code, body: Data(id.utf8), timeout: 900)
-        if r?.status == 200, let body = r?.body, !body.isEmpty { PhoneVideo.save(body, id: id); return nil }
-        if r?.status == 202 { return "Мак скачивает ролик — нажмите через пару минут" }
-        if r == nil { return "Мак не ответил" }
-        if r?.status == 500 { return "Мак не скачал ролик: " + String(decoding: r!.body, as: UTF8.self) }
-        return "Не скачать: на маке нет yt-dlp"
+    // Ролик с мака кусками по 4 МБ прямо в файл (целиком в одном ответе обрывался по Wi‑Fi).
+    // nil — скачан, иначе что сказать пользователю; progress — «N из M МБ»
+    private func fetchVideo(_ id: String, from endpoint: NWEndpoint, progress: (String) -> Void = { _ in }) async -> String? {
+        let part = PhoneVideo.dir.appendingPathComponent("\(id).part")
+        try? FileManager.default.createDirectory(at: PhoneVideo.dir, withIntermediateDirectories: true)
+        try? FileManager.default.removeItem(at: part)
+        FileManager.default.createFile(atPath: part.path, contents: nil)
+        guard let out = try? FileHandle(forWritingTo: part) else { return "Нет места на телефоне" }
+        defer { try? out.close() }
+        var offset = 0
+        var total = 0
+        repeat {
+            var r: HTTP.Response?
+            for _ in 0..<3 {
+                r = await HTTP.request(endpoint, path: "/video", code: code, body: Data("\(id) \(offset)".utf8), timeout: 30)
+                if r != nil { break }
+            }
+            guard let r else { return "Связь с маком оборвалась — нажмите ещё раз" }
+            if r.status == 202 { return "Мак скачивает ролик — нажмите через пару минут" }
+            if r.status == 500 { return "Мак не скачал ролик: " + String(decoding: r.body, as: UTF8.self) }
+            guard r.status == 200, let t = Int(r.headers["x-eb-total"] ?? "") else { return "Не скачать: на маке нет yt-dlp" }
+            total = t
+            guard !r.body.isEmpty || offset >= total else { return "Мак прислал пустой кусок — нажмите ещё раз" }
+            out.write(r.body)
+            offset += r.body.count
+            progress("Скачиваю: \(offset >> 20) из\u{00A0}\(total >> 20) МБ")
+        } while offset < total
+        try? out.close()
+        try? FileManager.default.removeItem(at: PhoneVideo.dir.appendingPathComponent("\(id).mp4"))
+        try? FileManager.default.moveItem(at: part, to: PhoneVideo.dir.appendingPathComponent("\(id).mp4"))
+        return nil
     }
 
     // Один ролик с вкладки «Видео» — смотреть без сети. Прогресс и итог — в videoNote[id]
@@ -186,7 +209,7 @@ final class SyncClient: ObservableObject {
         Task {
             defer { videoBusy.remove(id) }
             guard let endpoint = await findMac() else { videoNote[id] = "Мак не найден в Wi‑Fi"; return }
-            videoNote[id] = await fetchVideo(id, from: endpoint)
+            videoNote[id] = await fetchVideo(id, from: endpoint) { [weak self] p in self?.videoNote[id] = p }
         }
     }
 
@@ -211,7 +234,7 @@ final class SyncClient: ObservableObject {
             var note = missing > 0 ? "Мак ещё озвучивает \(missing) — нажмите позже" : "Озвучка скачана"
             if let id = store.videoID(forSet: key), PhoneVideo.file(id) == nil {
                 setProgress[key] = "Скачиваю ролик…"
-                let r = await fetchVideo(id, from: endpoint)
+                let r = await fetchVideo(id, from: endpoint) { [weak self] p in self?.setProgress[key] = p }
                 note += r == nil ? ", ролик скачан" : ". " + r!
             }
             setStatus[key] = note
@@ -228,11 +251,6 @@ enum PhoneVideo {
     static func file(_ id: String) -> URL? {
         let p = dir.appendingPathComponent("\(id).mp4")
         return FileManager.default.fileExists(atPath: p.path) ? p : nil
-    }
-
-    static func save(_ data: Data, id: String) {
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        try? data.write(to: dir.appendingPathComponent("\(id).mp4"))
     }
 }
 

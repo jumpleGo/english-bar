@@ -58,6 +58,7 @@ final class SyncServer {
         var status = "200 OK"
         var body = Data()
         var contentType = "application/json"
+        var extra = ""
         if req.headers["x-eb-code"] != code {
             status = "403 Forbidden"
         } else if req.path == "/sync" {
@@ -85,13 +86,20 @@ final class SyncServer {
                 status = "404 Not Found"
             }
         } else if req.path == "/video", req.method == "POST" {
-            // Ролик набора для просмотра в полёте: 200 — файл, 202 — мак ещё скачивает
-            let id = String(decoding: req.body, as: UTF8.self)
+            // Ролик для просмотра в полёте, кусками по 4 МБ: тело «id» или «id смещение».
+            // 200 — кусок и X-EB-Total (весь размер), 202 — мак ещё скачивает, 500 — ошибка yt-dlp
+            let parts = String(decoding: req.body, as: UTF8.self).split(separator: " ")
+            let id = parts.first.map(String.init) ?? ""
+            let offset = parts.count > 1 ? UInt64(parts[1]) ?? 0 : 0
             if let e = VideoFetcher.takeError(id) {
                 status = "500 Internal Server Error"
                 body = Data(e.utf8)
-            } else if VideoFetcher.prepare(id), let f = VideoFetcher.file(id), let data = try? Data(contentsOf: f) {
-                body = data
+            } else if VideoFetcher.prepare(id), let f = VideoFetcher.file(id), let h = try? FileHandle(forReadingFrom: f) {
+                let total = (try? h.seekToEnd()) ?? 0
+                try? h.seek(toOffset: min(offset, total))
+                body = (try? h.read(upToCount: 4 << 20)) ?? Data()
+                try? h.close()
+                extra = "X-EB-Total: \(total)\r\n"
                 contentType = "video/mp4"
             } else {
                 status = SubtitleFetcher.isAvailable ? "202 Accepted" : "404 Not Found"
@@ -99,7 +107,7 @@ final class SyncServer {
         } else {
             status = "404 Not Found"
         }
-        var head = "HTTP/1.1 \(status)\r\nContent-Type: \(contentType)\r\nX-EB-Voice: \(NeuralVoice.voice)\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
+        var head = "HTTP/1.1 \(status)\r\nContent-Type: \(contentType)\r\n\(extra)X-EB-Voice: \(NeuralVoice.voice)\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
         if status != "200 OK" { head = head.replacingOccurrences(of: "application/json", with: "text/plain") }
         conn.send(content: Data(head.utf8) + body, completion: .contentProcessed { _ in conn.cancel() })
     }
