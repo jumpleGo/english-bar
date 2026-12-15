@@ -66,6 +66,29 @@ public struct QuizBuilder {
         AnswerCheck.normalize(attempt) == AnswerCheck.normalize(answer)
     }
 
+    // «Собери вопрос»: только фраза из загруженного набора ученика; без подходящей фразы упражнения нет
+    public func buildQuestion(now: Date = Date()) -> Question? {
+        let candidates = store.items.filter { item in
+            store.profile.customSets[item.topic] != nil && isQuizEligible(item.id, now: now)
+        }
+        guard let item = candidates.shuffled().first(where: {
+            buildQuestion(for: $0) != nil
+        }) else { return nil }
+        return buildQuestion(for: item)
+    }
+
+    func buildQuestion(for item: Item) -> Question? {
+        guard item.kind == .phrase,
+              store.profile.customSets[item.topic] != nil,
+              !item.en.contains("___"),
+              !item.ru.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              Self.buildWords(item.en).count >= 3 else { return nil }
+        let tiles = buildTiles(for: item)
+        var shuffled = tiles.shuffled()
+        if shuffled == tiles && tiles.count > 1 { shuffled.reverse() }
+        return Question(kind: .build, item: item, prompt: item.ru, options: shuffled, answer: item.en)
+    }
+
     // Повтор после ошибки — вводом; правило и повтор за диктором не повторяем
     public func retryQuestion(for q: Question) -> Question? {
         if q.kind == .grammar || q.kind == .echo { return nil }
@@ -183,6 +206,9 @@ public struct QuizBuilder {
                let cloze = clozeQuestion(for: item) {
                 clozeCount += 1
                 return cloze
+            }
+            if kind == .build {
+                return buildQuestion(for: item) ?? question(.meaning, for: item)
             }
             return question(kind, for: item)
         } + grammar
