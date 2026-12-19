@@ -115,7 +115,15 @@ public struct Tutor {
         case .production:
             // Тема уже освоена — верный ответ отодвигает повтор сильнее
             let strong = coach.topic(of: itemId).map { coach.strongTopics().contains($0) } ?? false
+            // Новое выдано самостоятельно с первого раза — знание уже есть, сразу длинная пауза
+            let firstTry = ["typing", "speaking", "cloze-typed"].contains(skill) && m.reps == 0 && m.lapses == 0 && (m.produced ?? 0) == 0
+                && !store.log.contains { $0.id == itemId && !$0.ok }
             m = SRS.review(m, quality: correct ? (hard ? 3 : (strong ? 5 : 4)) : 1, now: now)
+            if correct, !hard, firstTry, m.verify != true {
+                m.reps = 2
+                m.interval = max(m.interval, 6)
+                m.due = now.addingTimeInterval(Double(m.interval) * 86_400)
+            }
             if correct {
                 m.produced = (m.produced ?? 0) + 1
                 if m.verify == true {

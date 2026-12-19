@@ -403,7 +403,7 @@ struct HomeView: View {
         var b = QuizBuilder(store: state.store)
         b.speakingEnabled = false
         b.phoneVoice = VoicePrefs.on(locale: "en-US")
-        quiz = b.quiz(scope: .learned, count: 8)
+        quiz = b.quiz(scope: .learned, count: 8, adaptive: true)
     }
 
     // Карточка Gelato: тап — переворот на перевод

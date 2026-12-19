@@ -359,7 +359,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc func quickQuiz() {
         let b = builder()
-        openQuiz(QuizModel(store: store, title: "Тест по пройденному", mode: .quiz(b.quiz(scope: .learned, count: 8))))
+        openQuiz(QuizModel(store: store, title: "Тест по пройденному", mode: .quiz(b.quiz(scope: .learned, count: 8, adaptive: true))))
     }
 
     @objc func topicQuiz(_ sender: NSMenuItem) {

@@ -104,9 +104,43 @@ public struct QuizBuilder {
         return Array(items.filter { isQuizEligible($0.id, now: now) && seen.insert($0.id).inserted }.prefix(count))
     }
 
-    public func quiz(scope: QuizScope, count: Int, now: Date = Date()) -> [Question] {
+    // Точность последних ответов в тестах (без карточек и повторов); nil — данных мало
+    public func recentAccuracy(window: Int = 30) -> Double? {
+        let quizSkills = store.log.filter { !["card", "retry", "echo"].contains($0.skill) }.suffix(window)
+        guard quizSkills.count >= 8 else { return nil }
+        return Double(quizSkills.filter(\.ok).count) / Double(quizSkills.count)
+    }
+
+    // План теста по успехам: хорошо идёт — тест длиннее и больше нового, много ошибок — короче и больше повтора
+    public func plan(base: Int) -> (count: Int, newShare: Double) {
+        guard let acc = recentAccuracy() else { return (base, 0.35) }
+        switch acc {
+        case 0.85...: return (base + 4, 0.5)
+        case 0.7..<0.85: return (base + 2, 0.4)
+        case 0.5..<0.7: return (base, 0.25)
+        default: return (max(5, base - 2), 0.15)
+        }
+    }
+
+    // Верно отвеченное недавно отдыхает до срока: не долбим одно и то же каждый день
+    public static let restHours = 20.0
+
+    func resting(now: Date) -> Set<String> {
+        let from = now.addingTimeInterval(-Self.restHours * 3600)
+        var out = Set<String>()
+        for a in store.log.reversed() {
+            if a.t < from { break }
+            if a.ok, !["card", "echo", "retry"].contains(a.skill) { out.insert(a.id) }
+        }
+        return out.filter { id in (store.memory[id]?.due ?? now) > now }
+    }
+
+    // adaptive — размер теста и доля нового по успехам ученика
+    public func quiz(scope: QuizScope, count: Int, now: Date = Date(), adaptive: Bool = false) -> [Question] {
         let tutor = Tutor(store: store)
         let coach = Coach(store: store)
+        let planned = adaptive && scope == .learned ? plan(base: count) : (count, 0.0)
+        let count = planned.0
         let goal = scope == .learned ? coach.activeGoal(now: now) : nil
         var seen = Set<String>()
         func pick(_ item: Item) -> Bool {
@@ -138,6 +172,19 @@ public struct QuizBuilder {
                     return ka < kb
                 }.prefix(n - goalDrills.count)
                 items = Array(goalPick) + items.filter { !coach.inGoal($0, g) }
+            }
+            // Отдыхающие и уже разобранные цели не дублируем
+            if adaptive {
+                let rest = resting(now: now)
+                items = items.filter { !rest.contains($0.id) }
+                // Доля нового: свежие элементы встают в начало, после заявленных «знаю»
+                let nNew = Int((Double(count) * planned.1).rounded())
+                let fresh = tutor.fresh().filter { item in
+                    if let goal, coach.inGoal(item, goal) { return false }
+                    return true
+                }.prefix(nNew)
+                let goalHead = goal == nil ? [] : Array(items.prefix { coach.inGoal($0, goal!) })
+                items = goalHead + Array(fresh) + items.dropFirst(goalHead.count)
             }
             items = (verifyItems + items).filter(pick)
             if items.count < count {
