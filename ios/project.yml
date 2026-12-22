@@ -17,7 +17,8 @@ targets:
   EnglishBarPhone:
     type: application
     platform: iOS
-    sources: [App, Shared]
+    # Sound — модель произношения и словарь (Scripts/get-sound-model.sh, в git не хранится)
+    sources: [App, Shared, Sound]
     dependencies:
       - package: EnglishBarCore
       - target: EnglishBarWidget

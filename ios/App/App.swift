@@ -109,6 +109,15 @@ final class PhoneSpeaker {
         return token
     }
 
+    // Своя запись — послушать рядом с эталоном
+    func playFile(_ url: URL) {
+        cancel()
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .default, options: [.duckOthers])
+        try? session.setActive(true)
+        _ = play(try? AVAudioPlayer(contentsOf: url), slow: false)
+    }
+
     private func play(_ p: AVAudioPlayer?, slow: Bool) -> Bool {
         guard let p else { return false }
         p.enableRate = true

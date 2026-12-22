@@ -13,6 +13,7 @@ public struct SpokenWord: Codable, Hashable, Sendable {
     public var word: String
     public var heard: String?
     public var grade: Grade
+    public init(word: String, heard: String?, grade: Grade) { self.word = word; self.heard = heard; self.grade = grade }
 }
 
 // Попытка произнести фразу — журнал для статистики и ночного разбора
@@ -24,9 +25,13 @@ public struct SpeechAttempt: Codable, Hashable, Sendable {
     public var heard: String
     // Слова, которые не распознались или распознались неуверенно
     public var weak: [String]
+    // Разбор по звукам (если модель есть): сколько раз звук встретился и какие замены услышаны
+    public var tested: [String: Int]?
+    public var slips: [SoundSlip]?
 
-    public init(t: Date, id: String, lang: String, score: Int, heard: String, weak: [String]) {
+    public init(t: Date, id: String, lang: String, score: Int, heard: String, weak: [String], tested: [String: Int]? = nil, slips: [SoundSlip]? = nil) {
         self.t = t; self.id = id; self.lang = lang; self.score = score; self.heard = heard; self.weak = weak
+        self.tested = tested; self.slips = slips
     }
 }
 

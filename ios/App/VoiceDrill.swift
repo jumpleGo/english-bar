@@ -13,11 +13,14 @@ struct VoiceDrill: View {
     // Эталонный звук можно показать сразу; в «Скажите вслух» он открывается после ответа
     var revealAudio = true
     // Каждая попытка: оценка, слова, что услышано. Первая решает, засчитан ли ответ
-    let onAttempt: (Int, [SpokenWord], String) -> Void
+    let onAttempt: (Int, [SpokenWord], String, SoundReport?) -> Void
+    // Разбор по звукам (EnglishBar); в Полиглоте модели нет — остаётся распознавание
+    var analyze: ((URL) async -> SoundReport?)? = nil
 
     @StateObject private var mic = SpeechListener()
     @State private var result: (score: Int, words: [SpokenWord])?
     @State private var heard = ""
+    @State private var slips: [String] = []
     @State private var busy = false
     @State private var error: String?
 
@@ -54,6 +57,9 @@ struct VoiceDrill: View {
                             .background(RoundedRectangle(cornerRadius: 8).fill(gradeColor(w.grade)))
                     }
                 }
+                ForEach(slips, id: \.self) { s in
+                    Text(s).font(Gel.manrope(15, heavy: false)).foregroundStyle(Gel.red).fixedSize(horizontal: false, vertical: true)
+                }
                 if !heard.isEmpty {
                     Text("Услышано: «\(heard)»").font(Gel.manrope(14, heavy: false)).opacity(0.7)
                 }
@@ -68,14 +74,20 @@ struct VoiceDrill: View {
             busy = true
             Task {
                 let words = await mic.stop()
+                var sound: SoundReport?
+                if !words.isEmpty, let analyze, let url = mic.recording { sound = await analyze(url) }
+                if sound?.offPhrase == true { sound = nil }
                 busy = false
                 heard = words.map(\.text).joined(separator: " ")
                 let lang = String(locale.prefix(2))
-                let r = Pronunciation.score(expected: expected, heard: words, lang: lang)
+                var r = Pronunciation.score(expected: expected, heard: words, lang: lang)
+                // Звуки точнее распознавания: оно угадывает слово и с сильным акцентом
+                if let s = sound { r = (s.score, s.words.map { SpokenWord(word: $0.word, heard: $0.word, grade: $0.grade) }) }
                 // Тишина или сбой распознавания — не попытка, ответ не засчитываем
                 guard !words.isEmpty else { error = "Не расслышал — попробуйте ещё раз ближе к микрофону."; return }
                 result = r
-                onAttempt(r.score, r.words, heard)
+                slips = (sound?.slips ?? []).prefix(3).map(SoundGuide.explain)
+                onAttempt(r.score, r.words, heard, sound)
             }
             return
         }

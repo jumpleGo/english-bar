@@ -80,3 +80,27 @@ private func heard(_ s: String, _ c: Float = 0.9) -> [HeardWord] {
     #expect(Pronunciation.recalled(expected: "I need a car", heard: "I need car"))
     #expect(!Pronunciation.recalled(expected: "I need a car", heard: "I need a"))
 }
+
+// Журнал произношения читается из файла при запуске, а не только после первого save()
+@Test func speechLogSurvivesRestart() throws {
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("speech-\(UUID().uuidString).json")
+    defer { try? FileManager.default.removeItem(at: url) }
+    let a = Store(url: url)
+    a.speech.append(SpeechAttempt(t: Date(), id: "x", lang: "en", score: 80, heard: "hi", weak: []))
+    a.save()
+    #expect(Store(url: url).speech.count == 1)
+}
+
+// Упор на говорение: в наборе фраз голосом не меньше половины вопросов, письменный перевод остаётся
+@Test func voiceFocusMakesHalfOfQuizSpoken() {
+    let s = store()
+    let key = s.addSet(title: "Урок", items: (0..<12).map {
+        Item(id: "v\($0)", kind: $0 % 3 == 0 ? .word : .phrase, en: "we need plan number \($0)", ru: "план \($0)", example: "", topic: "", level: .b1)
+    })
+    var b = QuizBuilder(store: s)
+    b.phoneVoice = true
+    b.voiceFocus = true
+    let qs = b.quiz(scope: .topic(key), count: 12)
+    #expect(qs.filter { $0.kind == .echo || $0.kind == .speaking }.count == 6)
+    #expect(qs.contains { $0.kind == .typing })
+}

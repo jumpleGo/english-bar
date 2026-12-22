@@ -16,6 +16,9 @@ public final class SpeechListener: ObservableObject {
     private var last: SFSpeechRecognitionResult?
     private var finished: CheckedContinuation<[HeardWord], Never>?
     private var fallback: Task<Void, Never>?
+    private var tape: Tape?
+    // Запись последней попытки: для разбора звуков и кнопки «Я»
+    public private(set) var recording: URL?
     // Распознавание оборвалось ошибкой до «Стоп»
     private var failed = false
 
@@ -61,7 +64,12 @@ public final class SpeechListener: ObservableObject {
         let format = input.outputFormat(forBus: 0)
         // Нет входа (микрофон занят или недоступен) — installTap с нулевым форматом роняет приложение
         guard format.sampleRate > 0, format.channelCount > 0 else { return false }
-        input.installTap(onBus: 0, bufferSize: 1024, format: format, block: Self.tapBlock(req))
+        if let old = recording { try? FileManager.default.removeItem(at: old) }
+        recording = nil
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("speech-\(UUID().uuidString).caf")
+        let tape = Tape(url: url, format: format)
+        self.tape = tape
+        input.installTap(onBus: 0, bufferSize: 1024, format: format, block: Self.tapBlock(req, tape))
         engine.prepare()
         do { try engine.start() } catch { input.removeTap(onBus: 0); return false }
         task = r.recognitionTask(with: req, resultHandler: Self.resultBlock(self))
@@ -101,8 +109,8 @@ public final class SpeechListener: ObservableObject {
     // Замыкания для аудиопотока и распознавателя собираются вне MainActor:
     // иначе в Swift 6 они наследуют изоляцию главного потока, и рантайм роняет
     // приложение на первом же буфере с микрофона (проверка очереди не на main)
-    nonisolated private static func tapBlock(_ req: SFSpeechAudioBufferRecognitionRequest) -> AVAudioNodeTapBlock {
-        { buf, _ in req.append(buf) }
+    nonisolated private static func tapBlock(_ req: SFSpeechAudioBufferRecognitionRequest, _ tape: Tape?) -> AVAudioNodeTapBlock {
+        { buf, _ in req.append(buf); tape?.write(buf) }
     }
 
     nonisolated private static func resultBlock(_ listener: SpeechListener) -> @Sendable (SFSpeechRecognitionResult?, Error?) -> Void {
@@ -126,6 +134,7 @@ public final class SpeechListener: ObservableObject {
     private func stopAudio() {
         if engine.isRunning { engine.stop() }
         engine.inputNode.removeTap(onBus: 0)
+        if let t = tape { recording = t.close(); tape = nil }
     }
 
     private func complete() {
@@ -140,6 +149,30 @@ public final class SpeechListener: ObservableObject {
         let segs = last?.bestTranscription.segments ?? []
         // У промежуточных результатов уверенность 0 — считаем такие слова уверенными наполовину
         c.resume(returning: segs.map { HeardWord(text: $0.substring, confidence: $0.confidence > 0 ? $0.confidence : 0.5) })
+    }
+}
+
+// Файл записи: пишет аудиопоток, закрывает главный — поэтому под замком
+private final class Tape: @unchecked Sendable {
+    private let lock = NSLock()
+    private var file: AVAudioFile?
+    private let url: URL
+
+    init?(url: URL, format: AVAudioFormat) {
+        guard let f = try? AVAudioFile(forWriting: url, settings: format.settings) else { return nil }
+        file = f
+        self.url = url
+    }
+
+    func write(_ buf: AVAudioPCMBuffer) {
+        lock.lock(); defer { lock.unlock() }
+        try? file?.write(from: buf)
+    }
+
+    func close() -> URL {
+        lock.lock(); defer { lock.unlock() }
+        file = nil
+        return url
     }
 }
 #endif

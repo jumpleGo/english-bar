@@ -144,7 +144,7 @@ public final class Store: @unchecked Sendable {
         if let data = try? Data(contentsOf: url) {
             if let snap = try? JSONDecoder().decode(Snapshot.self, from: data) {
                 items = snap.items; memory = snap.memory; profile = snap.profile; rules = snap.rules; drills = snap.drills
-                log = snap.log; goals = snap.goals; plan = snap.plan; stats = snap.stats
+                log = snap.log; goals = snap.goals; plan = snap.plan; stats = snap.stats; speech = snap.speech
                 mergeStarter()
                 return
             }

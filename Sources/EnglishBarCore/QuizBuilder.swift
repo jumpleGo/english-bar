@@ -46,6 +46,8 @@ public struct QuizBuilder {
     public var speakingEnabled = true
     // Телефон и Полиглот: голос с оценкой произношения, ~2 из 6
     public var phoneVoice = false
+    // EnglishBar на iPhone: упор на говорение — голосом половина цикла
+    public var voiceFocus = false
     public var listeningEnabled = true
 
     public init(store: Store) { self.store = store }
@@ -199,7 +201,9 @@ public struct QuizBuilder {
         }
         let picked = Array(items.prefix(count))
         // Чередуем виды вопросов, упор на слух и речь; слабые навыки — чаще
-        var cycle: [QuestionKind] = phoneVoice
+        var cycle: [QuestionKind] = phoneVoice && voiceFocus
+            ? [.speaking, .echo, .meaning, .speaking, .typing, .listening]
+            : phoneVoice
             ? [.listening, .echo, .meaning, .typing, .speaking, .reverse]
             : speakingEnabled
             ? [.listening, .meaning, .build, .speaking, .reverse, .typing]
@@ -216,7 +220,7 @@ public struct QuizBuilder {
         var kinds = chosen.enumerated().map { i, item in
             var kind = cycle[i % cycle.count]
             if kind == .build && item.en.split(separator: " ").count < 3 { kind = .meaning }
-            if kind == .speaking && item.kind == .word { kind = .reverse }
+            if kind == .speaking && item.kind == .word { kind = phoneVoice && voiceFocus ? .echo : .reverse }
             if kind == .listening && !listeningEnabled { kind = .meaning }
             return kind
         }

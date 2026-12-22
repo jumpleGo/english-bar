@@ -6,3 +6,4 @@ polyglot/ios/build-sim
 .DS_Store
 .idea/
 *.ipa
+ios/Sound/

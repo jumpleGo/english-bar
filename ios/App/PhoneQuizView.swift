@@ -51,7 +51,7 @@ struct PhoneQuizView: View {
         .foregroundStyle(Gel.navy)
         .background { paper.ignoresSafeArea() }
         .onAppear { active = true }
-        .onDisappear { active = false; stopAudio() }
+        .onDisappear { active = false; stopAudio(); PhoneSounds.shared.unload() }
     }
 
     private var paper: some View {
@@ -91,9 +91,9 @@ struct PhoneQuizView: View {
         }
         if q.kind == .echo || q.kind == .speaking {
             VoiceDrill(expected: q.answer, locale: "en-US", say: { _ in playQuestion(q) }, locked: picked != nil || (q.kind == .echo && audioResult != true),
-                       revealAudio: q.kind == .echo || picked != nil) { score, words, heard in
-                voiceAttempt(q, score: score, words: words, heard: heard)
-            }
+                       revealAudio: q.kind == .echo || picked != nil, onAttempt: { score, words, heard, sound in
+                voiceAttempt(q, score: score, words: words, heard: heard, sound: sound)
+            }, analyze: PhoneSounds.bundled ? { await PhoneSounds.shared.check(q.answer, $0) } : nil)
             .id(q.id)
             .disabled(q.kind == .echo && audioResult != true)
         } else if q.kind == .typing || q.isTypedCloze {
@@ -297,13 +297,17 @@ struct PhoneQuizView: View {
     }
 
     // Попытка произношения: в журнал пишется каждая, засчитывается первая
-    private func voiceAttempt(_ q: Question, score: Int, words: [SpokenWord], heard: String) {
+    private func voiceAttempt(_ q: Question, score: Int, words: [SpokenWord], heard: String, sound: SoundReport?) {
         guard isCurrent(q), !needsAudio(q) || audioResult == true else { return }
         state.store.speech.append(SpeechAttempt(t: Date(), id: q.item.id, lang: "en", score: score, heard: heard,
-                                                weak: words.filter { $0.grade != .good }.map(\.word)))
+                                                weak: words.filter { $0.grade != .good }.map(\.word),
+                                                tested: sound?.tested, slips: sound?.slips))
         if picked == nil {
             // «Скажите вслух» засчитывается, только если сказаны все значимые слова
-            let passed = score >= Pronunciation.passScore && (q.kind != .speaking || Pronunciation.recalled(expected: q.answer, heard: heard))
+            // С акцентом распознавание слышит другое слово («sink»), поэтому при разборе звуков смотрим, все ли слова прозвучали
+            let recalled = Pronunciation.recalled(expected: q.answer, heard: heard)
+                || sound?.allSaid == true
+            let passed = q.kind == .speaking ? recalled && (sound != nil || score >= Pronunciation.passScore) : score >= Pronunciation.passScore
             choose(passed ? q.answer : "—", q, speak: false)
         } else {
             state.save()

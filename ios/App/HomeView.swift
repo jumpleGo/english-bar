@@ -20,6 +20,7 @@ struct HomeView: View {
     @State private var watching: URL?
     @State private var showStory = false
     @State private var showFlight = false
+    @State private var showSounds = false
     @Environment(\.scenePhase) private var phase
 
     var body: some View {
@@ -64,6 +65,13 @@ struct HomeView: View {
             StoryView { showStory = false; state.reload(); if sync.code.count == 6 { sync.sync { state.reload() } } }
                 .environmentObject(state)
         }
+        .fullScreenCover(isPresented: $showSounds) {
+            PronunciationView {
+                showSounds = false; state.reload()
+                if sync.code.count == 6 { sync.sync { state.reload() } }
+            }
+            .environmentObject(state)
+        }
         .fullScreenCover(isPresented: $showFlight) {
             FlightView(sync: sync) {
                 showFlight = false; state.reload()
@@ -97,6 +105,11 @@ struct HomeView: View {
             if d.bool(forKey: "shotFlip") { state.flipped = true }
             if d.bool(forKey: "shotInfo") { showCoach = true }
             if d.bool(forKey: "shotQuiz") { startQuiz() }
+            if d.bool(forKey: "shotSounds") { showSounds = true }
+            if d.bool(forKey: "soundBench") {
+                let texts = state.store.items.map(\.en).filter { PhoneVoice.file($0) != nil }.prefix(8)
+                Task { await PhoneSounds.shared.bench(Array(texts)) }
+            }
         }
         // Ссылки из виджетов: englishbar://quiz, englishbar://video?id=…
         .onOpenURL { url in
@@ -129,8 +142,13 @@ struct HomeView: View {
             Button { state.next() } label: { Label("Дальше", systemImage: "arrow.right") }
                 .buttonStyle(GelButtonStyle(fill: true))
         }
+        // Говорение — главный режим: тренировка произношения первой
+        if PhoneSounds.bundled {
+            Button { showSounds = true } label: { Label("Тренировать произношение", systemImage: "waveform.and.mic") }
+                .buttonStyle(GelButtonStyle(primary: true, big: true))
+        }
         Button { startQuiz() } label: { Label("Пройти тест", systemImage: "play.fill") }
-            .buttonStyle(GelButtonStyle(primary: true, big: true))
+            .buttonStyle(GelButtonStyle(primary: !PhoneSounds.bundled, big: true))
         Button { showStory = true } label: { Label("Говорение с\u{00A0}новыми словами", systemImage: "mic.fill") }
             .buttonStyle(GelButtonStyle(fill: true))
         Button { showFlight = true } label: { Label("Режим «Полёт»", systemImage: "airplane") }
@@ -198,6 +216,7 @@ struct HomeView: View {
         var b = QuizBuilder(store: state.store)
         b.speakingEnabled = false
         b.phoneVoice = VoicePrefs.on(locale: "en-US")
+        b.voiceFocus = true
         quizTitle = title
         quiz = b.quiz(scope: .topic(key), count: 10)
     }
@@ -403,6 +422,7 @@ struct HomeView: View {
         var b = QuizBuilder(store: state.store)
         b.speakingEnabled = false
         b.phoneVoice = VoicePrefs.on(locale: "en-US")
+        b.voiceFocus = true
         quiz = b.quiz(scope: .learned, count: 8, adaptive: true)
     }
 
