@@ -8,6 +8,7 @@ struct HomeView: View {
     @StateObject private var sync = SyncClient()
     @State private var quiz: [Question]?
     @State private var quizTitle = "Тест"
+    @State private var quizEmptyText: String?
     @State private var showSettings = false
     @State private var tab = 0
     @State private var showCoach = false
@@ -83,8 +84,8 @@ struct HomeView: View {
         .sheet(isPresented: $showCoach) { CoachInfoView().environmentObject(state).presentationDetents([.medium, .large]) }
         .fullScreenCover(isPresented: Binding(get: { quiz != nil }, set: { if !$0 { quiz = nil } })) {
             if let q = quiz {
-                PhoneQuizView(questions: q, title: quizTitle) {
-                    quiz = nil; state.reload()
+                PhoneQuizView(questions: q, title: quizTitle, emptyText: quizEmptyText) {
+                    quiz = nil; quizEmptyText = nil; state.reload()
                     // Ответы сразу уходят на мак
                     if sync.code.count == 6 { sync.sync { state.reload() } }
                 }.environmentObject(state)
@@ -149,6 +150,8 @@ struct HomeView: View {
         }
         Button { startQuiz() } label: { Label("Пройти тест", systemImage: "play.fill") }
             .buttonStyle(GelButtonStyle(primary: !PhoneSounds.bundled, big: true))
+        Button { startWordOrder() } label: { Label("Порядок слов", systemImage: "text.word.spacing") }
+            .buttonStyle(GelButtonStyle(fill: true))
         Button { showStory = true } label: { Label("Говорение с\u{00A0}новыми словами", systemImage: "mic.fill") }
             .buttonStyle(GelButtonStyle(fill: true))
         Button { showFlight = true } label: { Label("Режим «Полёт»", systemImage: "airplane") }
@@ -210,6 +213,13 @@ struct HomeView: View {
     private func startRulesQuiz(_ ruleId: String? = nil, title: String = "Правила") {
         quizTitle = title
         quiz = QuizBuilder(store: state.store).grammarQuiz(ruleId: ruleId, count: 10)
+    }
+
+    private func startWordOrder() {
+        let b = QuizBuilder(store: state.store)
+        quizTitle = "Порядок слов"
+        quizEmptyText = b.wordOrderEmptyText()
+        quiz = b.wordOrderQuiz()
     }
 
     private func startSetQuiz(_ key: String, title: String) {

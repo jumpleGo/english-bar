@@ -150,6 +150,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         let learnedCount = tutor.learned().count
         menu.addItem(action("Пройти тест (активных: \(learnedCount))", #selector(quickQuiz), key: "t"))
+        menu.addItem(action("Порядок слов", #selector(wordOrderQuiz)))
         let masteredCount = tutor.mastered().count
         if masteredCount > 0 {
             let m = NSMenuItem(title: "Выучено: \(masteredCount) — вернутся на проверку реже", action: nil, keyEquivalent: "")
@@ -360,6 +361,13 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func quickQuiz() {
         let b = builder()
         openQuiz(QuizModel(store: store, title: "Тест по пройденному", mode: .quiz(b.quiz(scope: .learned, count: 8, adaptive: true))))
+    }
+
+    @objc func wordOrderQuiz() {
+        let b = builder()
+        let model = QuizModel(store: store, title: "Порядок слов", mode: .quiz(b.wordOrderQuiz()))
+        model.emptyText = b.wordOrderEmptyText()
+        openQuiz(model)
     }
 
     @objc func topicQuiz(_ sender: NSMenuItem) {

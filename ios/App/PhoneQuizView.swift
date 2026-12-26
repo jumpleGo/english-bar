@@ -6,6 +6,8 @@ struct PhoneQuizView: View {
     @EnvironmentObject var state: AppState
     let questions: [Question]
     var title = "Тест"
+    // Текст вместо итога, если заданий не нашлось
+    var emptyText: String? = nil
     let close: () -> Void
     // Режим «Полёт»: в итоге круга — кнопка следующего круга
     var nextRound: (() -> Void)? = nil
@@ -241,7 +243,7 @@ struct PhoneQuizView: View {
                         built.append(i)
                         if built.count == q.buildLength {
                             let attempt = built.map { q.options[$0] }.joined(separator: " ")
-                            let ok = QuizBuilder.buildMatches(attempt, answer: q.answer)
+                            let ok = q.buildIsCorrect(attempt)
                             choose(ok ? q.answer : attempt, q, ok: ok)
                         }
                     } label: { Text(w) }
@@ -282,8 +284,12 @@ struct PhoneQuizView: View {
 
     private var summary: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("\(correct) из \(answerTotal)").font(Gel.manrope(38))
-            Text(answerTotal == 0 ? "Нет ответов для оценки" : correct == answerTotal ? "Без ошибок" : "Ошибки вернутся на повторение чуть позже").font(Gel.hand(22)).foregroundStyle(Gel.blue)
+            if questions.isEmpty, let emptyText {
+                Text(emptyText).font(Gel.manrope(20)).fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("\(correct) из \(answerTotal)").font(Gel.manrope(38))
+                Text(answerTotal == 0 ? "Нет ответов для оценки" : correct == answerTotal ? "Без ошибок" : "Ошибки вернутся на повторение чуть позже").font(Gel.hand(22)).foregroundStyle(Gel.blue)
+            }
             if !extra.isEmpty { Text("Повторено после ошибок: \(extra.count)").font(Gel.manrope(15)) }
             if skippedAudio > 0 { Text("Без звука пропущено: \(skippedAudio) — без оценки.").font(Gel.manrope(15)) }
             if let nextRound {
@@ -374,7 +380,7 @@ struct PhoneQuizView: View {
         built = []
         matchingError = false
         index += 1
-        if let task = QuizBuilder(store: state.store).matchingForQuiz(all, at: index) {
+        if !all.contains(where: \.wordOrder), let task = QuizBuilder(store: state.store).matchingForQuiz(all, at: index) {
             matching = task
         }
     }
