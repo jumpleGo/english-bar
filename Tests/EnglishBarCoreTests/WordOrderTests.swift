@@ -57,7 +57,7 @@ private func orderQuestion(_ en: String) throws -> Question {
 @Test func wordOrderRestingSentencesHaveTheirOwnHint() throws {
     let store = orderStore([orderItem("Birds can fly")])
     let id = try #require(store.items.first?.id), now = Date()
-    var memory = Memory()
+    var memory = Memory.new(now: now)
     memory.reps = 3
     memory.due = now.addingTimeInterval(86400)
     store.memory[id] = memory

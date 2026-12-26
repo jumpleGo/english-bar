@@ -1,3 +1,4 @@
+#if canImport(AVFoundation) && canImport(CoreML)
 import AVFoundation
 import CoreML
 import Foundation
@@ -97,3 +98,4 @@ public actor SoundModel {
         return Array(x[max(0, (a - 10) * step)..<min(x.count, (b + 11) * step)])
     }
 }
+#endif

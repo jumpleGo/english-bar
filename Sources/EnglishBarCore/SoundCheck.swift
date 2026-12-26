@@ -181,7 +181,12 @@ public enum SoundCheck {
         let ids: ([[String]]) -> [Int] = { $0.flatMap { $0.compactMap { vocab[$0] } } }
 
         // Второй словарный вариант слова берём, если он лучше подходит к записи
+        #if canImport(Darwin)
         var perWord = texts.enumerated().map { i, w in lexicon.variants(w).first.map { targets($0, word: i, text: w) } ?? [] }
+        #else
+        // Linux: компилятор путает функцию targets с переменной ниже — то же самое, но через Self
+        var perWord = texts.enumerated().map { i, w in lexicon.variants(w).first.map { Self.targets($0, word: i, text: w) } ?? [] }
+        #endif
         let build: ([[SoundTarget]]) -> [Int] = { ids($0.flatMap { $0 }.map { $0.accept[0] }) }
         var alt: [(Int, [SoundTarget])] = []
         for (i, w) in texts.enumerated() {
@@ -273,10 +278,18 @@ public enum SoundCheck {
     // Логарифм вероятности каждой последовательности звуков (прямой проход CTC)
     static func ctc(_ logp: [Float], frames: Int, width: Int, blank: Int, sequences: [[Int]]) -> [Float] {
         let none = -Float.infinity
+        #if canImport(Darwin)
         @inline(__always) func add(_ a: Float, _ b: Float) -> Float {
             let hi = max(a, b), d = min(a, b) - hi
             return d > -16 ? hi + log1pf(expf(d)) : hi
         }
+        #else
+        // Linux: компилятор требует @Sendable для вызова из concurrentPerform, расчёт тот же
+        @Sendable @inline(__always) func add(_ a: Float, _ b: Float) -> Float {
+            let hi = max(a, b), d = min(a, b) - hi
+            return d > -16 ? hi + log1pf(expf(d)) : hi
+        }
+        #endif
         var out = [Float](repeating: none, count: sequences.count)
         out.withUnsafeMutableBufferPointer { res in
             nonisolated(unsafe) let res = res
