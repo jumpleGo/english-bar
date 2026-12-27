@@ -25,6 +25,8 @@ final class QuizModel: ObservableObject {
     let title: String
     var mode: QuizMode
     var onFinish: (QuizModel) -> Void = { _ in }
+    // Текст вместо итога, если заданий не нашлось
+    var emptyText: String?
 
     @Published var question: Question?
     @Published var index = 0
@@ -93,7 +95,7 @@ final class QuizModel: ObservableObject {
         case .quiz(let qs):
             if index < qs.count {
                 question = qs[index]
-            } else if let task = QuizBuilder(store: store).matchingForQuiz(qs, at: index) {
+            } else if !qs.contains(where: \.wordOrder), let task = QuizBuilder(store: store).matchingForQuiz(qs, at: index) {
                 question = nil
                 answerTotal = baseCount + task.items.count
                 total = qs.count + 1
@@ -141,7 +143,7 @@ final class QuizModel: ObservableObject {
         built.append(q.options[i])
         if built.count == q.buildLength {
             let attempt = built.joined(separator: " ")
-            let ok = QuizBuilder.buildMatches(attempt, answer: q.answer)
+            let ok = q.buildIsCorrect(attempt)
             picked = ok ? q.answer : attempt
             commit(correct: ok, item: q.item)
             Speaker.shared.say(q.item.en)
@@ -541,6 +543,8 @@ struct QuizView: View {
             if let level = model.levelResult {
                 Text("Ваш уровень: \(level.title)").font(.largeTitle.weight(.bold))
                 Text("Фразы и тесты подстроены под него. Пройти заново можно в меню.").foregroundStyle(.secondary)
+            } else if model.answerTotal == 0, let empty = model.emptyText {
+                Text(empty).font(.title3).fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("\(model.correctCount) из \(model.answerTotal)").font(.largeTitle.weight(.bold))
                 Text(model.mistakes.isEmpty ? "Без ошибок." : "Повторим чуть позже:").foregroundStyle(.secondary)

@@ -19,6 +19,8 @@ public struct Question: Identifiable, Sendable {
     public var prompt: String
     public var options: [String]
     public var answer: String
+    // Задание тренировки «Порядок слов»: без лишних плиток, сверка по словам
+    public var wordOrder = false
 }
 
 extension Question {
@@ -28,6 +30,11 @@ extension Question {
     public var skill: String { isTypedCloze ? "cloze-typed" : kind.rawValue }
     // Сколько плиток нужно собрать в «Собери фразу»: столько же, сколько слов-плиток во фразе
     public var buildLength: Int { QuizBuilder.buildWords(item.en).count }
+    // Верно ли собрана фраза; в «Порядке слов» we're и were — разные слова
+    public func buildIsCorrect(_ attempt: String) -> Bool {
+        wordOrder ? QuizBuilder.wordOrderKeys(attempt) == QuizBuilder.wordOrderKeys(answer)
+            : QuizBuilder.buildMatches(attempt, answer: answer)
+    }
 }
 
 // Ступень элемента: узнать → вспомнить → воспроизвести самому
@@ -79,21 +86,65 @@ public struct QuizBuilder {
         return buildQuestion(for: item)
     }
 
+    // Своя фраза от трёх слов, с переводом и без пропуска
+    private func canBuild(_ item: Item) -> Bool {
+        item.kind == .phrase
+            && store.profile.customSets[item.topic] != nil
+            && !item.en.contains("___")
+            && !item.ru.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && Self.buildWords(item.en).count >= 3
+    }
+
     func buildQuestion(for item: Item) -> Question? {
-        guard item.kind == .phrase,
-              store.profile.customSets[item.topic] != nil,
-              !item.en.contains("___"),
-              !item.ru.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              Self.buildWords(item.en).count >= 3 else { return nil }
+        guard canBuild(item) else { return nil }
         let tiles = buildTiles(for: item)
         var shuffled = tiles.shuffled()
         if shuffled == tiles && tiles.count > 1 { shuffled.reverse() }
         return Question(kind: .build, item: item, prompt: item.ru, options: shuffled, answer: item.en)
     }
 
-    // Повтор после ошибки — вводом; правило и повтор за диктором не повторяем
+    // Тренировка «Порядок слов»: только сборка своих предложений, без повторов; пусто — нечего собирать
+    public func wordOrderQuiz(count: Int = 10, now: Date = Date()) -> [Question] {
+        wordOrderItems().filter { isQuizEligible($0.id, now: now) }.shuffled().prefix(max(0, count)).map { item in
+            let tiles = Self.ownTiles(item.en)
+            return Question(kind: .build, item: item, prompt: item.ru, options: Self.wordOrderShuffle(tiles),
+                            answer: item.en, wordOrder: true)
+        }
+    }
+
+    // Текст вместо пустой серии: предложений нет или все отдыхают до срока повторения
+    public func wordOrderEmptyText() -> String {
+        wordOrderItems().isEmpty
+            ? "Пока нечего собирать. Добавьте в материалы предложения от трёх слов с переводом — они появятся здесь."
+            : "Все предложения уже повторены и вернутся по сроку. Чтобы продолжить сейчас, добавьте в материалы новые предложения от трёх слов."
+    }
+
+    // Предложения из загрузок ученика (наборы тренера — не его материалы); одинаковый текст берём один раз
+    private func wordOrderItems() -> [Item] {
+        var seen = Set<[String]>()
+        return store.items.compactMap { source in
+            var item = source
+            // Перенос строки внутри предложения не должен склеить две плитки
+            item.en = source.en.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+            guard canBuild(item), !StoryTask.coachSets.contains(store.profile.customSets[item.topic] ?? ""),
+                  seen.insert(Self.wordOrderKeys(item.en)).inserted else { return nil }
+            return item
+        }
+    }
+
+    static func wordOrderKeys(_ text: String) -> [String] { buildWords(text).map(clozeKey) }
+
+    // Порядок на старте отличается от верного, если в предложении есть хотя бы два разных слова
+    static func wordOrderShuffle(_ tiles: [String]) -> [String] {
+        var out = tiles.shuffled()
+        if out.map(clozeKey) == tiles.map(clozeKey),
+           let other = out.firstIndex(where: { clozeKey($0) != clozeKey(out[0]) }) { out.swapAt(0, other) }
+        return out
+    }
+
+    // Повтор после ошибки — вводом; правило и повтор за диктором не повторяем, в «Порядке слов» только сборка
     public func retryQuestion(for q: Question) -> Question? {
-        if q.kind == .grammar || q.kind == .echo { return nil }
+        if q.kind == .grammar || q.kind == .echo || q.wordOrder { return nil }
         return question(.typing, for: q.item)
     }
 
@@ -367,7 +418,6 @@ public struct QuizBuilder {
         }
     }
 
-    // Плитки «Собери фразу»: слова без краевой пунктуации и подсказки заглавной буквой, плюс до двух лишних
     // Слова фразы без краевой пунктуации; отдельные тире и знаки плитками не считаются
     static func buildWords(_ en: String) -> [String] {
         en.split(separator: " ")
@@ -375,12 +425,19 @@ public struct QuizBuilder {
             .filter { !$0.isEmpty }
     }
 
-    func buildTiles(for item: Item) -> [String] {
-        var words = Self.buildWords(item.en)
+    // Плитки самой фразы: без краевой пунктуации и подсказки заглавной буквой
+    static func ownTiles(_ en: String) -> [String] {
+        var words = buildWords(en)
         if let first = words.first, first != "I", !first.hasPrefix("I'"), !first.hasPrefix("I’"),
            first.count == 1 || first != first.uppercased() {
             words[0] = first.prefix(1).lowercased() + first.dropFirst()
         }
+        return words
+    }
+
+    // Плитки «Собери фразу»: слова фразы плюс до двух лишних
+    func buildTiles(for item: Item) -> [String] {
+        let words = Self.ownTiles(item.en)
         guard words.count >= 3 else { return words }
         let own = Set(words.map { AnswerCheck.normalize($0).joined() })
         var taken = own
